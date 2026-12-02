@@ -45,8 +45,8 @@ export function ProductsPage() {
         <ul className="md:hidden" aria-label="Produits">
           {products.map((p) => (
             <li key={p.id} className="border-b border-border/70 last:border-0">
-              <a href="#/produits/nouveau" className="flex items-center gap-3 px-4 py-3 active:bg-muted/60">
-                <Thumb className="size-12" />
+              <a href={`#/produits/${p.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-muted/60">
+                <Thumb src={p.images[0]?.src} className="size-12" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="truncate text-[15px] font-medium">{p.name}</span>
                   <span className="text-[13px]"><Stock p={p} /></span>
@@ -73,8 +73,8 @@ export function ProductsPage() {
             {products.map((p) => (
               <TableRow key={p.id} className="relative">
                 <TableCell>
-                  <a href="#/produits/nouveau" className="flex items-center gap-3 font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
-                    <Thumb />
+                  <a href={`#/produits/${p.id}`} className="flex items-center gap-3 font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
+                    <Thumb src={p.images[0]?.src} />
                     {p.name}
                   </a>
                 </TableCell>

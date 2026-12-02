@@ -13,6 +13,7 @@ export interface OrderLine {
   variant: string
   qty: number
   price: number
+  image: string
 }
 
 export interface ExampleOrder {
@@ -47,11 +48,11 @@ const ITEMS: Record<string, number> = { "1048": 3, "1047": 1, "1046": 3, "1045":
 export function linesOf(o: ExampleOrder): OrderLine[] {
   const items = ITEMS[o.id] ?? 1
   const subtotal = o.total - SHIPPING
-  if (items === 1) return [{ name: "Produit exemple A", variant: "Taille unique", qty: 1, price: subtotal }]
+  if (items === 1) return [{ name: "Sac cabas en pagne", variant: "Vert et jaune", qty: 1, price: subtotal, image: "/exemples/sac-1.svg" }]
   const second = 2500
   return [
-    { name: "Produit exemple A", variant: "Taille M · Bleu", qty: 1, price: subtotal - (items - 1) * second },
-    { name: "Produit exemple B", variant: "Format standard", qty: items - 1, price: second },
+    { name: "Robe longue en pagne", variant: "Taille M · Bordeaux", qty: 1, price: subtotal - (items - 1) * second, image: "/exemples/robe-1.svg" },
+    { name: "Bracelet en perles", variant: "Taille unique", qty: items - 1, price: second, image: "/exemples/bracelet-1.svg" },
   ]
 }
 
@@ -72,20 +73,125 @@ export const stats = {
   todaySales: orders.filter((o) => o.today && o.payment === "reussi").reduce((s, o) => s + o.total, 0),
 }
 
+export interface ProductImage {
+  src: string
+  /** Texte alternatif lu aux personnes aveugles ou malvoyantes. */
+  alt: string
+}
+
+export interface ProductOption {
+  name: string
+  values: string[]
+}
+
 export interface ExampleProduct {
   id: string
   name: string
   price: number
+  /** Prix avant réduction, affiché barré. */
+  compareAt?: number
   stock: number
   status: "actif" | "brouillon"
+  category: string
+  images: ProductImage[]
+  description: string
+  /** Caractéristiques affichées en tableau sur la page produit. */
+  details: Array<{ label: string; value: string }>
+  options: ProductOption[]
 }
 
+const img = (file: string, alt: string): ProductImage => ({ src: `/exemples/${file}.svg`, alt })
+
 export const products: ExampleProduct[] = [
-  { id: "p1", name: "Produit exemple A", price: 15000, stock: 12, status: "actif" },
-  { id: "p2", name: "Produit exemple B", price: 2500, stock: 2, status: "actif" },
-  { id: "p3", name: "Produit exemple C", price: 8000, stock: 1, status: "actif" },
-  { id: "p4", name: "Produit exemple D", price: 22000, stock: 6, status: "actif" },
-  { id: "p5", name: "Produit exemple E", price: 4500, stock: 0, status: "brouillon" },
+  {
+    id: "p1",
+    name: "Sac cabas en pagne",
+    price: 15000,
+    compareAt: 18000,
+    stock: 12,
+    status: "actif",
+    category: "Mode",
+    images: [
+      img("sac-1", "Sac cabas en pagne vert, motif de cercles jaunes, vu de face"),
+      img("sac-2", "Le même sac ouvert, avec sa poche intérieure"),
+      img("sac-3", "Gros plan sur le tissu et la couture de l’anse"),
+      img("sac-4", "Le sac dans sa version bleu nuit"),
+      img("sac-5", "Les deux coloris côte à côte"),
+    ],
+    description:
+      "Grand sac cabas cousu à la main à Abidjan dans un pagne 100 % coton. Doublure intérieure, poche zippée et anses renforcées en cuir. Il porte facilement un ordinateur portable de 14 pouces ou les courses de la semaine.",
+    details: [
+      { label: "Matière", value: "Pagne 100 % coton, anses en cuir" },
+      { label: "Dimensions", value: "40 × 35 × 12 cm" },
+      { label: "Fabrication", value: "Cousu main à Abidjan" },
+      { label: "Entretien", value: "Lavage à la main, à l’eau froide" },
+    ],
+    options: [{ name: "Coloris", values: ["Vert et jaune", "Bleu nuit"] }],
+  },
+  {
+    id: "p2",
+    name: "Bracelet en perles",
+    price: 2500,
+    stock: 2,
+    status: "actif",
+    category: "Bijoux",
+    images: [img("bracelet-1", "Bracelet de perles colorées posé en cercle"), img("bracelet-2", "Les perles alignées sur leur fil")],
+    description: "Bracelet élastique en perles de verre, assemblé à la main. Taille unique, s’adapte à la plupart des poignets.",
+    details: [
+      { label: "Matière", value: "Perles de verre, fil élastique" },
+      { label: "Taille", value: "Unique (16 à 19 cm)" },
+    ],
+    options: [],
+  },
+  {
+    id: "p3",
+    name: "Beurre de karité pur",
+    price: 8000,
+    stock: 1,
+    status: "actif",
+    category: "Beauté",
+    images: [img("karite-1", "Pot de beurre de karité avec son étiquette")],
+    description: "Beurre de karité brut, non raffiné, pour la peau et les cheveux. Pot de 250 g.",
+    details: [
+      { label: "Contenance", value: "250 g" },
+      { label: "Origine", value: "Nord de la Côte d’Ivoire" },
+    ],
+    options: [],
+  },
+  {
+    id: "p4",
+    name: "Robe longue en pagne",
+    price: 22000,
+    stock: 6,
+    status: "actif",
+    category: "Mode",
+    images: [
+      img("robe-1", "Robe longue en pagne bordeaux à motifs jaunes, vue de face"),
+      img("robe-2", "La même robe dans un pagne bleu canard"),
+      img("robe-3", "La robe portée avec une ceinture"),
+    ],
+    description: "Robe longue coupe droite à manches courtes, en pagne wax. Ceinture assortie fournie.",
+    details: [
+      { label: "Matière", value: "Wax 100 % coton" },
+      { label: "Coupe", value: "Droite, longueur cheville" },
+    ],
+    options: [
+      { name: "Taille", values: ["S", "M", "L", "XL"] },
+      { name: "Coloris", values: ["Bordeaux", "Bleu canard"] },
+    ],
+  },
+  {
+    id: "p5",
+    name: "Foulard en wax",
+    price: 4500,
+    stock: 0,
+    status: "brouillon",
+    category: "Mode",
+    images: [img("foulard-1", "Foulard en wax bleu et jaune posé à plat")],
+    description: "Foulard carré en wax, ourlets cousus main.",
+    details: [{ label: "Dimensions", value: "90 × 90 cm" }],
+    options: [],
+  },
 ]
 /** Seuil d'alerte de stock (exemple). */
 export const LOW_STOCK = 3

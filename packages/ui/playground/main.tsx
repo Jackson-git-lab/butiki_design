@@ -24,7 +24,8 @@ import { SearchDialog } from "./pages/search"
 import { HomePage } from "./pages/home"
 import { OrdersPage } from "./pages/orders"
 import { OrderDetailPage } from "./pages/order-detail"
-import { ProductNewPage } from "./pages/product-new"
+import { ProductEditPage } from "./pages/product-new"
+import { StorefrontProductPage } from "./pages/storefront-product"
 import { ComponentsPage } from "./pages/components"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage, TodoPage } from "./pages/todo"
@@ -35,7 +36,7 @@ import { NoticeBar } from "../src/components/notice-bar"
 import { Button } from "../src/components/ui/button"
 import { useProto } from "./store"
 import { TRIAL_DAYS_LEFT } from "./data"
-import { orders, stats } from "./data"
+import { orders, products, stats } from "./data"
 
 const nav: ShellNavGroup[] = [
   {
@@ -116,7 +117,17 @@ function App() {
     page = <OrderDetailPage id={id} />
   }
   else if (path === "/produits") { current = "produits"; title = "Produits"; page = <ProductsPage /> }
-  else if (path.startsWith("/produits/")) { current = "produits"; title = "Ajouter un produit"; page = <ProductNewPage /> }
+  else if (path === "/produits/nouveau") { current = "produits"; title = "Ajouter un produit"; page = <ProductEditPage /> }
+  else if (path.startsWith("/produits/")) {
+    const id = path.split("/")[2] ?? ""
+    current = "produits"
+    title = products.find((p) => p.id === id)?.name ?? "Page introuvable"
+    page = <ProductEditPage id={id} />
+  }
+  else if (path.startsWith("/boutique/produit/")) {
+    const id = path.split("/")[3] ?? ""
+    title = products.find((p) => p.id === id)?.name ?? "Produit introuvable"
+  }
   else if (path === "/bienvenue") { title = "Créer ma boutique" }
   else if (path === "/offres") { current = "offres"; title = "Offre et facturation"; page = <PlansPage /> }
   else if (path === "/paiements") { current = "paiements"; title = "Paiements"; page = <PaymentsPage /> }
@@ -126,6 +137,15 @@ function App() {
   useEffect(() => {
     document.title = `${title} · Butiki`
   }, [title])
+
+  if (path.startsWith("/boutique/produit/")) {
+    return (
+      <TooltipProvider delayDuration={300}>
+        <StorefrontProductPage key={path} id={path.split("/")[3] ?? ""} />
+        <Toaster position="top-center" />
+      </TooltipProvider>
+    )
+  }
 
   if (path === "/bienvenue") {
     return (

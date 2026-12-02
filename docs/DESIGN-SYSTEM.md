@@ -65,6 +65,8 @@ Le mode sombre s'active avec la classe `.dark` sur `<html>`. Le composant `Theme
 |---|---|
 | `admin-shell` | Coque de l'espace commerçant : barre latérale, barre du haut avec recherche ⌘K, onglets du bas sur mobile |
 | `commerce` | `OrderStatusBadge` et `PaymentStatusBadge` (statuts du cahier des charges ; le statut « Payée » s'affiche « À préparer » car le paiement a sa propre pastille), `Price` (FCFA), `PageHeader`, `MetricCard` (affiche « – » s'il n'y a pas encore de donnée) |
+| `image-uploader` | Photos d'un produit, 8 au plus : la première est la photo principale. Ajout par sélection ou dépôt, compression sur l'appareil (1 600 px, WebP) pour les connexions lentes, ordre changé par glisser-déposer ou par le menu de chaque photo (utilisable au clavier et au lecteur d'écran) |
+| `product-gallery` | Galerie de la page produit côté client : on fait glisser les photos au doigt, miniatures sur ordinateur, flèches du clavier, affichage plein écran sur fond noir avec la description de chaque photo |
 | `logo` | `Logo` et `LogoMark`, générés depuis `docs/brand` |
 | `notice-bar` | Bandeau pleine largeur sous la barre du haut (essai gratuit, compte en pause) : le texte dit ce qui se passe, le bouton dit quoi faire |
 | `theme-toggle` | Choix Automatique, Clair ou Sombre, retenu sur l'appareil |
@@ -90,7 +92,8 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Création de boutique | `#/bienvenue` | 8 étapes, une question par écran : téléphone, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
 | Commandes | `#/commandes`, `#/commandes/1048` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique |
-| Produits | `#/produits`, `#/produits/nouveau` | Liste avec stock et visibilité ; formulaire d'ajout |
+| Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec stock et visibilité. Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
+| Page produit côté client | `#/boutique/produit/p1` | Galerie de photos, prix et réduction, état du stock, choix des options, quantité, ajout au panier (barre collée en bas sur mobile), description, caractéristiques, livraison et moyens de paiement réellement connectés par le commerçant |
 | Paiements | `#/paiements` | Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison |
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
@@ -116,7 +119,12 @@ Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : acc
 - annulation avec confirmation (remboursement si le client a payé en ligne) ;
 - recherche ⌘K ;
 - validation du formulaire produit, y compris un prix barré inférieur au prix ;
-- menu mobile qui se referme, barre « Enregistrer » au-dessus des onglets.
+- menu mobile qui se referme, barre « Enregistrer » au-dessus des onglets ;
+- ajout d'une photo à un produit, total du stock égal à la somme des variantes ;
+- galerie : glisser au doigt, miniatures, flèches du clavier, plein écran, retour du focus à la fermeture ;
+- choix d'une option, quantité et ajout au panier côté client.
+
+Pages produit (fiche commerçant et page client, existantes, nouvelles et introuvables) : 0 violation axe, aucun débordement et aucune erreur console, à 390 et 1 440 px, en clair et en sombre.
 
 **Cohérence des données :** tous les chiffres d'exemple sont calculés à partir d'une seule source (`playground/data.ts`). Les compteurs, les totaux de commande (articles + livraison) et le montant encaissé concordent d'un écran à l'autre.
 
@@ -126,5 +134,6 @@ Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : acc
 - **Écrans encore à dessiner :**
   - Clients, Statistiques (avec graphiques), Marketing ;
   - Apparence (l'éditeur de boutique), Livraison, Paiements.
-- **Vitrine et achat.** La vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
+- **Reste de la vitrine et achat :** accueil de la boutique, panier, commande en 3 écrans, paiement Wave, suivi.
+  La vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
 - **Tests automatisés des composants.** Vitest et Testing Library.

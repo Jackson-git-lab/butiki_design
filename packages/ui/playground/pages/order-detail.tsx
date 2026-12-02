@@ -171,7 +171,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
             <CardContent className="flex flex-col">
               {lines.map((l) => (
                 <div key={l.name} className="flex items-center gap-3 border-b border-border/70 py-3 first:pt-0 last:border-0">
-                  <Thumb className="size-12" />
+                  <Thumb src={l.image} className="size-12" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{l.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{l.variant}</p>
