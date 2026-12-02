@@ -27,7 +27,7 @@ Application `apps/landing`, en Next.js statique pour le référencement. Une pag
 5. **Fonctions :** aperçus d'interface pour les commandes, le stock, le partage WhatsApp et les statistiques.
 6. **Pensé pour ici :** fonctionne en 3G, en français, prix en FCFA, sans frais cachés.
 7. **Offres :** 3 cartes (Essentiel, Pro, Business), avec Pro « le plus choisi » si les données le confirment. Sinon, aucune mise en avant.
-8. **FAQ :** paiements, abonnement, délais de reversement, sécurité, assistance.
+8. **FAQ :** paiements (l’argent arrive directement sur le compte du commerçant), abonnement, sécurité, assistance.
 9. **Dernier appel à l'action, puis pied de page.**
 
 Il n'y a **pas de témoignages** tant qu'aucun n'est réel. L'emplacement est prévu pour plus tard.
@@ -57,7 +57,7 @@ flowchart LR
 - **Sous-domaine :** proposé automatiquement à partir du nom (`chez-awa.<domaine>`), modifiable, avec sa disponibilité vérifiée pendant la frappe.
 - **Premier produit :** photo prise avec l'appareil photo ou depuis la galerie (compressée sur le téléphone avant l'envoi), nom, prix. Le reste (variantes, stock) est facultatif.
 - **Essai, puis offre pour publier :** décision 1 du § 7. La création est gratuite pendant l'essai. La boutique reste en page « Bientôt disponible » et l'achat y est désactivé. Pour l'ouvrir au public, le commerçant choisit une offre et paie son premier mois par Wave ou carte. Rien de ce qu'il a préparé n'est perdu.
-- **Moyens de paiement :** l'étape présente Wave et la carte, qui s'activent ensuite dans Paiements (décision 2). Le paiement à la livraison est proposé par un interrupteur, désactivé par défaut (décision 5).
+- **Moyens de paiement :** l'étape présente Wave et la carte, que le commerçant connecte ensuite dans Paiements avec ses propres comptes (décision 2). Le paiement à la livraison est proposé par un interrupteur, désactivé par défaut (décision 5).
 - **Fin :** écran « Votre boutique est prête ». Action principale : « Choisir une offre et publier ». Action secondaire : « Voir l'aperçu ». Une fois l'offre payée, l'écran devient « Votre boutique est en ligne », avec « Partager sur WhatsApp » en action principale.
 
 ---
@@ -72,14 +72,14 @@ Application `apps/backoffice`, en PWA installable. Sur mobile, une **barre de 5 
 | **Commandes** (pastille du nombre de nouvelles) | Liste filtrée par onglets (À traiter, Payées, Expédiées, Terminées), recherche, détail (articles, client, adresse avec repère, paiement, historique des statuts), changement de statut, bon de commande imprimable, contact du client sur WhatsApp |
 | **Produits** | Liste, recherche, catégories, fiche produit (photos, prix, prix barré, variantes, stock, seuil d'alerte), import CSV [P] |
 | **Boutique** | Aperçu, modèle, logo, couleurs, bannière, pages « À propos » et « Contact », domaine personnalisé [P], bouton Publier ou Dépublier |
-| **Plus** | Clients · Paiements et reversements · Statistiques · Marketing (codes promo, partage, référencement) · Livraison (zones, frais par ville et quartier, retrait, paiement à la livraison) · Abonnement et factures · Équipe [P] · Paramètres · Aide |
+| **Plus** | Clients · Paiements (comptes Wave et carte connectés) · Statistiques · Marketing (codes promo, partage, référencement) · Livraison (zones, frais par ville et quartier, retrait, paiement à la livraison) · Abonnement et factures · Équipe [P] · Paramètres · Aide |
 
 **Rôle employé (SHOP_STAFF) :** mêmes onglets, mais Abonnement, Paiements et Équipe sont absents de « Plus ». Ces entrées sont retirées, pas grisées : elles ne concernent pas l'employé.
 
 **Parcours clés à maquetter en priorité :**
 1. **Ajouter un produit :** feuille plein écran sur mobile, photo d'abord.
 2. **Traiter une commande :** de la notification au statut « Expédiée », en 2 gestes.
-3. **Activer les paiements :** identité du commerçant, compte de reversement (numéro Wave ou compte bancaire), puis vérification par le prestataire agréé. Une fois validé : solde à reverser, calendrier, historique des reversements et frais par moyen de paiement (décision 2).
+3. **Connecter les paiements :** le commerçant connecte son compte Wave Business et son compte marchand carte. L'argent arrive directement chez lui (décision 2).
 4. **Partager un produit sur WhatsApp :** lien avec aperçu (image et prix).
 5. **Essai et abonnement :** bandeau « Essai gratuit : N jours restants » en haut de l'espace commerçant, page des offres, paiement de l'abonnement, factures.
 
@@ -134,7 +134,7 @@ Application `apps/admin`, sur ordinateur d'abord, accessible seulement par VPN (
 Tableau de bord     Boutiques actives, volume d'affaires, conversion, incidents
 Boutiques           Liste, fiche, validation, suspension (motif obligatoire)
 Modération          Produits signalés, produits interdits
-Paiements           Transactions, reversements, rapprochement Wave et carte (écarts à traiter)
+Paiements           Transactions et rapprochement des statuts avec Wave et le prestataire carte (pas de fonds détenus, pas de reversement)
 Offres et tarifs    Offres, prix, quotas
 Utilisateurs internes  Rôles ADMIN et SUPPORT
 Journal             Qui a fait quoi, quand
@@ -161,15 +161,16 @@ Décisions prises le 2 décembre 2026.
    - Ce n'est pas une offre gratuite : la règle A.6 du cahier des charges reste respectée.
    - **Durée de l'essai :** 14 jours par défaut. C'est un paramètre réglable dans l'administration, à confirmer.
    - **Sans offre à la fin de l'essai :** le compte est mis en pause, sans rien supprimer. Il redevient accessible dès qu'une offre est choisie.
-2. **Encaissement par Butiki, puis reversement au commerçant, comme Shopify Payments.**
-   - Butiki encaisse les paiements Wave et carte, puis reverse au commerçant selon un calendrier.
-   - Dans l'UEMOA, encaisser pour le compte d'autrui demande un agrément BCEAO. Butiki passera donc par un **prestataire de paiement agréé**, comme Shopify Payments s'appuie sur Stripe.
-   - Le choix du prestataire et la validation juridique restent à faire (B.14).
-   - **Dans l'interface :**
-     - une activation en trois étapes : identité, compte de reversement, vérification ;
-     - un solde, un calendrier et un historique des reversements ;
-     - les frais affichés par moyen de paiement, sans commission Butiki.
-   - **Délai de reversement et frais :** ils dépendent du contrat avec le prestataire. L'interface les lit dans la configuration et n'en invente aucun.
+2. **Chaque commerçant encaisse sur son propre compte. Butiki ne détient jamais l'argent.** C'est l'option « compte marchand du commerçant » du cahier des charges (A.5, B.14). Décision précisée le 2 décembre 2026.
+   - **Wave :** le commerçant ouvre un compte Wave Business à son nom. Dans le portail Wave Business, il crée une clé API avec l'accès aux paiements, puis la colle dans Butiki avec le secret de signature. Une clé est liée à un seul portefeuille. Butiki crée les sessions de paiement avec cette clé et vérifie les confirmations signées, mais l'argent va directement sur le portefeuille du commerçant.
+   - **Carte :** même principe avec le compte marchand du commerçant chez un prestataire carte. La liste des prestataires pris en charge reste à définir.
+   - **Remboursements :** ils sont faits depuis le compte du commerçant, avec sa clé.
+   - **Ce qui disparaît du cahier des charges :** le solde, les reversements (payouts) et le suivi des reversements dans l'administration (A.5). Le rapprochement quotidien des paiements (B.6) est conservé, pour confirmer le statut des commandes.
+   - **Conséquence réglementaire :** comme Butiki ne garde pas les fonds, l'agrément d'établissement de paiement de la BCEAO ne devrait pas être nécessaire. **C'est à faire confirmer par un juriste.**
+   - **Points à vérifier avec Wave :**
+     - l'ouverture d'un compte Wave Business demande, selon des guides d'intégration, une pièce d'identité et le registre du commerce. Les commerçants informels pourraient en être exclus ; le paiement à la livraison reste alors leur solution ;
+     - les conditions d'accès à l'API, et l'existence d'un programme partenaire qui éviterait au commerçant de copier une clé.
+   - **Dans l'interface :** une connexion guidée (clé API et secret de signature, enregistrés chiffrés et jamais réaffichés), l'état « Connecté » ou « Non connecté », et les frais prélevés directement par Wave ou le prestataire.
 3. **Landing et vitrine dans un seul projet Next.js.** Recommandation appliquée ; on peut encore la changer.
 4. **Trois modèles de boutique au lancement :** Mode et beauté, Alimentation, Artisanat et général. Recommandation appliquée.
 5. **Paiement à la livraison désactivé par défaut**, comme chez Shopify, mais proposé pendant la création de la boutique. Recommandation appliquée.

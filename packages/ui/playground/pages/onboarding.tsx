@@ -108,7 +108,7 @@ export function OnboardingPage() {
     () => ({
       1: phoneDigits.length !== 10 ? "Le numéro doit compter 10 chiffres (ex. 07 00 00 00 00)." : null,
       2: code.replace(/\D/g, "").length !== 6 ? "Saisissez les 6 chiffres reçus par SMS." : null,
-      3: name.trim().length < 2 ? "Donnez un nom à votre boutique." : finalSlug.length < 3 ? "L’adresse doit compter au moins 3 lettres ou chiffres." : slugTaken ? "Cette adresse est déjà prise : modifiez-la." : null,
+      3: name.trim().length < 2 ? "Donnez un nom à votre boutique." : finalSlug.length < 3 ? "L’adresse doit compter au moins 3 lettres ou chiffres." : slugTaken ? "Cette adresse est déjà prise : modifiez-la." : null,
       4: !category ? "Choisissez la catégorie qui vous correspond le mieux." : null,
       5: null,
       6: null,
@@ -153,11 +153,11 @@ export function OnboardingPage() {
     1: ["Créez votre boutique", "Commençons par votre numéro de téléphone. Il servira à vous connecter, sans mot de passe."],
     2: ["Code de vérification", `Saisissez le code envoyé par SMS au +225${NB}${phone}.`],
     3: ["Le nom de votre boutique", "C’est le nom que verront vos clients. Vous pourrez le changer plus tard."],
-    4: ["Que vendez-vous ?", "Nous adaptons les suggestions et les exemples à votre activité."],
+    4: [`Que vendez-vous\u202f?`, "Nous adaptons les suggestions et les exemples à votre activité."],
     5: ["Choisissez un modèle", "La présentation de votre boutique. Vous pourrez en changer à tout moment."],
     6: ["Logo et couleur", "Facultatif. Votre boutique utilisera cette couleur pour ses boutons."],
     7: ["Votre premier produit", "Une photo, un nom et un prix suffisent. Vous ajouterez les autres ensuite."],
-    8: ["Comment vos clients paieront", "Wave et la carte s’activent après une vérification de votre identité."],
+    8: ["Comment vos clients paieront", "L’argent de vos ventes arrive directement sur vos propres comptes. Butiki ne le garde jamais."],
   }
 
   if (step > TOTAL) return <Finish name={name.trim()} slug={finalSlug} />
@@ -229,7 +229,7 @@ export function OnboardingPage() {
                 )}
                 <Button type="button" variant="link" className="h-auto px-0" onClick={() => setResendIn(30)}>Recevoir par WhatsApp</Button>
               </div>
-              <FieldDescription>Prototype : saisissez 6 chiffres au choix.</FieldDescription>
+              <FieldDescription>Prototype : saisissez 6 chiffres au choix.</FieldDescription>
             </Field>
           )}
 
@@ -301,7 +301,7 @@ export function OnboardingPage() {
                 <FieldLabel htmlFor="ob-logo">Logo</FieldLabel>
                 <label htmlFor="ob-logo" className="flex cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-dashed border-input px-4 py-4 transition-colors hover:bg-muted focus-within:ring-[3px] focus-within:ring-ring/50">
                   <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-muted">
-                    <HugeiconsIcon icon={logo ? CheckmarkCircle02Icon : ImageAdd01Icon} strokeWidth={1.8} className={cn("size-5", logo ? "text-success" : "text-primary-ink")} />
+                    <HugeiconsIcon icon={logo ? CheckmarkCircle02Icon : ImageAdd01Icon} strokeWidth={1.8} className={cn("size-5", logo ? "text-success" : "text-primary-ink")} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{logo ?? "Choisir une image"}</span>
@@ -330,7 +330,7 @@ export function OnboardingPage() {
                 <FieldLabel htmlFor="ob-photo">Photo</FieldLabel>
                 <label htmlFor="ob-photo" className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-[1.5px] border-dashed border-input bg-muted/40 px-4 py-8 text-center transition-colors hover:bg-muted focus-within:ring-[3px] focus-within:ring-ring/50">
                   <span className="grid size-11 place-items-center rounded-full bg-card shadow-card">
-                    <HugeiconsIcon icon={productPhoto ? CheckmarkCircle02Icon : ImageAdd01Icon} strokeWidth={1.8} className={cn("size-5", productPhoto ? "text-success" : "text-primary-ink")} />
+                    <HugeiconsIcon icon={productPhoto ? CheckmarkCircle02Icon : ImageAdd01Icon} strokeWidth={1.8} className={cn("size-5", productPhoto ? "text-success" : "text-primary-ink")} />
                   </span>
                   <span className="text-sm font-medium">{productPhoto ?? "Prendre ou choisir une photo"}</span>
                   <span className="text-xs text-muted-foreground">Facultatif, mais les produits avec photo se vendent mieux</span>
@@ -365,8 +365,8 @@ export function OnboardingPage() {
           {step === 8 && (
             <div className="flex flex-col gap-3">
               {[
-                { icon: SmartPhone01Icon, name: "Wave", desc: "À activer après la création, dans Paiements." },
-                { icon: CreditCardIcon, name: "Carte Visa", desc: "À activer en même temps que Wave." },
+                { icon: SmartPhone01Icon, name: "Wave", desc: "À connecter ensuite avec votre compte Wave Business, dans Paiements." },
+                { icon: CreditCardIcon, name: "Carte Visa", desc: "À connecter ensuite avec votre compte marchand carte." },
               ].map((m) => (
                 <div key={m.name} className="flex items-center gap-3 rounded-xl bg-card p-4 shadow-card">
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted">

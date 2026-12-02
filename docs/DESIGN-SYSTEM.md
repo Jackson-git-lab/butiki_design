@@ -91,7 +91,7 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
 | Commandes | `#/commandes`, `#/commandes/1048` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique |
 | Produits | `#/produits`, `#/produits/nouveau` | Liste avec stock et visibilité ; formulaire d'ajout |
-| Paiements | `#/paiements` | Activation en 3 étapes (identité, compte de reversement, vérification), vérification en cours, solde et reversements, moyens de paiement et frais |
+| Paiements | `#/paiements` | Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison |
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
 Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.

@@ -5,24 +5,25 @@
 import { useSyncExternalStore } from "react"
 
 export type PlanId = "essentiel" | "pro" | "business"
-export type PaymentsState = "inactive" | "pending" | "active"
+/** Connexion d'un compte marchand du commerçant (Butiki ne détient jamais l'argent). */
+export type Connection = { connected: boolean; label: string | null }
 
 export interface ProtoState {
   shopName: string
   plan: PlanId | null
   published: boolean
-  payments: PaymentsState
+  wave: Connection
+  card: Connection
   cod: boolean
-  payoutAccount: string | null
 }
 
 let state: ProtoState = {
   shopName: "Boutique exemple",
   plan: null,
   published: false,
-  payments: "inactive",
+  wave: { connected: false, label: null },
+  card: { connected: false, label: null },
   cod: false,
-  payoutAccount: null,
 }
 const listeners = new Set<() => void>()
 

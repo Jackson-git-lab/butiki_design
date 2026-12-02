@@ -125,7 +125,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
                       onSelect={() => {
                         setStatus("remboursee")
                         setPayment("rembourse")
-                        toast.success("Client remboursé", { description: "Le remboursement apparaît dans Paiements." })
+                        toast.success("Client remboursé", { description: `Le montant est rendu depuis votre compte ${o.method === "Wave" ? "Wave Business" : "marchand carte"}.` })
                       }}
                     >
                       <HugeiconsIcon icon={ArrowTurnBackwardIcon} strokeWidth={2} />
@@ -231,7 +231,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
               </div>
               {(payment === "reussi" || payment === "rembourse") && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Référence {o.method === "Wave" ? "Wave" : "carte"}{NB}: EXEMPLE-{o.id}. Reversement selon votre calendrier de paiement.
+                  Référence {o.method === "Wave" ? "Wave" : "carte"}{NB}: EXEMPLE-{o.id}. Encaissé directement sur votre compte {o.method === "Wave" ? "Wave Business" : "marchand carte"}.
                 </p>
               )}
             </CardContent>

@@ -30,7 +30,7 @@ export function PlansPage() {
       />
       <p className="max-w-2xl text-sm text-muted-foreground">
         {proto.plan
-          ? "Votre boutique est en ligne. Vous pouvez changer d’offre à tout moment : la différence est calculée au jour près."
+          ? "Votre boutique est en ligne. Vous pouvez changer d’offre à tout moment : la différence est calculée au jour près."
           : `Votre essai se termine dans ${TRIAL_DAYS_LEFT}${NB}jours. Choisissez une offre pour ouvrir votre boutique au public et recevoir des commandes. Rien de ce que vous avez préparé n’est perdu.`}
       </p>
 
@@ -74,7 +74,7 @@ export function PlansPage() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Sans engagement, payable par Wave ou carte Visa. Aucune commission Butiki sur vos ventes : seuls les frais de Wave et de la carte s’appliquent, affichés dans Paiements.
+        Sans engagement, payable par Wave ou carte Visa. Aucune commission Butiki sur vos ventes : l’argent arrive directement sur vos comptes, et seuls les frais de Wave ou de votre prestataire carte s’appliquent.
       </p>
 
       <Card>
@@ -161,7 +161,7 @@ function SubscribeDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
                 : "Terminez le paiement sur la page sécurisée. Cette page se met à jour toute seule."}
             </DialogDescription>
             <Spinner className="size-5 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">Prototype : la confirmation est simulée.</p>
+            <p className="text-xs text-muted-foreground">Prototype : la confirmation est simulée.</p>
             <Button variant="ghost" size="sm" onClick={() => setStep("failed")}>Simuler un échec</Button>
           </div>
         )}

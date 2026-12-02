@@ -132,6 +132,3 @@ export const PLANS: Plan[] = [
     features: ["Tout le contenu de Pro", "10 employés", "Plusieurs points de retrait", "Assistance prioritaire", "Export comptable"],
   },
 ]
-
-/** Solde encaissé en ligne, pas encore reversé (exemple) : commandes payées non remboursées. */
-export const exampleBalance = orders.filter((o) => o.payment === "reussi").reduce((s, o) => s + o.total, 0)
