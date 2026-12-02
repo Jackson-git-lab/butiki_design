@@ -1,6 +1,6 @@
 # Architecture des interfaces
 
-Version 0.1, **à valider**. Elle couvre les 7 interfaces du cahier des charges (A.4, A.5) : plan du site, navigation et parcours clés. Les maquettes haute fidélité suivront, une fois ce document validé.
+Version 0.2, **validée le 2 décembre 2026** (décisions au § 7). Elle couvre les 7 interfaces du cahier des charges (A.4, A.5) : plan du site, navigation et parcours clés. Les maquettes haute fidélité suivront, une fois ce document validé.
 
 Notation : **[E]** veut dire offre Essentiel et plus, **[P]** offre Pro et plus, **[B]** offre Business. Une fonction réservée à une offre supérieure reste visible, avec un badge « Offre Pro » et un lien vers le changement d'offre. Elle n'est jamais cachée.
 
@@ -56,8 +56,9 @@ flowchart LR
 - **Code SMS :** saisi automatiquement s'il est détecté (`autocomplete="one-time-code"`), renvoi possible après 30 s. Repli par WhatsApp ou par e-mail (B.11).
 - **Sous-domaine :** proposé automatiquement à partir du nom (`chez-awa.<domaine>`), modifiable, avec sa disponibilité vérifiée pendant la frappe.
 - **Premier produit :** photo prise avec l'appareil photo ou depuis la galerie (compressée sur le téléphone avant l'envoi), nom, prix. Le reste (variantes, stock) est facultatif.
-- **Offre :** **ouverture à confirmer**. Le cahier des charges ne prévoit pas d'offre gratuite. Faut-il payer avant de publier, ou peut-on préparer sa boutique sans payer et ne payer qu'à la publication ? Je recommande la seconde option : la valeur se voit avant de payer.
-- **Fin :** écran « Votre boutique est en ligne », avec le bouton « Partager sur WhatsApp » en principal et « Ajouter d'autres produits » en secondaire.
+- **Essai, puis offre pour publier :** décision 1 du § 7. La création est gratuite pendant l'essai. La boutique reste en page « Bientôt disponible » et l'achat y est désactivé. Pour l'ouvrir au public, le commerçant choisit une offre et paie son premier mois par Wave ou carte. Rien de ce qu'il a préparé n'est perdu.
+- **Moyens de paiement :** l'étape présente Wave et la carte, qui s'activent ensuite dans Paiements (décision 2). Le paiement à la livraison est proposé par un interrupteur, désactivé par défaut (décision 5).
+- **Fin :** écran « Votre boutique est prête ». Action principale : « Choisir une offre et publier ». Action secondaire : « Voir l'aperçu ». Une fois l'offre payée, l'écran devient « Votre boutique est en ligne », avec « Partager sur WhatsApp » en action principale.
 
 ---
 
@@ -78,8 +79,9 @@ Application `apps/backoffice`, en PWA installable. Sur mobile, une **barre de 5 
 **Parcours clés à maquetter en priorité :**
 1. **Ajouter un produit :** feuille plein écran sur mobile, photo d'abord.
 2. **Traiter une commande :** de la notification au statut « Expédiée », en 2 gestes.
-3. **Activer Wave et la carte :** dépend du modèle d'encaissement, toujours en question (voir § 7).
+3. **Activer les paiements :** identité du commerçant, compte de reversement (numéro Wave ou compte bancaire), puis vérification par le prestataire agréé. Une fois validé : solde à reverser, calendrier, historique des reversements et frais par moyen de paiement (décision 2).
 4. **Partager un produit sur WhatsApp :** lien avec aperçu (image et prix).
+5. **Essai et abonnement :** bandeau « Essai gratuit : N jours restants » en haut de l'espace commerçant, page des offres, paiement de l'abonnement, factures.
 
 ---
 
@@ -148,10 +150,26 @@ C'est la même application que l'administration, avec le rôle SUPPORT. Le suppo
 
 ---
 
-## 7. Questions à trancher avant les maquettes
+## 7. Décisions
 
-1. **Payer avant ou après la préparation de la boutique ?** Voir § 2. Je recommande de préparer gratuitement et de payer à la publication.
-2. **Modèle d'encaissement :** agrégateur ou compte marchand du commerçant (B.14). Cela change l'écran « Activer les paiements », qui demanderait une pièce d'identité et un numéro Wave de reversement d'un côté, la connexion de son propre compte marchand de l'autre.
-3. **Landing et vitrine :** un seul projet Next.js ou deux ? Je recommande un seul projet avec deux zones, pour partager l'hébergement et le rendu.
-4. **Nombre de modèles de boutique au lancement.** Je propose 3 : Mode et beauté, Alimentation, Artisanat et général.
-5. **Paiement à la livraison :** l'activer par défaut pour les nouvelles boutiques ? Il rassure les acheteurs, mais fait courir un risque de commandes non honorées.
+Décisions prises le 2 décembre 2026.
+
+1. **Essai, puis abonnement payé à la publication, comme Shopify.**
+   - La création de compte et la préparation de la boutique sont gratuites pendant l'essai.
+   - Pendant l'essai, la boutique affiche une page « Bientôt disponible » et l'achat y est désactivé.
+   - Pour publier, le commerçant choisit une offre et paie son premier mois.
+   - Ce n'est pas une offre gratuite : la règle A.6 du cahier des charges reste respectée.
+   - **Durée de l'essai :** 14 jours par défaut. C'est un paramètre réglable dans l'administration, à confirmer.
+   - **Sans offre à la fin de l'essai :** le compte est mis en pause, sans rien supprimer. Il redevient accessible dès qu'une offre est choisie.
+2. **Encaissement par Butiki, puis reversement au commerçant, comme Shopify Payments.**
+   - Butiki encaisse les paiements Wave et carte, puis reverse au commerçant selon un calendrier.
+   - Dans l'UEMOA, encaisser pour le compte d'autrui demande un agrément BCEAO. Butiki passera donc par un **prestataire de paiement agréé**, comme Shopify Payments s'appuie sur Stripe.
+   - Le choix du prestataire et la validation juridique restent à faire (B.14).
+   - **Dans l'interface :**
+     - une activation en trois étapes : identité, compte de reversement, vérification ;
+     - un solde, un calendrier et un historique des reversements ;
+     - les frais affichés par moyen de paiement, sans commission Butiki.
+   - **Délai de reversement et frais :** ils dépendent du contrat avec le prestataire. L'interface les lit dans la configuration et n'en invente aucun.
+3. **Landing et vitrine dans un seul projet Next.js.** Recommandation appliquée ; on peut encore la changer.
+4. **Trois modèles de boutique au lancement :** Mode et beauté, Alimentation, Artisanat et général. Recommandation appliquée.
+5. **Paiement à la livraison désactivé par défaut**, comme chez Shopify, mais proposé pendant la création de la boutique. Recommandation appliquée.

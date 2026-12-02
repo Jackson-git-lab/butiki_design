@@ -49,6 +49,8 @@ export interface AdminShellProps {
   user: { name: string; initials: string }
   onSearch?: () => void
   footer?: React.ReactNode
+  /** Bandeau sous la barre du haut (ex. essai gratuit). */
+  banner?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -58,7 +60,7 @@ export interface AdminShellProps {
  *   barre du haut translucide avec la recherche au centre (⌘K).
  * - Mobile : barre d'onglets en bas (pouces), « Plus » ouvre le menu complet en feuille.
  */
-export function AdminShell({ nav, current, shop, user, onSearch, footer, children }: AdminShellProps) {
+export function AdminShell({ nav, current, shop, user, onSearch, footer, banner, children }: AdminShellProps) {
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0 print:hidden">
@@ -105,6 +107,7 @@ export function AdminShell({ nav, current, shop, user, onSearch, footer, childre
 
       <SidebarInset className="min-w-0 bg-background">
         <TopBar user={user} onSearch={onSearch} />
+        {banner}
         <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-12">{children}</main>
         <BottomTabs nav={nav} current={current} />
       </SidebarInset>

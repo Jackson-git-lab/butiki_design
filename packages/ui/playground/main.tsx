@@ -11,6 +11,9 @@ import {
   Wallet01Icon,
   DeliveryTruck01Icon,
   PaintBoardIcon,
+  Invoice01Icon,
+  LayoutGridIcon,
+  Clock01Icon,
 } from "@hugeicons/core-free-icons"
 
 import "../src/styles/globals.css"
@@ -25,6 +28,13 @@ import { ProductNewPage } from "./pages/product-new"
 import { ComponentsPage } from "./pages/components"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage, TodoPage } from "./pages/todo"
+import { PlansPage } from "./pages/plans"
+import { PaymentsPage } from "./pages/payments"
+import { OnboardingPage } from "./pages/onboarding"
+import { NoticeBar } from "../src/components/notice-bar"
+import { Button } from "../src/components/ui/button"
+import { useProto } from "./store"
+import { TRIAL_DAYS_LEFT } from "./data"
 import { orders, stats } from "./data"
 
 const nav: ShellNavGroup[] = [
@@ -44,11 +54,15 @@ const nav: ShellNavGroup[] = [
       { id: "apparence", label: "Apparence", href: "#/apparence", icon: PaintBoardIcon },
       { id: "livraison", label: "Livraison", href: "#/livraison", icon: DeliveryTruck01Icon },
       { id: "paiements", label: "Paiements", href: "#/paiements", icon: Wallet01Icon },
+      { id: "offres", label: "Offre et facturation", href: "#/offres", icon: Invoice01Icon },
     ],
   },
   {
     label: "Prototype",
-    items: [{ id: "composants", label: "Composants", href: "#/composants", icon: Store01Icon }],
+    items: [
+      { id: "bienvenue", label: "Création de boutique", href: "#/bienvenue", icon: Store01Icon },
+      { id: "composants", label: "Composants", href: "#/composants", icon: LayoutGridIcon },
+    ],
   },
 ]
 
@@ -67,6 +81,7 @@ function useHashRoute() {
 
 function App() {
   const route = useHashRoute()
+  const proto = useProto()
   const [search, setSearch] = useState(false)
 
   useEffect(() => {
@@ -87,7 +102,6 @@ function App() {
     "/marketing": "Marketing",
     "/apparence": "Apparence",
     "/livraison": "Livraison",
-    "/paiements": "Paiements",
     "/commandes/nouvelle": "Créer une commande",
   }
   let current = "accueil"
@@ -103,6 +117,9 @@ function App() {
   }
   else if (path === "/produits") { current = "produits"; title = "Produits"; page = <ProductsPage /> }
   else if (path.startsWith("/produits/")) { current = "produits"; title = "Ajouter un produit"; page = <ProductNewPage /> }
+  else if (path === "/bienvenue") { title = "Créer ma boutique" }
+  else if (path === "/offres") { current = "offres"; title = "Offre et facturation"; page = <PlansPage /> }
+  else if (path === "/paiements") { current = "paiements"; title = "Paiements"; page = <PaymentsPage /> }
   else if (path === "/composants") { current = "composants"; title = "Composants"; page = <ComponentsPage /> }
   else if (path !== "/") { current = ""; title = "Page introuvable"; page = <NotFoundPage /> }
 
@@ -110,12 +127,40 @@ function App() {
     document.title = `${title} · Butiki`
   }, [title])
 
+  if (path === "/bienvenue") {
+    return (
+      <TooltipProvider delayDuration={300}>
+        <OnboardingPage />
+        <Toaster position="top-center" />
+      </TooltipProvider>
+    )
+  }
+
   return (
     <TooltipProvider delayDuration={300}>
       <AdminShell
+        banner={
+          proto.published ? undefined : (
+            <NoticeBar
+              icon={Clock01Icon}
+              action={
+                current !== "offres" && (
+                  <Button asChild size="sm" className="h-8">
+                    <a href="#/offres">Choisir une offre</a>
+                  </Button>
+                )
+              }
+            >
+              <span className="sm:hidden">Essai{"\u00a0"}: {TRIAL_DAYS_LEFT}{"\u00a0"}jours restants</span>
+              <span className="hidden sm:inline">
+                Essai gratuit{"\u00a0"}: {TRIAL_DAYS_LEFT}{"\u00a0"}jours restants. Votre boutique n’est pas encore visible par vos clients.
+              </span>
+            </NoticeBar>
+          )
+        }
         nav={nav}
         current={current}
-        shop={{ name: "Boutique exemple", url: "exemple.butiki.ci" }}
+        shop={{ name: proto.shopName, url: proto.published ? "exemple.butiki.ci" : "Pas encore en ligne" }}
         user={{ name: "Commerçant exemple", initials: "CE" }}
         onSearch={() => setSearch(true)}
       >

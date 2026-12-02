@@ -90,3 +90,48 @@ export const products: ExampleProduct[] = [
 /** Seuil d'alerte de stock (exemple). */
 export const LOW_STOCK = 3
 export const lowStock = products.filter((p) => p.status === "actif" && p.stock > 0 && p.stock <= LOW_STOCK).length
+
+/* ------------------------------ Essai et offres ------------------------------ */
+/** Durée de l'essai : paramètre de la plateforme, 14 jours par défaut (à confirmer). */
+export const TRIAL_DAYS = 14
+/** Jours restants dans l'exemple. */
+export const TRIAL_DAYS_LEFT = 12
+
+export interface Plan {
+  id: "essentiel" | "pro" | "business"
+  name: string
+  price: number
+  /** Prix encore indicatif dans le cahier des charges (A.6). */
+  indicative?: boolean
+  summary: string
+  features: string[]
+}
+
+/** Offres et contenus repris du cahier des charges (A.6). */
+export const PLANS: Plan[] = [
+  {
+    id: "essentiel",
+    name: "Essentiel",
+    price: 5000,
+    summary: "Pour démarrer et vendre en ligne.",
+    features: ["1 boutique, jusqu’à 200 produits", "Adresse de boutique Butiki incluse", "Wave, carte Visa et paiement à la livraison", "Codes promo", "Statistiques de base"],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: 15000,
+    indicative: true,
+    summary: "Pour grandir avec une équipe.",
+    features: ["Produits illimités", "Votre propre nom de domaine", "3 employés", "Import de produits par fichier", "Notifications WhatsApp", "Statistiques détaillées"],
+  },
+  {
+    id: "business",
+    name: "Business",
+    price: 40000,
+    summary: "Pour plusieurs points de vente.",
+    features: ["Tout le contenu de Pro", "10 employés", "Plusieurs points de retrait", "Assistance prioritaire", "Export comptable"],
+  },
+]
+
+/** Solde encaissé en ligne, pas encore reversé (exemple) : commandes payées non remboursées. */
+export const exampleBalance = orders.filter((o) => o.payment === "reussi").reduce((s, o) => s + o.total, 0)

@@ -66,6 +66,8 @@ Le mode sombre s'active avec la classe `.dark` sur `<html>`. Le composant `Theme
 | `admin-shell` | Coque de l'espace commerçant : barre latérale, barre du haut avec recherche ⌘K, onglets du bas sur mobile |
 | `commerce` | `OrderStatusBadge` et `PaymentStatusBadge` (statuts du cahier des charges ; le statut « Payée » s'affiche « À préparer » car le paiement a sa propre pastille), `Price` (FCFA), `PageHeader`, `MetricCard` (affiche « – » s'il n'y a pas encore de donnée) |
 | `logo` | `Logo` et `LogoMark`, générés depuis `docs/brand` |
+| `notice-bar` | Bandeau pleine largeur sous la barre du haut (essai gratuit, compte en pause) : le texte dit ce qui se passe, le bouton dit quoi faire |
+| `theme-toggle` | Choix Automatique, Clair ou Sombre, retenu sur l'appareil |
 
 **Ajouts par rapport à shadcn/ui :**
 - **bouton :** tailles `xl`, pression au toucher, ombre interne sur le bouton principal ;
@@ -81,9 +83,22 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 2. Vérifiez que les icônes Lucide sont remplacées par Hugeicons (`iconLibrary: "hugeicons"`).
 3. Vérifiez que les imports pointent vers `../../lib/utils`.
 
+## Écrans du prototype
+
+| Écran | Adresse | Contenu |
+|---|---|---|
+| Création de boutique | `#/bienvenue` | 8 étapes, une question par écran : téléphone, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
+| Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
+| Commandes | `#/commandes`, `#/commandes/1048` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique |
+| Produits | `#/produits`, `#/produits/nouveau` | Liste avec stock et visibilité ; formulaire d'ajout |
+| Paiements | `#/paiements` | Activation en 3 étapes (identité, compte de reversement, vérification), vérification en cours, solde et reversements, moyens de paiement et frais |
+| Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
+
+Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.
+
 ## Vérifications faites
 
-Test final automatisé (Chrome et Playwright) sur 13 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
+Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 
 | Contrôle | Portée | Résultat |
 |---|---|---|

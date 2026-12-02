@@ -20,6 +20,7 @@ import { lowStock, orders, products, stats } from "../data"
 import { useState } from "react"
 import { formatFCFA } from "../../src/lib/utils"
 import { ExampleNotice } from "./shared"
+import { useProto } from "../store"
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
@@ -34,15 +35,16 @@ async function copyShopLink() {
   }
 }
 
-const setup: Array<{ label: string; done: boolean; detail?: string; href?: string; action?: () => void }> = [
-  { label: "Ajouter votre logo", done: true },
-  { label: "Ajouter 5 produits", done: products.length >= 5, detail: `${Math.min(products.length, 5)} sur 5` },
-  { label: "Activer Wave et la carte", done: false, detail: "Pour encaisser en ligne", href: "#/paiements" },
-  { label: "Définir vos zones de livraison", done: false, href: "#/livraison" },
-  { label: "Partager votre boutique sur WhatsApp", done: false, action: copyShopLink },
-]
 
 export function HomePage() {
+  const proto = useProto()
+  const setup: Array<{ label: string; done: boolean; detail?: string; href?: string; action?: () => void }> = [
+    { label: "Ajouter votre logo", done: true },
+    { label: "Ajouter 5 produits", done: products.length >= 5, detail: `${Math.min(products.length, 5)} sur 5` },
+    { label: "Activer Wave et la carte", done: proto.payments === "active", detail: proto.payments === "pending" ? "Vérification en cours" : "Pour encaisser en ligne", href: "#/paiements" },
+    { label: "Définir vos zones de livraison", done: false, href: "#/livraison" },
+    { label: "Choisir une offre et publier", done: proto.published, detail: "Pour ouvrir votre boutique au public", href: "#/offres" },
+  ]
   const done = setup.filter((s) => s.done).length
   const [guide, setGuide] = useState(true)
   return (
@@ -52,10 +54,12 @@ export function HomePage() {
         title="Bonjour"
         actions={
           <>
+{proto.published && (
             <Button variant="outline" onClick={copyShopLink}>
               <HugeiconsIcon icon={Share01Icon} strokeWidth={2} />
               Partager
             </Button>
+            )}
             <Button asChild>
               <a href="#/produits/nouveau">
                 <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
@@ -96,7 +100,7 @@ export function HomePage() {
                 </>
               )
               const cls = "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left"
-              const interactive = `${cls} transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none`
+              const interactive = `${cls} transition-colors hover:bg-foreground/[0.035] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none`
               return (
                 <li key={s.label}>
                   {s.done ? (
@@ -164,10 +168,11 @@ export function HomePage() {
               <TodoRow icon={PackageOutOfStockIcon} tone="text-warning" label={plural(lowStock, "produit bientôt épuisé", "produits bientôt épuisés")} href="#/produits" />
             </CardContent>
           </Card>
+          {proto.published ? (
           <Card className="gap-3">
             <CardHeader>
-              <CardTitle>Votre lien de boutique</CardTitle>
-              <CardDescription>Partagez-le dans vos statuts WhatsApp.</CardDescription>
+              <CardTitle>Votre boutique est en ligne</CardTitle>
+              <CardDescription>Partagez son lien dans vos statuts WhatsApp.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
@@ -180,6 +185,19 @@ export function HomePage() {
               </Button>
             </CardContent>
           </Card>
+          ) : (
+          <Card className="gap-3">
+            <CardHeader>
+              <CardTitle>Votre boutique n’est pas encore en ligne</CardTitle>
+              <CardDescription>Choisissez une offre pour l’ouvrir au public. Tout ce que vous avez préparé est conservé.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="w-full">
+                <a href="#/offres">Choisir une offre</a>
+              </Button>
+            </CardContent>
+          </Card>
+          )}
         </div>
       </div>
     </div>
@@ -188,7 +206,7 @@ export function HomePage() {
 
 function TodoRow({ icon, tone, label, href }: { icon: typeof PackageIcon; tone: string; label: string; href: string }) {
   return (
-    <a href={href} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+    <a href={href} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-foreground/[0.035] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
       <span className="grid size-8 place-items-center rounded-lg bg-muted">
         <HugeiconsIcon icon={icon} strokeWidth={1.9} className={`size-4.5 ${tone}`} />
       </span>
