@@ -10,7 +10,7 @@ import { RadioGroup, RadioGroupItem } from "../../src/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/components/ui/select"
 import { Textarea } from "../../src/components/ui/textarea"
 import { cn, formatFCFA } from "../../src/lib/utils"
-import { SHIPPING } from "../data"
+import { shippingFor } from "../data"
 import { setProto, useProto, type Delivery, type PayMethod } from "../store"
 import { cartSubtotal, optionText, productOf } from "./cart"
 import { NB, StoreFrame, StoreTitle, useOnline } from "./frame"
@@ -88,7 +88,7 @@ export function Summary({ shipping, children }: { shipping: number | null; child
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Livraison</dt>
-          <dd className="tabular">{shipping == null ? "Selon votre choix" : shipping === 0 ? "Gratuite" : formatFCFA(shipping)}</dd>
+          <dd className="tabular">{shipping == null ? "Selon votre choix" : shipping === 0 ? "Offerte" : formatFCFA(shipping)}</dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-border/70 pt-3">
           <dt className="font-medium">Total</dt>
@@ -118,7 +118,8 @@ export function CheckoutDeliveryPage() {
     area: d.mode === "livraison" && !d.area.trim() ? "Indiquez votre quartier." : null,
   }
   const show = (k: keyof typeof errors) => (tried ? errors[k] : null)
-  const shipping = d.mode === "livraison" ? SHIPPING : 0
+  const homeFee = shippingFor(cartSubtotal(proto.cart))
+  const shipping = d.mode === "livraison" ? homeFee : 0
 
   return (
     <StoreFrame>
@@ -180,7 +181,7 @@ export function CheckoutDeliveryPage() {
                 <h2 id="co-mode" className="font-semibold">Mode de réception</h2>
                 <RadioGroup value={d.mode} onValueChange={(v) => set({ mode: v as Delivery["mode"] })} aria-labelledby="co-mode" className="gap-2">
                   {[
-                    { v: "livraison", t: "Livraison à domicile", s: "Abidjan, sous 24 à 48 h", price: formatFCFA(SHIPPING) },
+                    { v: "livraison", t: "Livraison à domicile", s: `Abidjan, sous 24 à 48${NB}h`, price: homeFee ? formatFCFA(homeFee) : "Offerte" },
                     { v: "retrait", t: "Retrait à la boutique", s: "Cocody, du lundi au samedi", price: "Gratuit" },
                   ].map((o) => (
                     <label
@@ -270,7 +271,7 @@ export function CheckoutPaymentPage() {
   ]
   const [method, setMethod] = useState<PayMethod | null>(available[0] ?? null)
   const chosen = method && available.includes(method) ? method : (available[0] ?? null)
-  const shipping = d?.mode === "livraison" ? SHIPPING : 0
+  const shipping = d?.mode === "livraison" ? shippingFor(cartSubtotal(proto.cart)) : 0
   const total = cartSubtotal(proto.cart) + shipping
 
   const submit = () => {

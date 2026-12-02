@@ -3,8 +3,9 @@ import type { ReactNode } from "react"
 import { products } from "../data"
 import { CartPage } from "./cart"
 import { CheckoutDeliveryPage, CheckoutPaymentPage } from "./checkout"
+import { CollectionPage } from "./collection"
 import { StoreHomePage } from "./home"
-import { AboutPage, ComingSoonPage, ContactPage, TrackingPage } from "./pages"
+import { AboutPage, ComingSoonPage, ContactPage, PolicyPage, TrackingPage } from "./pages"
 import { PaymentPage, type PayState } from "./payment"
 import { StorefrontProductPage } from "./product"
 
@@ -26,8 +27,15 @@ export function storefrontRoute(path: string, query: string, shopName: string): 
   switch (section) {
     case "": {
       const cat = params.get("categorie")
-      return { title: cat ?? shopName, page: <StoreHomePage key={cat ?? ""} category={cat} /> }
+      if (cat) return { title: cat, page: <CollectionPage key={cat} category={cat} query={params} /> }
+      return { title: shopName, page: <StoreHomePage /> }
     }
+    case "collection": {
+      const cat = id ? decodeURIComponent(id) : null
+      return { title: cat ?? "Tous les produits", page: <CollectionPage key={`${cat}?${query}`} category={cat} query={params} /> }
+    }
+    case "livraison-retours":
+      return { title: "Livraison et retours", page: <PolicyPage /> }
     case "produit": {
       const p = products.find((x) => x.id === id)
       return { title: p?.name ?? "Produit introuvable", page: <StorefrontProductPage key={id} id={id} /> }

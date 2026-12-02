@@ -1,92 +1,141 @@
-import { useMemo, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Search01Icon } from "@hugeicons/core-free-icons"
+import { DeliveryTruck01Icon, DeliveryReturn01Icon, Wallet01Icon, WhatsappIcon } from "@hugeicons/core-free-icons"
 
-import { products } from "../data"
+import { Button } from "../../src/components/ui/button"
+import { formatFCFA } from "../../src/lib/utils"
+import { shopExample } from "../data"
 import { useProto } from "../store"
-import { NB, ProductCard, StoreFrame } from "./frame"
+import { categories, collectionHref, NB, ProductCard, SectionTitle, StoreFrame, visibleProducts } from "./frame"
 
-const visible = products.filter((p) => p.status === "actif")
+const newest = [...visibleProducts].sort((a, b) => a.addedDaysAgo - b.addedDaysAgo).slice(0, 4)
+const SMALL_PRICE = 5000
+const small = visibleProducts.filter((p) => p.price <= SMALL_PRICE && p.stock > 0).slice(0, 4)
 
-/** Accueil de la boutique : présentation, recherche, catégories, produits. */
-export function StoreHomePage({ category }: { category: string | null }) {
-  const proto = useProto()
-  const [q, setQ] = useState("")
-  const categories = useMemo(() => [...new Set(visible.map((p) => p.category))], [])
-  const shown = visible.filter(
-    (p) => (!category || p.category === category) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())),
+function ProductRow({ items }: { items: typeof visibleProducts }) {
+  return (
+    // Sur mobile : une rangée qu'on fait glisser ; sur ordinateur : une grille de 4.
+    <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+      {items.map((p) => (
+        <li key={p.id} className="w-[44%] shrink-0 snap-start md:w-auto">
+          <ProductCard product={p} />
+        </li>
+      ))}
+    </ul>
   )
-  const hero = visible.find((p) => p.images.length > 1) ?? visible[0]
+}
+
+/** Accueil de la boutique, composé de sections comme un thème Shopify. */
+export function StoreHomePage() {
+  const proto = useProto()
+  const methods = [proto.wave.connected && "Wave", proto.card.connected && "carte", proto.cod && "à la livraison"].filter(Boolean) as string[]
+  const cover = (c: string) => visibleProducts.find((p) => p.category === c)?.images[0]
 
   return (
     <StoreFrame>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-5 pb-16 md:px-8 md:pt-10">
-        {/* Bannière : la photo vient du commerçant (ici, celle d'un produit d'exemple) */}
-        <section className="grid overflow-hidden rounded-3xl bg-card shadow-card md:h-[380px] md:grid-cols-2">
-          <div className="flex flex-col justify-center gap-3 p-6 md:p-10">
-            <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-tight text-balance md:text-[2.75rem]">{proto.shopName}</h1>
-            <p className="max-w-sm text-pretty text-muted-foreground md:text-lg">
-              Sacs, bijoux et soins faits main à Abidjan. Livraison dans toute la ville.
-            </p>
+      {/* Bannière pleine largeur : image choisie par le commerçant */}
+      <section aria-labelledby="hero-title" className="relative overflow-hidden bg-[#efe8de]">
+        {/* Mobile : la photo au-dessus du texte. Ordinateur : le texte posé sur la photo. */}
+        <img src="/exemples/banniere.svg" alt="" width={1600} height={900} className="aspect-[16/10] w-full object-cover object-[75%_50%] md:absolute md:inset-0 md:aspect-auto md:size-full md:object-right" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-[#efe8de] via-[#efe8de]/70 to-transparent md:block" />
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-8 md:min-h-[520px] md:justify-center md:px-8 md:py-10">
+          <h1 id="hero-title" className="max-w-md text-[2.25rem] leading-[1.05] font-semibold tracking-tight text-balance text-[#1d1d1f] md:text-[3.25rem]">
+            Le pagne, cousu main à Abidjan
+          </h1>
+          <p className="max-w-sm text-pretty text-[#3a3a3c] md:text-lg">{shopExample.tagline} Nouvelles pièces chaque semaine.</p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button asChild size="lg" className="h-12 rounded-full px-6 text-base">
+              <a href={collectionHref()}>Découvrir la boutique</a>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-[#1d1d1f]/15 bg-white/70 px-6 text-base text-[#1d1d1f] hover:bg-white">
+              <a href={collectionHref("Mode")}>Voir la mode</a>
+            </Button>
           </div>
-          {hero && <img src={hero.images[0]!.src} alt="" width={800} height={800} className="aspect-[4/3] w-full object-cover md:aspect-auto md:h-full" />}
+        </div>
+      </section>
+
+      {/* Réassurance */}
+      <section aria-label="Nos engagements" className="border-b border-border/60 bg-card">
+        <ul className="mx-auto grid max-w-6xl gap-4 px-4 py-5 text-sm sm:grid-cols-3 md:px-8">
+          {[
+            { icon: DeliveryTruck01Icon, t: `Livraison en 24 à 48${NB}h`, s: `Offerte dès ${formatFCFA(shopExample.freeShippingFrom)} à Abidjan` },
+            { icon: Wallet01Icon, t: "Paiement simple", s: methods.length ? `Par ${methods.join(", ")}` : "Moyens de paiement à connecter" },
+            { icon: DeliveryReturn01Icon, t: "Échange sous 7 jours", s: "Si la taille ne convient pas" },
+          ].map((r) => (
+            <li key={r.t} className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted">
+                <HugeiconsIcon icon={r.icon} strokeWidth={1.8} className="size-5" />
+              </span>
+              <span className="flex flex-col">
+                <span className="font-medium">{r.t}</span>
+                <span className="text-muted-foreground">{r.s}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pt-10 md:gap-20 md:px-8 md:pt-14">
+        {/* Rayons */}
+        <section aria-labelledby="cats" className="flex flex-col gap-5">
+          <SectionTitle id="cats">Nos rayons</SectionTitle>
+          <ul className="grid grid-cols-3 gap-3 md:gap-5">
+            {categories.map((c) => {
+              const img = cover(c)
+              const n = visibleProducts.filter((p) => p.category === c).length
+              return (
+                <li key={c}>
+                  <a href={collectionHref(c)} className="group flex flex-col gap-2 rounded-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+                    <span className="overflow-hidden rounded-2xl bg-muted">
+                      {img && <img src={img.src} alt="" width={400} height={400} loading="lazy" className="aspect-square w-full object-cover transition-transform duration-500 ease-[var(--ease-apple)] group-hover:scale-[1.04] motion-reduce:transition-none" />}
+                    </span>
+                    <span className="flex flex-col px-0.5">
+                      <span className="font-medium">{c}</span>
+                      <span className="text-xs text-muted-foreground tabular">{n} produit{n > 1 ? "s" : ""}</span>
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
         </section>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <nav aria-label="Catégories" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-              <ul className="flex gap-2">
-                {[null, ...categories].map((c) => {
-                  const active = (c ?? null) === category
-                  return (
-                    <li key={c ?? "tout"}>
-                      <a
-                        href={c ? `#/boutique?categorie=${encodeURIComponent(c)}` : "#/boutique"}
-                        aria-current={active ? "page" : undefined}
-                        className={
-                          "inline-flex h-10 items-center rounded-full px-4 text-sm whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none " +
-                          (active ? "bg-foreground font-medium text-background" : "bg-card shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent")
-                        }
-                      >
-                        {c ?? "Tout"}
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </nav>
-            <div className="relative md:w-64">
-              <HugeiconsIcon icon={Search01Icon} strokeWidth={2} className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Rechercher un produit"
-                aria-label="Rechercher un produit"
-                className="h-11 w-full rounded-full bg-card pr-4 pl-10 text-base shadow-[inset_0_0_0_1px_var(--border)] outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-10 md:text-sm"
-              />
-            </div>
-          </div>
+        {/* Nouveautés */}
+        <section aria-labelledby="new" className="flex flex-col gap-5">
+          <SectionTitle id="new" href={`${collectionHref()}?tri=nouveautes`}>Nouveautés</SectionTitle>
+          <ProductRow items={newest} />
+        </section>
 
-          <h2 className="sr-only">{category ?? "Tous les produits"}</h2>
-          <p aria-live="polite" className="sr-only">{shown.length} produit{shown.length > 1 ? "s" : ""}</p>
-          {shown.length ? (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
-              {shown.map((p) => (
-                <li key={p.id}>
-                  <ProductCard product={p} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-center gap-2 rounded-2xl bg-card px-6 py-14 text-center shadow-card">
-              <p className="font-medium">Aucun produit ne correspond à «{NB}{q.trim()}{NB}»</p>
-              <button type="button" onClick={() => setQ("")} className="text-sm font-medium text-primary-ink underline-offset-2 hover:underline">
-                Voir tous les produits
-              </button>
-            </div>
-          )}
-        </div>
+        {/* Image et texte : l'histoire de la boutique */}
+        <section aria-labelledby="story" className="grid overflow-hidden rounded-3xl bg-card shadow-card md:grid-cols-2">
+          <img src="/exemples/sac-3.svg" alt="Gros plan sur un pagne et une couture d’anse" width={800} height={800} loading="lazy" className="aspect-[4/3] w-full object-cover md:aspect-auto md:h-full" />
+          <div className="flex flex-col justify-center gap-3 p-6 md:p-12">
+            <h2 id="story" className="text-2xl font-semibold tracking-tight text-balance md:text-[2rem]">Chaque pièce est coupée et cousue à la main</h2>
+            <p className="text-pretty text-muted-foreground md:text-lg">
+              Nous choisissons nos pagnes au marché d’Adjamé, puis l’atelier de Cocody les transforme en sacs et en vêtements, en petites séries.
+            </p>
+            <a href="#/boutique/a-propos" className="self-start text-sm font-medium text-primary-ink underline-offset-2 hover:underline">Notre histoire</a>
+          </div>
+        </section>
+
+        {/* Petits prix */}
+        {small.length > 0 && (
+          <section aria-labelledby="small" className="flex flex-col gap-5">
+            <SectionTitle id="small" href={`${collectionHref()}?prix=petit`}>À moins de {formatFCFA(SMALL_PRICE)}</SectionTitle>
+            <ProductRow items={small} />
+          </section>
+        )}
+
+        {/* Contact direct */}
+        <section aria-labelledby="ask" className="flex flex-col items-center gap-3 rounded-3xl bg-muted px-6 py-10 text-center md:py-14">
+          <h2 id="ask" className="text-2xl font-semibold tracking-tight">Une question sur un produit{" "}?</h2>
+          <p className="max-w-md text-pretty text-muted-foreground">Taille, coloris, délai{NB}: écrivez-nous, nous répondons dans la journée.</p>
+          <Button asChild size="lg" variant="outline" className="mt-1 h-12 rounded-full bg-card px-6 text-base">
+            <a href={`https://wa.me/225${shopExample.phone.replace(/\s/g, "")}`} target="_blank" rel="noreferrer">
+              <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
+              Écrire sur WhatsApp
+            </a>
+          </Button>
+        </section>
       </div>
     </StoreFrame>
   )

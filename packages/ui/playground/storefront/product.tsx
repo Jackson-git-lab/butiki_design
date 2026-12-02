@@ -1,22 +1,25 @@
 import { useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
+  ArrowDown01Icon,
   ArrowLeft01Icon,
   CheckmarkCircle02Icon,
   DeliveryTruck01Icon,
   MinusSignIcon,
   PlusSignIcon,
+  Share08Icon,
   ShoppingBag02Icon,
   Wallet01Icon,
+  WhatsappIcon,
 } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
 
 import { Button } from "../../src/components/ui/button"
 import { ProductGallery } from "../../src/components/product-gallery"
 import { formatFCFA } from "../../src/lib/utils"
-import { LOW_STOCK, products, SHIPPING } from "../data"
-import { addToCart, useProto } from "../store"
-import { NB, StoreFrame } from "./frame"
+import { LOW_STOCK, products, SHIPPING, shopExample } from "../data"
+import { addToCart, setProto, useProto } from "../store"
+import { collectionHref, NB, ProductCard, SectionTitle, StoreFrame, visibleProducts } from "./frame"
 
 /** Page produit vue par un client de la boutique : galerie, options, panier, détails. */
 export function StorefrontProductPage({ id }: { id: string }) {
@@ -45,14 +48,31 @@ export function StorefrontProductPage({ id }: { id: string }) {
   const methods = [proto.wave.connected && "Wave", proto.card.connected && "Carte Visa", proto.cod && "Paiement à la livraison"].filter(Boolean) as string[]
 
   const add = () => {
+    // Le mini-panier s'ouvre sur le côté : le client voit ce qu'il a ajouté sans quitter la page.
     addToCart(product.id, choice, qty, product.stock)
-    const opts = product.options.map((o) => choice[o.name]).filter(Boolean).join(", ")
-    toast.success("Ajouté au panier", {
-      description: `${qty} × ${product.name}${opts ? ` (${opts})` : ""}`,
-      action: { label: "Voir le panier", onClick: () => (window.location.hash = "/boutique/panier") },
-    })
     setQty(1)
   }
+  const buyNow = () => {
+    addToCart(product.id, choice, qty, product.stock)
+    setProto({ cartOpen: false })
+    window.location.hash = "/boutique/commande"
+  }
+  const share = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: product.name, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        toast.success("Lien copié", { description: "Collez-le dans WhatsApp pour l’envoyer." })
+      }
+    } catch {
+      /* partage annulé par le client */
+    }
+  }
+  const related = [
+    ...visibleProducts.filter((p) => p.category === product.category && p.id !== product.id),
+    ...visibleProducts.filter((p) => p.category !== product.category),
+  ].slice(0, 4)
 
   return (
     <StoreFrame>
@@ -63,7 +83,7 @@ export function StorefrontProductPage({ id }: { id: string }) {
             Boutique
           </a>
           <span aria-hidden>/</span>
-          <a href={`#/boutique?categorie=${encodeURIComponent(product.category)}`} className="inline-flex min-h-11 items-center rounded-lg px-1 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-8">
+          <a href={collectionHref(product.category)} className="inline-flex min-h-11 items-center rounded-lg px-1 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-8">
             {product.category}
           </a>
         </nav>
@@ -147,11 +167,25 @@ export function StorefrontProductPage({ id }: { id: string }) {
               </div>
             )}
 
-            {/* Ordinateur : bouton dans le flux. Mobile : barre collée en bas (plus bas). */}
-            <Button size="lg" className="hidden h-12 rounded-full text-base md:inline-flex" disabled={soldOut} onClick={add}>
-              <HugeiconsIcon icon={ShoppingBag02Icon} strokeWidth={2} />
-              {soldOut ? "Épuisé" : "Ajouter au panier"}
-            </Button>
+            {/* Ordinateur : boutons dans le flux. Mobile : barre collée en bas (plus bas). */}
+            {soldOut ? (
+              <Button asChild size="lg" variant="outline" className="h-12 rounded-full text-base">
+                <a href={`https://wa.me/225${shopExample.phone.replace(/\s/g, "")}`} target="_blank" rel="noreferrer">
+                  <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
+                  Demander le retour en stock
+                </a>
+              </Button>
+            ) : (
+              <div className="hidden flex-col gap-2 md:flex">
+                <Button size="lg" className="h-12 rounded-full text-base" onClick={add}>
+                  <HugeiconsIcon icon={ShoppingBag02Icon} strokeWidth={2} />
+                  Ajouter au panier
+                </Button>
+                <Button size="lg" variant="outline" className="h-12 rounded-full bg-card text-base" onClick={buyNow}>
+                  Acheter maintenant
+                </Button>
+              </div>
+            )}
 
             {product.description && (
               <section aria-labelledby="desc-title" className="flex flex-col gap-2">
@@ -160,34 +194,59 @@ export function StorefrontProductPage({ id }: { id: string }) {
               </section>
             )}
 
-            {product.details.length > 0 && (
-              <section aria-labelledby="details-title" className="flex flex-col gap-2">
-                <h2 id="details-title" className="text-base font-semibold">Caractéristiques</h2>
-                <dl className="overflow-hidden rounded-xl bg-card shadow-card">
-                  {product.details.map((d) => (
-                    <div key={d.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-b border-border/70 px-4 py-3 text-sm last:border-0">
-                      <dt className="text-muted-foreground">{d.label}</dt>
-                      <dd>{d.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
+            <div className="flex flex-col border-t border-border/70">
+              {product.details.length > 0 && (
+                <Disclosure title="Caractéristiques" open>
+                  <dl className="flex flex-col">
+                    {product.details.map((d) => (
+                      <div key={d.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-b border-border/50 py-2.5 text-sm last:border-0">
+                        <dt className="text-muted-foreground">{d.label}</dt>
+                        <dd>{d.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Disclosure>
+              )}
+              <Disclosure title="Livraison et retours" icon={DeliveryTruck01Icon}>
+                <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
+                  <li>Livraison à Abidjan en 24 à 48{NB}h{NB}: {formatFCFA(SHIPPING)}, offerte dès {formatFCFA(shopExample.freeShippingFrom)} d’achats.</li>
+                  <li>Retrait gratuit à la boutique, {shopExample.address}.</li>
+                  <li>Échange possible sous 7{NB}jours si la taille ne convient pas.</li>
+                </ul>
+                <a href="#/boutique/livraison-retours" className="mt-2 inline-block text-sm font-medium text-primary-ink underline-offset-2 hover:underline">Conditions complètes</a>
+              </Disclosure>
+              <Disclosure title="Paiement" icon={Wallet01Icon}>
+                <p className="text-sm text-muted-foreground">
+                  {methods.length
+                    ? `${methods.join(", ")}. Le paiement va directement à la boutique.`
+                    : `Aucun moyen de paiement n’est encore connecté. Utilisez «${NB}Simuler${NB}» en haut de la page pour en connecter un.`}
+                </p>
+              </Disclosure>
+            </div>
 
-            <section aria-label="Livraison et paiement" className="flex flex-col gap-1 rounded-xl bg-card p-1 shadow-card">
-              <InfoRow icon={DeliveryTruck01Icon} title="Livraison">
-                {formatFCFA(SHIPPING)} à Abidjan. Le commerçant vous appelle pour convenir de l’heure.
-              </InfoRow>
-              <InfoRow icon={Wallet01Icon} title="Paiement">
-                {methods.length ? (
-                  methods.join(", ") + "."
-                ) : (
-                  <>Aucun moyen de paiement n’est encore connecté. Utilisez «{NB}Simuler{NB}» en haut de la page pour en connecter un.</>
-                )}
-              </InfoRow>
-            </section>
+            <button
+              type="button"
+              onClick={share}
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <HugeiconsIcon icon={Share08Icon} strokeWidth={2} className="size-4" />
+              Partager ce produit
+            </button>
           </div>
         </div>
+
+        {related.length > 0 && (
+          <section aria-labelledby="related" className="mt-16 flex flex-col gap-5">
+            <SectionTitle id="related" href={collectionHref(product.category)} linkLabel={`Tout le rayon ${product.category}`}>Vous aimerez aussi</SectionTitle>
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+              {related.map((p) => (
+                <li key={p.id} className="w-[44%] shrink-0 snap-start md:w-auto">
+                  <ProductCard product={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       {/* Barre d'achat mobile */}
@@ -223,15 +282,17 @@ function StockLine({ soldOut, few, stock }: { soldOut: boolean; few: boolean; st
   )
 }
 
-function InfoRow({ icon, title, children }: { icon: typeof Wallet01Icon; title: string; children: React.ReactNode }) {
+/** Bloc dépliable, natif (léger, accessible au clavier et au lecteur d'écran). */
+function Disclosure({ title, icon, open, children }: { title: string; icon?: typeof Wallet01Icon; open?: boolean; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-lg px-3 py-3">
-      <HugeiconsIcon icon={icon} strokeWidth={1.8} className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
-      <div className="flex flex-col gap-0.5 text-sm">
-        <span className="font-medium">{title}</span>
-        <span className="text-muted-foreground">{children}</span>
-      </div>
-    </div>
+    <details open={open} className="group border-b border-border/70">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 font-medium focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        {icon && <HugeiconsIcon icon={icon} strokeWidth={1.8} className="size-5 text-muted-foreground" />}
+        <span className="flex-1">{title}</span>
+        <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="pb-4">{children}</div>
+    </details>
   )
 }
 

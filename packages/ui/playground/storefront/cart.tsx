@@ -1,31 +1,13 @@
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Delete02Icon, MinusSignIcon, PlusSignIcon, ShoppingBag02Icon } from "@hugeicons/core-free-icons"
+import { ShoppingBag02Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "../../src/components/ui/button"
 import { formatFCFA } from "../../src/lib/utils"
-import { products } from "../data"
-import { cartCount, setLineQty, useProto, type CartLine } from "../store"
-import { NB, StoreFrame, StoreTitle } from "./frame"
+import { cartCount, setLineQty, useProto } from "../store"
+import { FreeShippingMeter, NB, StoreFrame, StoreTitle } from "./frame"
+import { cartSubtotal, optionText, productOf, Stepper } from "./lib"
 
-export const productOf = (l: CartLine) => products.find((p) => p.id === l.productId)!
-export const cartSubtotal = (cart: CartLine[]) => cart.reduce((s, l) => s + productOf(l).price * l.qty, 0)
-export const optionText = (l: CartLine) => Object.values(l.options).join(", ")
-
-export function Stepper({ value, max, onChange, label }: { value: number; max: number; onChange: (v: number) => void; label: string }) {
-  const btn =
-    "grid size-11 place-items-center rounded-full hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:text-muted-foreground/50 disabled:hover:bg-transparent md:size-9"
-  return (
-    <div role="group" aria-label={`Quantité de ${label}`} className="inline-flex items-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border)]">
-      <button type="button" className={btn} onClick={() => onChange(value - 1)} aria-label={value === 1 ? `Retirer ${label} du panier` : "Retirer un"}>
-        <HugeiconsIcon icon={value === 1 ? Delete02Icon : MinusSignIcon} strokeWidth={2} className="size-4" />
-      </button>
-      <output aria-live="polite" className="w-7 text-center text-sm font-medium tabular">{value}</output>
-      <button type="button" className={btn} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Ajouter un">
-        <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} className="size-4" />
-      </button>
-    </div>
-  )
-}
+export { cartSubtotal, optionText, productOf }
 
 /** Panier : modifier les quantités, voir le total, passer commande. */
 export function CartPage() {
@@ -44,7 +26,7 @@ export function CartPage() {
             <p className="text-lg font-medium">Votre panier est vide</p>
             <p className="max-w-xs text-muted-foreground">Ajoutez un produit depuis sa page, il apparaîtra ici.</p>
             <Button asChild className="mt-2 h-11 rounded-full px-6">
-              <a href="#/boutique">Voir les produits</a>
+              <a href="#/boutique/collection">Voir les produits</a>
             </Button>
           </div>
         ) : (
@@ -76,7 +58,8 @@ export function CartPage() {
             </ul>
 
             <section aria-label="Récapitulatif" className="flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-card md:sticky md:top-20">
-              <dl className="flex flex-col gap-2 text-sm">
+              <FreeShippingMeter subtotal={subtotal} />
+              <dl className="flex flex-col gap-2 border-t border-border/70 pt-3 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Articles ({count})</dt>
                   <dd className="tabular">{formatFCFA(subtotal)}</dd>

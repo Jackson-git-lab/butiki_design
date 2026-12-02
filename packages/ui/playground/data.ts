@@ -98,6 +98,8 @@ export interface ExampleProduct {
   /** Caractéristiques affichées en tableau sur la page produit. */
   details: Array<{ label: string; value: string }>
   options: ProductOption[]
+  /** Ajouté il y a N jours : sert au tri « Nouveautés ». */
+  addedDaysAgo: number
 }
 
 const img = (file: string, alt: string): ProductImage => ({ src: `/exemples/${file}.svg`, alt })
@@ -105,6 +107,7 @@ const img = (file: string, alt: string): ProductImage => ({ src: `/exemples/${fi
 export const products: ExampleProduct[] = [
   {
     id: "p1",
+    addedDaysAgo: 40,
     name: "Sac cabas en pagne",
     price: 15000,
     compareAt: 18000,
@@ -130,6 +133,7 @@ export const products: ExampleProduct[] = [
   },
   {
     id: "p2",
+    addedDaysAgo: 25,
     name: "Bracelet en perles",
     price: 2500,
     stock: 2,
@@ -145,6 +149,7 @@ export const products: ExampleProduct[] = [
   },
   {
     id: "p3",
+    addedDaysAgo: 60,
     name: "Beurre de karité pur",
     price: 8000,
     stock: 1,
@@ -160,6 +165,7 @@ export const products: ExampleProduct[] = [
   },
   {
     id: "p4",
+    addedDaysAgo: 12,
     name: "Robe longue en pagne",
     price: 22000,
     stock: 6,
@@ -182,6 +188,7 @@ export const products: ExampleProduct[] = [
   },
   {
     id: "p5",
+    addedDaysAgo: 3,
     name: "Foulard en wax",
     price: 4500,
     stock: 0,
@@ -190,6 +197,103 @@ export const products: ExampleProduct[] = [
     images: [img("foulard-1", "Foulard en wax bleu et jaune posé à plat")],
     description: "Foulard carré en wax, ourlets cousus main.",
     details: [{ label: "Dimensions", value: "90 × 90 cm" }],
+    options: [],
+  },
+  {
+    id: "p6",
+    addedDaysAgo: 2,
+    name: "Pochette en pagne",
+    price: 7500,
+    stock: 9,
+    status: "actif",
+    category: "Mode",
+    images: [img("pochette-1", "Pochette en pagne orange à motifs bleus, rabat en cuir"), img("pochette-2", "La pochette avec sa chaînette dorée")],
+    description: "Pochette doublée à rabat aimanté, cousue dans un pagne wax. Chaînette amovible pour la porter à l’épaule.",
+    details: [
+      { label: "Matière", value: "Wax 100 % coton, rabat en cuir" },
+      { label: "Dimensions", value: "24 × 14 cm" },
+    ],
+    options: [],
+  },
+  {
+    id: "p7",
+    addedDaysAgo: 6,
+    name: "Collier en perles",
+    price: 4000,
+    stock: 7,
+    status: "actif",
+    category: "Bijoux",
+    images: [img("collier-1", "Collier de perles colorées posé en arc")],
+    description: "Collier en perles de verre et de bois, fermoir doré. Assemblé à la main.",
+    details: [
+      { label: "Longueur", value: "45 cm" },
+      { label: "Matière", value: "Perles de verre et de bois" },
+    ],
+    options: [],
+  },
+  {
+    id: "p8",
+    addedDaysAgo: 30,
+    name: "Savon noir artisanal",
+    price: 2000,
+    stock: 24,
+    status: "actif",
+    category: "Beauté",
+    images: [img("savon-1", "Pain de savon noir posé à plat")],
+    description: "Savon noir traditionnel à l’huile de palme et au beurre de karité, pour le corps et le visage.",
+    details: [
+      { label: "Poids", value: "200 g" },
+      { label: "Peau", value: "Tous types de peau" },
+    ],
+    options: [],
+  },
+  {
+    id: "p9",
+    addedDaysAgo: 1,
+    name: "Boucles d’oreilles en wax",
+    price: 3500,
+    compareAt: 4500,
+    stock: 3,
+    status: "actif",
+    category: "Bijoux",
+    images: [img("boucles-1", "Paire de boucles d’oreilles rondes en wax bordeaux, cerclées de doré")],
+    description: "Boucles d’oreilles légères, tissu wax tendu sur un cercle doré. Crochets sans nickel.",
+    details: [
+      { label: "Diamètre", value: "5 cm" },
+      { label: "Attache", value: "Crochet sans nickel" },
+    ],
+    options: [],
+  },
+  {
+    id: "p10",
+    addedDaysAgo: 4,
+    name: "Chemise en wax",
+    price: 16000,
+    stock: 10,
+    status: "actif",
+    category: "Mode",
+    images: [img("chemise-1", "Chemise à manches courtes en wax bleu nuit, vue de face"), img("chemise-2", "La même chemise en wax vert")],
+    description: "Chemise coupe droite à manches courtes, boutons nacrés. Coupée et cousue à Abidjan.",
+    details: [
+      { label: "Matière", value: "Wax 100 % coton" },
+      { label: "Coupe", value: "Droite" },
+    ],
+    options: [
+      { name: "Taille", values: ["M", "L", "XL", "XXL"] },
+      { name: "Coloris", values: ["Bleu nuit", "Vert"] },
+    ],
+  },
+  {
+    id: "p11",
+    addedDaysAgo: 18,
+    name: "Huile de coco vierge",
+    price: 5000,
+    stock: 0,
+    status: "actif",
+    category: "Beauté",
+    images: [img("coco-1", "Flacon d’huile de coco avec étiquette verte")],
+    description: "Huile de coco pressée à froid, pour les cheveux, la peau et la cuisine. Flacon de 250 ml.",
+    details: [{ label: "Contenance", value: "250 ml" }],
     options: [],
   },
 ]
@@ -238,3 +342,23 @@ export const PLANS: Plan[] = [
     features: ["Tout le contenu de Pro", "10 employés", "Plusieurs points de retrait", "Assistance prioritaire", "Export comptable"],
   },
 ]
+
+/* ------------------------------ Boutique d'exemple ------------------------------ */
+
+/** Réglages de la boutique d'exemple, faits par le commerçant dans « Boutique » et « Livraison ». */
+export const shopExample = {
+  /** Livraison offerte à partir de ce montant d'articles (réglage de Livraison). */
+  freeShippingFrom: 30000,
+  phone: "07 00 00 00 00",
+  address: "Cocody, Riviera 2, Abidjan",
+  hours: `Du lundi au samedi, de 9 h à 19 h`,
+  tagline: "Sacs, bijoux et soins faits main à Abidjan.",
+  socials: [
+    { label: "Facebook", href: "https://www.facebook.com/" },
+    { label: "Instagram", href: "https://www.instagram.com/" },
+    { label: "TikTok", href: "https://www.tiktok.com/" },
+  ],
+}
+
+/** Frais de livraison à domicile selon le montant des articles. */
+export const shippingFor = (subtotal: number) => (subtotal >= shopExample.freeShippingFrom ? 0 : SHIPPING)

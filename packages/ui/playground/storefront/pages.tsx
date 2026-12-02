@@ -3,13 +3,14 @@ import { CallIcon, Tick02Icon, Location01Icon, Store01Icon, WhatsappIcon } from 
 
 import { Button } from "../../src/components/ui/button"
 import { cn, formatFCFA } from "../../src/lib/utils"
+import { SHIPPING, shopExample } from "../data"
 import { useProto } from "../store"
 import { optionText, productOf } from "./cart"
 import { NB, StoreFrame, StoreTitle } from "./frame"
 
 /* Coordonnées d'exemple de la boutique (réglées par le commerçant dans « Boutique »). */
-const SHOP_PHONE = "07 00 00 00 00"
-const SHOP_ADDRESS = "Cocody, Riviera 2, Abidjan"
+const SHOP_PHONE = shopExample.phone
+const SHOP_ADDRESS = shopExample.address
 
 /* --------------------------------- Suivi --------------------------------- */
 
@@ -173,7 +174,7 @@ export function ContactPage() {
           {[
             ["Téléphone", `+225 ${SHOP_PHONE}`],
             ["Adresse", SHOP_ADDRESS],
-            ["Horaires", `Du lundi au samedi, de 9${NB}h à 19${NB}h`],
+            ["Horaires", shopExample.hours],
           ].map(([k, v]) => (
             <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-b border-border/70 px-4 py-3.5 text-sm last:border-0">
               <dt className="text-muted-foreground">{k}</dt>
@@ -183,6 +184,46 @@ export function ContactPage() {
         </dl>
         <ContactButtons />
       </div>
+    </StoreFrame>
+  )
+}
+
+/** Livraison et retours : conditions écrites par le commerçant (exemple). */
+export function PolicyPage() {
+  const sections: Array<[string, string[]]> = [
+    [
+      "Livraison",
+      [
+        `Abidjan, toutes communes${NB}: ${formatFCFA(SHIPPING)}, en 24 à 48${NB}h ouvrées.`,
+        `Offerte dès ${formatFCFA(shopExample.freeShippingFrom)} d’achats.`,
+        "Le livreur vous appelle avant de passer. Gardez votre téléphone à portée de main.",
+      ],
+    ],
+    ["Retrait à la boutique", [`Gratuit, ${shopExample.address}.`, shopExample.hours + "."]],
+    [
+      "Échanges et retours",
+      [
+        `Échange possible sous 7${NB}jours si la taille ne convient pas, article non porté et avec son étiquette.`,
+        "Contactez-nous avant de revenir à la boutique, nous préparons l’échange.",
+        "Les produits de beauté ouverts ne sont ni repris ni échangés.",
+      ],
+    ],
+  ]
+  return (
+    <StoreFrame>
+      <article className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-5 pb-16 md:pt-10">
+        <StoreTitle back={{ href: "#/boutique", label: "Retour à la boutique" }}>Livraison et retours</StoreTitle>
+        <p className="text-sm text-muted-foreground">Conditions d’exemple. Le commerçant les écrit dans «{NB}Boutique{NB}».</p>
+        {sections.map(([t, items]) => (
+          <section key={t} className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold">{t}</h2>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-relaxed text-foreground/85">
+              {items.map((i) => <li key={i}>{i}</li>)}
+            </ul>
+          </section>
+        ))}
+        <ContactButtons />
+      </article>
     </StoreFrame>
   )
 }

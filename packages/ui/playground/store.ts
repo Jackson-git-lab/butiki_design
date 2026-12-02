@@ -52,6 +52,8 @@ export interface ProtoState {
   /** Simulation : Wave ne répond plus, il est masqué de la boutique. */
   waveDown: boolean
   cart: CartLine[]
+  /** Le mini-panier latéral est ouvert. */
+  cartOpen: boolean
   delivery: Delivery | null
   order: PlacedOrder | null
 }
@@ -66,6 +68,7 @@ let state: ProtoState = {
   cod: false,
   waveDown: false,
   cart: [],
+  cartOpen: false,
   delivery: null,
   order: null,
 }
@@ -101,7 +104,7 @@ export function addToCart(productId: string, options: Record<string, string>, qt
   const i = cart.findIndex((l) => l.key === key)
   if (i >= 0) cart[i] = { ...cart[i]!, qty: Math.min(max, cart[i]!.qty + qty) }
   else cart.push({ key, productId, options, qty: Math.min(max, qty) })
-  setProto({ cart })
+  setProto({ cart, cartOpen: true })
 }
 
 export function setLineQty(key: string, qty: number) {

@@ -73,7 +73,7 @@ function OrderLines({ order }: { order: PlacedOrder }) {
       <dl className="flex flex-col gap-1.5 border-t border-border/70 pt-3 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Livraison</dt>
-          <dd className="tabular">{order.shipping ? formatFCFA(order.shipping) : "Retrait gratuit"}</dd>
+          <dd className="tabular">{order.delivery.mode === "retrait" ? "Retrait gratuit" : order.shipping ? formatFCFA(order.shipping) : "Offerte"}</dd>
         </div>
         <div className="flex justify-between font-medium">
           <dt>Total</dt>
