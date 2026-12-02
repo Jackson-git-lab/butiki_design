@@ -7,6 +7,19 @@
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <title>Butiki : espace commerçant (prototype)</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Thème appliqué avant l'affichage, pour éviter un éclair blanc ou noir.
+      // ?theme=light ou ?theme=dark dans l'adresse enregistre aussi le choix.
+      try {
+        var q = new URLSearchParams(location.search).get("theme")
+        if (q === "light" || q === "dark") localStorage.setItem("butiki-theme", q)
+        if (q === "system") localStorage.removeItem("butiki-theme")
+        var t = localStorage.getItem("butiki-theme")
+        var d = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.classList.toggle("dark", d)
+        document.documentElement.style.colorScheme = d ? "dark" : "light"
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

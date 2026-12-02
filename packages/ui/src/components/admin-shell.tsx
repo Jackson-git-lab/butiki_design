@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "./ui/avatar"
 import { Button } from "./ui/button"
 import { Kbd } from "./ui/kbd"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
+import { ThemeToggle } from "./theme-toggle"
 import {
   Sidebar,
   SidebarContent,
@@ -139,6 +140,7 @@ function TopBar({ user, onSearch }: Pick<AdminShellProps, "user" | "onSearch">) 
           <Kbd className="ml-auto hidden md:inline-flex">⌘K</Kbd>
         </button>
         <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Notifications" className="size-10 rounded-full">

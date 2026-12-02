@@ -70,13 +70,6 @@ function App() {
   const [search, setSearch] = useState(false)
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)")
-    const apply = () => {
-      const forced = new URLSearchParams(window.location.search).get("theme")
-      document.documentElement.classList.toggle("dark", forced ? forced === "dark" : mq.matches)
-    }
-    apply()
-    mq.addEventListener("change", apply)
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
@@ -84,10 +77,7 @@ function App() {
       }
     }
     window.addEventListener("keydown", onKey)
-    return () => {
-      mq.removeEventListener("change", apply)
-      window.removeEventListener("keydown", onKey)
-    }
+    return () => window.removeEventListener("keydown", onKey)
   }, [])
 
   const [path = "/", query = ""] = route.split("?")

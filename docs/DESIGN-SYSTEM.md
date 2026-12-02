@@ -49,7 +49,7 @@ Le thème est dans `src/styles/globals.css`. Ce sont des variables CSS au format
 | `--shadow-card`, `--shadow-pop` | Élévation |
 | `--ease-apple` | Courbe d'animation |
 
-Le mode sombre s'active avec la classe `.dark` sur `<html>`, en suivant la préférence du système.
+Le mode sombre s'active avec la classe `.dark` sur `<html>`. Le composant `ThemeToggle` (`theme-toggle.tsx`), dans la barre du haut, propose trois choix : Automatique (réglage du système), Clair ou Sombre. Le choix est retenu sur l'appareil (`localStorage`, clé `butiki-theme`), et un petit script dans `index.html` l'applique avant l'affichage pour éviter un éclair de couleur.
 
 ## Composants
 
