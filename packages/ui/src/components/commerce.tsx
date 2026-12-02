@@ -29,8 +29,10 @@ type Tone = "neutral" | "success" | "warning" | "danger" | "info"
 
 const ORDER: Record<OrderStatus, [string, Tone, IconSvgElement]> = {
   nouvelle: ["Nouvelle", "info", InformationCircleIcon],
-  payee: ["Payée", "success", CheckmarkCircle02Icon],
-  en_preparation: ["En préparation", "warning", PackageIcon],
+  // Statut « Payée » du cahier des charges : le paiement a déjà sa pastille,
+  // on affiche donc ce qu'il reste à faire.
+  payee: ["À préparer", "warning", PackageIcon],
+  en_preparation: ["En préparation", "info", PackageIcon],
   expediee: ["Expédiée", "info", DeliveryTruck01Icon],
   livree: ["Livrée", "neutral", CheckmarkCircle02Icon],
   annulee: ["Annulée", "danger", Cancel01Icon],

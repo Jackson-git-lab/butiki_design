@@ -131,22 +131,22 @@ export function HomePage() {
               <CardTitle>À traiter</CardTitle>
             </CardHeader>
             <CardContent className="-mx-2 flex flex-col px-5">
-              <TodoRow icon={PackageIcon} tone="text-primary" label="3 commandes à préparer" href="#/commandes" />
+              <TodoRow icon={PackageIcon} tone="text-primary-ink" label="3 commandes à préparer" href="#/commandes" />
               <TodoRow icon={Alert02Icon} tone="text-danger" label="1 paiement échoué" href="#/commandes" />
               <TodoRow icon={PackageOutOfStockIcon} tone="text-warning" label="2 produits bientôt épuisés" href="#/produits/nouveau" />
             </CardContent>
           </Card>
-          <Card className="gap-3 bg-primary text-primary-foreground">
+          <Card className="gap-3">
             <CardHeader>
               <CardTitle>Votre lien de boutique</CardTitle>
-              <CardDescription className="text-primary-foreground/80">Partagez-le dans vos statuts WhatsApp.</CardDescription>
+              <CardDescription>Partagez-le dans vos statuts WhatsApp.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 rounded-lg bg-white/12 px-3 py-2 text-sm">
-                <HugeiconsIcon icon={Link02Icon} strokeWidth={2} className="size-4 opacity-80" />
+              <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+                <HugeiconsIcon icon={Link02Icon} strokeWidth={2} className="size-4 text-muted-foreground" />
                 <span className="truncate">exemple.butiki.ci</span>
               </div>
-              <Button variant="secondary" className="bg-white text-[#1d1d1f] hover:bg-white/90" onClick={() => toast.success("Lien prêt à partager")}>
+              <Button onClick={() => toast.success("Lien prêt à partager")}>
                 <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
                 Partager sur WhatsApp
               </Button>

@@ -89,7 +89,7 @@ export function ProductNewPage() {
                 className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-input bg-muted/40 px-4 py-10 text-center transition-colors hover:bg-muted focus-within:ring-[3px] focus-within:ring-ring/50"
               >
                 <span className="grid size-11 place-items-center rounded-full bg-card shadow-card">
-                  <HugeiconsIcon icon={ImageAdd01Icon} strokeWidth={1.8} className="size-5 text-primary" />
+                  <HugeiconsIcon icon={ImageAdd01Icon} strokeWidth={1.8} className="size-5 text-primary-ink" />
                 </span>
                 <span className="text-sm font-medium">Prendre ou choisir des photos</span>
                 <span className="text-xs text-muted-foreground">JPG, PNG ou WebP</span>

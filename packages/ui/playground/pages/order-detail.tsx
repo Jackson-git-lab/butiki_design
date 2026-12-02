@@ -81,7 +81,7 @@ export function OrderDetailPage({ id }: { id: string }) {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <OrderStatusBadge status="en_preparation" />
+                <OrderStatusBadge status={o.status} />
                 <span className="tabular">{orderLines.length} articles</span>
               </CardTitle>
             </CardHeader>

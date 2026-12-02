@@ -54,6 +54,17 @@ Le dossier `icons/` contient les exports PNG et ICO prêts pour le manifeste PWA
 | Gris | `#6E6E73` | 5,1:1 | Texte secondaire |
 | Surface | `#F5F5F7` | n/a | Fonds de section et cartes |
 
+### Mode sombre
+
+L'indigo a deux rôles, chacun avec sa valeur :
+
+| Rôle | Clair | Sombre | Contraste en sombre |
+|---|---|---|---|
+| Fond d'un bouton ou d'un contrôle actif (texte blanc dessus) | `#3A2FA8` | `#5E52DB` | 5,7:1 |
+| Texte, icône, lien, symbole du logo sur fond neutre | `#3A2FA8` | `#B3A8FF` | 8:1 sur carte |
+
+L'indigo clair `#B3A8FF` n'est **jamais un fond de bouton** : il est trop pâle et le texte posé dessus perd son contraste. L'indigo n'est **jamais une grande surface** (carte, bandeau) : il reste la couleur des actions.
+
 ### Pourquoi l'indigo
 
 - **Il ne ressemble à aucune marque voisine :** ni Orange, ni MTN (jaune), ni Moov, ni Wave (cyan), ni Visa (bleu marine et or), ni Shopify (vert), ni Wix (bleu vif). Un commerçant ne doit pas croire que Butiki est un service de son opérateur.

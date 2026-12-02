@@ -40,7 +40,9 @@ Le thème est dans `src/styles/globals.css`. Ce sont des variables CSS au format
 | Variables | Rôle |
 |---|---|
 | `--background`, `--card`, `--foreground`, `--muted-foreground`, `--border`, `--input` | Surfaces et texte |
-| `--primary` (indigo `#3A2FA8`), `--ring` | Action, focus |
+| `--primary` | Fond des boutons et contrôles actifs : `#3A2FA8` en clair, `#5E52DB` en sombre, toujours avec du texte blanc |
+| `--primary-ink` (classe `text-primary-ink`) | Indigo en texte, icône ou logo : `#3A2FA8` en clair, `#B3A8FF` en sombre. Ne jamais écrire `text-primary` |
+| `--ring` | Contour de focus |
 | `--success`, `--warning`, `--danger`, `--info` et leurs versions `-soft` | États métier |
 | `--safran`, `--safran-soft` | Marque |
 | `--radius` (12 px) | Rayons dérivés : sm 8, md 10, lg 12, xl 16, 2xl 20 |
@@ -62,7 +64,7 @@ Le mode sombre s'active avec la classe `.dark` sur `<html>`, en suivant la préf
 | Composant | Rôle |
 |---|---|
 | `admin-shell` | Coque de l'espace commerçant : barre latérale, barre du haut avec recherche ⌘K, onglets du bas sur mobile |
-| `commerce` | `OrderStatusBadge` et `PaymentStatusBadge` (statuts du cahier des charges), `Price` (FCFA), `PageHeader`, `MetricCard` (affiche « – » s'il n'y a pas encore de donnée) |
+| `commerce` | `OrderStatusBadge` et `PaymentStatusBadge` (statuts du cahier des charges ; le statut « Payée » s'affiche « À préparer » car le paiement a sa propre pastille), `Price` (FCFA), `PageHeader`, `MetricCard` (affiche « – » s'il n'y a pas encore de donnée) |
 | `logo` | `Logo` et `LogoMark`, générés depuis `docs/brand` |
 
 **Ajouts par rapport à shadcn/ui :**
@@ -85,9 +87,9 @@ Les vérifications portent sur le prototype, avec Chrome et Playwright, à 390 p
 
 | Contrôle | Résultat |
 |---|---|
-| axe-core (WCAG 2.2 AA) sur les 5 écrans | 0 violation |
+| axe-core (WCAG 2.2 AA) sur les 5 écrans, mobile et bureau, clair et sombre (20 vérifications) | 0 violation |
 | Débordement horizontal | Aucun |
-| Erreurs console | 0 |
+| Erreurs et avertissements console (serveur de dev, React et Radix) | 0 |
 | Formulaire envoyé vide | 2 erreurs affichées sous les champs concernés |
 | Menu mobile « Plus » | Se ferme quand on choisit une destination |
 

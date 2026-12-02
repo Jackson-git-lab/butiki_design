@@ -65,7 +65,7 @@ export function AdminShell({ nav, current, shop, user, onSearch, footer, childre
             <Logo className="h-6" />
           </a>
           <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-card px-2.5 py-2 shadow-card">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-[13px] font-semibold text-primary">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-ink/12 text-[13px] font-semibold text-primary-ink">
               {shop.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function AdminShell({ nav, current, shop, user, onSearch, footer, childre
                     <SidebarMenuItem key={item.id}>
                       <NavLink item={item} active={item.id === current} />
                       {item.badge ? (
-                        <SidebarMenuBadge className="rounded-full bg-primary/10 px-1.5 text-[11px] text-primary tabular">
+                        <SidebarMenuBadge className="rounded-full bg-primary-ink/12 px-1.5 text-[11px] font-semibold text-primary-ink tabular">
                           {item.badge}
                           <span className="sr-only"> à traiter</span>
                         </SidebarMenuBadge>
@@ -169,7 +169,7 @@ function BottomTabs({ nav, current }: { nav: ShellNavGroup[]; current: string })
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium tracking-[0.01em] transition-colors active:opacity-60",
-                  active ? "text-primary" : "text-muted-foreground",
+                  active ? "text-primary-ink" : "text-muted-foreground",
                 )}
               >
                 <span className="relative">
@@ -193,7 +193,7 @@ function BottomTabs({ nav, current }: { nav: ShellNavGroup[]; current: string })
             aria-current={!inTabs ? "page" : undefined}
             className={cn(
               "flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium tracking-[0.01em] active:opacity-60",
-              !inTabs ? "text-primary" : "text-muted-foreground",
+              !inTabs ? "text-primary-ink" : "text-muted-foreground",
             )}
           >
             <HugeiconsIcon icon={Menu01Icon} strokeWidth={1.7} className="size-6" />
