@@ -139,7 +139,7 @@ export function OnboardingPage() {
     }
     setTried(false)
     if (step === 8) {
-      setProto({ shopName: name.trim(), cod })
+      setProto({ shopName: name.trim(), shopColor: color, cod })
     }
     setStep(step + 1)
   }

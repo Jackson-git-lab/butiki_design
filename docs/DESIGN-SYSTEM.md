@@ -93,7 +93,14 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
 | Commandes | `#/commandes`, `#/commandes/1048` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique |
 | Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec stock et visibilité. Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
-| Page produit côté client | `#/boutique/produit/p1` | Galerie de photos, prix et réduction, état du stock, choix des options, quantité, ajout au panier (barre collée en bas sur mobile), description, caractéristiques, livraison et moyens de paiement réellement connectés par le commerçant |
+| Boutique : accueil | `#/boutique` | Bannière, catégories, recherche, grille de produits (2 colonnes sur mobile). Les brouillons n'y apparaissent pas |
+| Boutique : page produit | `#/boutique/produit/p1` | Galerie de photos, prix et réduction, état du stock, choix des options, quantité, ajout au panier (barre collée en bas sur mobile), description, caractéristiques, livraison et moyens de paiement réellement connectés par le commerçant |
+| Boutique : panier | `#/boutique/panier` | Quantités limitées au stock, retrait d'un article, sous-total, panier vide |
+| Boutique : achat en 3 écrans | `#/boutique/commande`, `#/boutique/commande/paiement`, `#/boutique/paiement?etat=…` | 1. Livraison (nom, téléphone +225, livraison ou retrait, commune, quartier, repère). 2. Paiement (seulement les moyens connectés ; Wave masqué s'il est indisponible). 3. Résultat : ouverture de Wave, attente avec compte à rebours de 15 min et QR code sur ordinateur, carte, réussi, échoué (panier conservé), délai dépassé |
+| Boutique : suivi | `#/boutique/suivi/exemple` | Étapes de la commande, articles, adresse, appeler ou écrire sur WhatsApp |
+| Boutique : autres pages | `#/boutique/bientot`, `#/boutique/a-propos`, `#/boutique/contact` | « Ouvre bientôt » (ce que voient les clients pendant l'essai), À propos, Contact |
+
+Dans la boutique, une barre « Aperçu » rappelle au commerçant qu'il regarde sa boutique avec des données d'exemple. Son bouton « Simuler » permet de voir chaque situation : Wave ou carte connectés, paiement à la livraison, Wave indisponible, boutique publiée. Sur l'écran d'attente, un cadre en pointillés marqué « Prototype » remplace la réponse de Wave ou de la banque. La couleur choisie à la création de la boutique remplace l'indigo de Butiki dans la boutique.
 | Paiements | `#/paiements` | Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison |
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
@@ -122,7 +129,10 @@ Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : acc
 - menu mobile qui se referme, barre « Enregistrer » au-dessus des onglets ;
 - ajout d'une photo à un produit, total du stock égal à la somme des variantes ;
 - galerie : glisser au doigt, miniatures, flèches du clavier, plein écran, retour du focus à la fermeture ;
-- choix d'une option, quantité et ajout au panier côté client.
+- choix d'une option, quantité et ajout au panier côté client ;
+- achat complet dans la boutique : panier, erreurs du formulaire de livraison, paiement Wave refusé puis réessayé, délai dépassé, paiement accepté (panier vidé), suivi, Wave indisponible.
+
+Boutique : 18 écrans vérifiés à 390 et 1 440 px, en clair et en sombre (72 pages). 0 violation axe, aucun débordement, aucune erreur console.
 
 Pages produit (fiche commerçant et page client, existantes, nouvelles et introuvables) : 0 violation axe, aucun débordement et aucune erreur console, à 390 et 1 440 px, en clair et en sombre.
 
@@ -132,8 +142,9 @@ Pages produit (fiche commerçant et page client, existantes, nouvelles et introu
 
 - **Tests sur appareil réel.** Un vrai Android d'entrée de gamme, en 3G simulée.
 - **Écrans encore à dessiner :**
+  - la page d'accueil publique de Butiki ;
+  - l'administration de la plateforme et la vue support ;
   - Clients, Statistiques (avec graphiques), Marketing ;
-  - Apparence (l'éditeur de boutique), Livraison, Paiements.
-- **Reste de la vitrine et achat :** accueil de la boutique, panier, commande en 3 écrans, paiement Wave, suivi.
-  La vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
+  - Apparence (l’éditeur de boutique), Livraison, Paramètres, Aide.
+- **Vitrine :** la vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
 - **Tests automatisés des composants.** Vitest et Testing Library.

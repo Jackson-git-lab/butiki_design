@@ -13,6 +13,7 @@ import {
   PaintBoardIcon,
   Invoice01Icon,
   LayoutGridIcon,
+  ShoppingBasket01Icon,
   Clock01Icon,
 } from "@hugeicons/core-free-icons"
 
@@ -25,7 +26,7 @@ import { HomePage } from "./pages/home"
 import { OrdersPage } from "./pages/orders"
 import { OrderDetailPage } from "./pages/order-detail"
 import { ProductEditPage } from "./pages/product-new"
-import { StorefrontProductPage } from "./pages/storefront-product"
+import { storefrontRoute } from "./storefront/router"
 import { ComponentsPage } from "./pages/components"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage, TodoPage } from "./pages/todo"
@@ -62,6 +63,7 @@ const nav: ShellNavGroup[] = [
     label: "Prototype",
     items: [
       { id: "bienvenue", label: "Création de boutique", href: "#/bienvenue", icon: Store01Icon },
+      { id: "vitrine", label: "Boutique côté client", href: "#/boutique", icon: ShoppingBasket01Icon },
       { id: "composants", label: "Composants", href: "#/composants", icon: LayoutGridIcon },
     ],
   },
@@ -105,6 +107,7 @@ function App() {
     "/livraison": "Livraison",
     "/commandes/nouvelle": "Créer une commande",
   }
+  let store: ReturnType<typeof storefrontRoute> | null = null
   let current = "accueil"
   let title = "Accueil"
   let page = <HomePage />
@@ -124,9 +127,9 @@ function App() {
     title = products.find((p) => p.id === id)?.name ?? "Page introuvable"
     page = <ProductEditPage id={id} />
   }
-  else if (path.startsWith("/boutique/produit/")) {
-    const id = path.split("/")[3] ?? ""
-    title = products.find((p) => p.id === id)?.name ?? "Produit introuvable"
+  else if (path === "/boutique" || path.startsWith("/boutique/")) {
+    store = storefrontRoute(path, query, proto.shopName)
+    title = store.title
   }
   else if (path === "/bienvenue") { title = "Créer ma boutique" }
   else if (path === "/offres") { current = "offres"; title = "Offre et facturation"; page = <PlansPage /> }
@@ -134,14 +137,16 @@ function App() {
   else if (path === "/composants") { current = "composants"; title = "Composants"; page = <ComponentsPage /> }
   else if (path !== "/") { current = ""; title = "Page introuvable"; page = <NotFoundPage /> }
 
+  // Dans la boutique, l'onglet porte le nom du commerçant, pas celui de Butiki.
+  const tabTitle = store ? (title === proto.shopName ? title : `${title} · ${proto.shopName}`) : `${title} · Butiki`
   useEffect(() => {
-    document.title = `${title} · Butiki`
-  }, [title])
+    document.title = tabTitle
+  }, [tabTitle])
 
-  if (path.startsWith("/boutique/produit/")) {
+  if (store) {
     return (
       <TooltipProvider delayDuration={300}>
-        <StorefrontProductPage key={path} id={path.split("/")[3] ?? ""} />
+        {store.page}
         <Toaster position="top-center" />
       </TooltipProvider>
     )

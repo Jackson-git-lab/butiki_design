@@ -13,14 +13,10 @@ import { toast } from "sonner"
 
 import { Button } from "../../src/components/ui/button"
 import { ProductGallery } from "../../src/components/product-gallery"
-import { ThemeToggle } from "../../src/components/theme-toggle"
 import { formatFCFA } from "../../src/lib/utils"
-import { cn } from "../../src/lib/utils"
 import { LOW_STOCK, products, SHIPPING } from "../data"
-import { useProto } from "../store"
-import { ExampleNotice } from "./shared"
-
-const NB = " "
+import { addToCart, useProto } from "../store"
+import { NB, StoreFrame } from "./frame"
 
 /** Page produit vue par un client de la boutique : galerie, options, panier, détails. */
 export function StorefrontProductPage({ id }: { id: string }) {
@@ -28,16 +24,15 @@ export function StorefrontProductPage({ id }: { id: string }) {
   const product = products.find((p) => p.id === id)
   const [choice, setChoice] = useState<Record<string, string>>(() => Object.fromEntries((product?.options ?? []).map((o) => [o.name, o.values[0] ?? ""])))
   const [qty, setQty] = useState(1)
-  const [cart, setCart] = useState(0)
 
   if (!product) {
     return (
-      <StoreFrame shopName={proto.shopName} cart={cart}>
+      <StoreFrame>
         <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-24 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Ce produit n’existe pas</h1>
           <p className="text-muted-foreground">Il a peut-être été retiré de la boutique.</p>
           <Button asChild variant="outline">
-            <a href="#/produits">Retour aux produits</a>
+            <a href="#/boutique">Voir tous les produits</a>
           </Button>
         </div>
       </StoreFrame>
@@ -50,24 +45,28 @@ export function StorefrontProductPage({ id }: { id: string }) {
   const methods = [proto.wave.connected && "Wave", proto.card.connected && "Carte Visa", proto.cod && "Paiement à la livraison"].filter(Boolean) as string[]
 
   const add = () => {
-    setCart((c) => c + qty)
+    addToCart(product.id, choice, qty, product.stock)
     const opts = product.options.map((o) => choice[o.name]).filter(Boolean).join(", ")
-    toast.success("Ajouté au panier", { description: `${qty} × ${product.name}${opts ? ` (${opts})` : ""}` })
+    toast.success("Ajouté au panier", {
+      description: `${qty} × ${product.name}${opts ? ` (${opts})` : ""}`,
+      action: { label: "Voir le panier", onClick: () => (window.location.hash = "/boutique/panier") },
+    })
+    setQty(1)
   }
 
   return (
-    <StoreFrame shopName={proto.shopName} cart={cart}>
+    <StoreFrame>
       <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-32 md:px-8 md:pt-8 md:pb-16">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <a
-            href={`#/produits/${product.id}`}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg pr-2 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-8"
-          >
+        <nav aria-label="Fil d’Ariane" className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
+          <a href="#/boutique" className="inline-flex min-h-11 items-center gap-1 rounded-lg pr-1 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-8">
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-4" />
-            Revenir à la fiche du produit
+            Boutique
           </a>
-          <ExampleNotice />
-        </div>
+          <span aria-hidden>/</span>
+          <a href={`#/boutique?categorie=${encodeURIComponent(product.category)}`} className="inline-flex min-h-11 items-center rounded-lg px-1 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-8">
+            {product.category}
+          </a>
+        </nav>
         {product.status === "brouillon" && (
           <p role="note" className="mb-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
             <span className="font-medium">Brouillon.</span> Vos clients ne voient pas encore ce produit{NB}: passez-le «{NB}En vente{NB}» pour le publier.
@@ -79,7 +78,6 @@ export function StorefrontProductPage({ id }: { id: string }) {
 
           <div className="flex min-w-0 flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-muted-foreground">{product.category}</p>
               <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance md:text-[2rem]">{product.name}</h1>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular">
                 <span className="text-xl font-semibold">{formatFCFA(product.price)}</span>
@@ -184,7 +182,7 @@ export function StorefrontProductPage({ id }: { id: string }) {
                 {methods.length ? (
                   methods.join(", ") + "."
                 ) : (
-                  <>Aucun moyen de paiement n’est encore connecté. <a href="#/paiements" className="font-medium text-primary-ink underline-offset-2 hover:underline">Connecter Wave ou la carte</a></>
+                  <>Aucun moyen de paiement n’est encore connecté. Utilisez «{NB}Simuler{NB}» en haut de la page pour en connecter un.</>
                 )}
               </InfoRow>
             </section>
@@ -237,29 +235,3 @@ function InfoRow({ icon, title, children }: { icon: typeof Wallet01Icon; title: 
   )
 }
 
-/** En-tête de la boutique, séparé de l'administration. */
-function StoreFrame({ shopName, cart, children }: { shopName: string; cart: number; children: React.ReactNode }) {
-  return (
-    <div className="min-h-svh bg-background">
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:px-8">
-          <a href="#/boutique/produit/p1" className="truncate text-lg font-semibold tracking-tight">{shopName}</a>
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle />
-            <span
-              role="status"
-              aria-label={cart ? `Panier${NB}: ${cart} article${cart > 1 ? "s" : ""}` : "Panier vide"}
-              className="relative grid size-11 place-items-center rounded-full text-foreground"
-            >
-              <HugeiconsIcon icon={ShoppingBag02Icon} strokeWidth={1.8} className="size-6" />
-              {cart > 0 && (
-                <span className={cn("absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground tabular")}>{cart}</span>
-              )}
-            </span>
-          </div>
-        </div>
-      </header>
-      <main>{children}</main>
-    </div>
-  )
-}
