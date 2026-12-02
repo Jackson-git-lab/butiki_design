@@ -1,9 +1,0 @@
-/* Point d'entrée CSS de @butiki/ui. L'ordre compte : tokens, socle, composants. */
-@import "./tokens/tokens.css";
-@import "./tokens/base.css";
-@import "./components/button.css";
-@import "./components/field.css";
-@import "./components/display.css";
-@import "./components/overlay.css";
-@import "./components/navigation.css";
-@import "./components/table.css";

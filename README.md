@@ -12,7 +12,7 @@ docs/
   ARCHITECTURE-INTERFACES.md  Plan du site, navigation et parcours de chaque interface
   DESIGN-SYSTEM.md            Principes, tokens, composants et règles d'usage
 packages/
-  ui/                         @butiki/ui : tokens CSS et composants React (TypeScript)
+  ui/                         @butiki/ui : shadcn/ui + Tailwind v4 + Hugeicons, thème Butiki, prototype
 apps/                         Applications à venir (voir apps/README.md)
 ```
 
@@ -22,8 +22,8 @@ Prérequis : Node.js 20 ou plus, pnpm 9.
 
 ```bash
 pnpm install
-pnpm dev        # vitrine des composants du design system, http://localhost:5173
-pnpm build      # build de @butiki/ui
+pnpm dev        # prototype de l'espace commerçant et galerie, http://localhost:5173
+pnpm build      # build du prototype
 pnpm typecheck
 ```
 

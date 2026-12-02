@@ -1,76 +1,101 @@
 # Design system Butiki
 
-Paquet : `packages/ui`, publié dans le monorepo sous le nom `@butiki/ui`. Démonstration : `pnpm dev`.
+Version 0.2. Paquet : `packages/ui`, publié dans le monorepo sous le nom `@butiki/ui`.
 
-## Principes
+Prototype de l'espace commerçant et galerie de composants : `pnpm dev`.
 
-1. **Le téléphone d'abord.** On conçoit à 360 px de large pour un Android d'entrée de gamme, puis on élargit. Les cibles tactiles font au moins 48 px.
-2. **Lisible en plein soleil.** Le texte atteint au moins 4,5:1 de contraste ; l'indigo des actions est à 9,8:1. Un état n'est jamais signalé par la couleur seule.
-3. **Léger.** Aucune dépendance d'exécution, police du système, icônes en ligne. Tout le CSS pèse environ 7 Ko compressé.
-4. **Simple, pas minimaliste.** Une seule action principale par écran, le chemin courant en premier, les options avancées un niveau plus bas.
-5. **Le mouvement répond à un geste.** Pas d'animation décorative. Les feuilles et menus naissent de ce qui les ouvre et repartent par le même chemin. Avec « réduire les animations », il ne reste que des fondus courts.
-6. **Compatible avec les vieux navigateurs.** Tout état essentiel (case cochée, interrupteur) fonctionne sans `:has()` ni `color-mix()`, pour les WebView Android anciennes et UC Browser. Ces fonctions ne servent qu'à des améliorations visuelles.
+## Choix techniques
 
-## Tokens
+| Sujet | Choix | Pourquoi |
+|---|---|---|
+| Composants | **shadcn/ui** (style new-york v4), bâti sur **Radix UI** | C'est la référence du marché en React. Accessibilité gérée par Radix (focus, clavier, ARIA). Le code des composants est dans le dépôt, donc entièrement modifiable, sans boîte noire |
+| Styles | **Tailwind CSS v4** | Thème centralisé dans des variables CSS. Seul le CSS réellement utilisé est généré |
+| Icônes | **Hugeicons** (`@hugeicons/react` et `@hugeicons/core-free-icons`, licence MIT) | Bibliothèque gérée nativement par shadcn/ui. Plus de 4 500 icônes gratuites en style trait arrondi. Seules les icônes importées sont embarquées |
+| Notifications | sonner | Choix par défaut de shadcn/ui |
+| Recherche ⌘K | cmdk | Choix par défaut de shadcn/ui |
 
-Ils sont dans `src/tokens/tokens.css`, préfixés `--bk-`. Les composants n'utilisent aucune valeur en dur.
+**Pourquoi pas Polaris, le design system de Shopify ?** Sa licence n'autorise une application indépendante de Shopify qu'à condition d'être « dissemblable et visuellement distincte » des produits Shopify. Le brief impose aussi une identité 100 % originale. On reprend donc les **standards d'ergonomie** d'un admin e-commerce, sans copier l'interface de Shopify :
+- un fond gris avec des cartes blanches ;
+- un en-tête de page avec l'action principale à droite ;
+- des listes avec vues filtrées et sélection multiple ;
+- une fiche de commande en deux colonnes ;
+- un guide de démarrage.
 
-| Famille | Contenu |
+## Direction visuelle : un admin pro, une finition Apple
+
+- **Typographie :** police système (SF Pro sur Apple, Roboto sur Android), aucun téléchargement. Approche resserrée sur les titres, chiffres à chasse fixe pour les montants.
+- **Surfaces :** fond « groupé » `#F2F2F7` à la manière d'iOS, cartes blanches sans bordure, ombres très douces. La barre latérale a la couleur du fond, et l'élément actif devient une carte blanche.
+- **Matières :** barre du haut et barre d'onglets translucides (flou et saturation), avec un repli opaque si le navigateur ne gère pas le flou.
+- **Couleur :** l'indigo Butiki est la seule couleur d'action. Le safran est réservé à la marque. Les états (payé, en attente, échoué…) ont des couleurs douces, toujours avec une icône et un libellé.
+- **Mouvement :** pression visible au toucher (`scale 0,98`), courbe de feuille iOS sans rebond, animations réduites si l'utilisateur le demande.
+- **Mobile d'abord :**
+  - barre d'onglets en bas, avec « Plus » qui ouvre le menu complet ;
+  - champs de 44 px de haut et texte de 16 px (pas de zoom automatique sur iOS) ;
+  - barre « Enregistrer » flottante au-dessus des onglets.
+
+## Thème
+
+Le thème est dans `src/styles/globals.css`. Ce sont des variables CSS au format shadcn/ui, plus celles propres à Butiki :
+
+| Variables | Rôle |
 |---|---|
-| Couleurs | Marque (indigo, safran), neutres, états (réussite, attente, erreur), mode sombre automatique ou forcé (`data-theme`), contraste renforcé |
-| Typographie | Police système ; échelle en rem (34, 28, 22, 20, 17, 16, 15, 13, 12 px) ; interligne et approche propres à chaque taille |
-| Espacements | Base 4 : de 4 à 80 px |
-| Contrôles | 40 px (bureau), 48 px (par défaut), 56 px (action principale sur mobile) |
-| Rayons | Ils grandissent avec l'objet : 6 (badge), 10 (champ), 14 (bouton), 20 (carte), 28 (feuille) |
-| Élévation | 0 à 3. On sépare d'abord par la couleur ; l'ombre est réservée aux menus et dialogues |
-| Mouvement | Durées 100 / 160 / 240 / 360 ms ; courbes standard, feuille (amortie sans rebond) et sortie |
-| Points de rupture | 480, 768, 1024, 1280 px. Grille de 4, 8 puis 12 colonnes |
-| Plans | sticky 10, navigation 20, overlay 40, modal 50, toast 60 |
+| `--background`, `--card`, `--foreground`, `--muted-foreground`, `--border`, `--input` | Surfaces et texte |
+| `--primary` (indigo `#3A2FA8`), `--ring` | Action, focus |
+| `--success`, `--warning`, `--danger`, `--info` et leurs versions `-soft` | États métier |
+| `--safran`, `--safran-soft` | Marque |
+| `--radius` (12 px) | Rayons dérivés : sm 8, md 10, lg 12, xl 16, 2xl 20 |
+| `--shadow-card`, `--shadow-pop` | Élévation |
+| `--ease-apple` | Courbe d'animation |
+
+Le mode sombre s'active avec la classe `.dark` sur `<html>`, en suivant la préférence du système.
 
 ## Composants
 
-| Composant | Rôle | Points d'attention |
-|---|---|---|
-| `Button`, `IconButton`, `Spinner` | Actions | Retour visuel dès l'appui. L'état chargement garde la largeur et annonce un libellé. `IconButton` exige un `label` |
-| `TextField`, `PhoneField`, `PriceField`, `TextArea` | Saisie | Libellé toujours visible. Erreur reliée au champ (`aria-describedby`), qui dit comment corriger. Texte en 16 px (pas de zoom sur iOS). `PhoneField` : +225, clavier téléphone. `PriceField` : milliers séparés, renvoie un entier en FCFA |
-| `Select` | Choix dans une liste | Menu natif du système : le plus léger et le plus accessible |
-| `Checkbox`, `Radio`, `RadioGroup`, `Switch` | Choix | Zone tactile de 48 px. `RadioGroup appearance="card"` pour les moyens de paiement et les offres |
-| `Card`, `Badge`, `Price` | Affichage | `Price` : `12 500 FCFA` avec espace insécable, prix barré annoncé aux lecteurs d'écran |
-| `OrderStatusBadge`, `PaymentStatusBadge` | Statuts | Les 7 statuts de commande et les états de paiement du cahier des charges, chacun avec libellé, icône et couleur |
-| `Tabs` | Onglets, contrôle segmenté | Navigation au clavier ← → Début Fin |
-| `Menu` | Menu d'actions | Focus sur le premier élément, ↑ ↓ et Échap, fermeture au toucher extérieur |
-| `Dialog` | Dialogue, feuille | `<dialog>` natif (focus piégé, Échap). Variante `sheet` : en bas sur mobile, à glisser vers le bas pour fermer, avec suivi du doigt et élan projeté |
-| `ToastProvider`, `useToast` | Confirmations | Les erreurs sont annoncées tout de suite (`role="alert"`). Disparition au bout de 5 s, en pause au survol ou au focus. S'affichent au-dessus de la `TabBar` |
-| `AppHeader`, `LargeTitle` | En-tête d'écran | Barre translucide (opaque si la transparence est réduite), retour, actions |
-| `TabBar`, `Sidebar` | Navigation principale | Mêmes destinations : barre d'onglets en bas sous 1024 px, barre latérale au-delà. Pastille de nouvelles commandes |
-| `DataTable`, `Pagination` | Listes | Mêmes colonnes en cartes sur mobile et en tableau à partir de 768 px. Pagination Précédent / Suivant |
-| `Skeleton`, `EmptyState` | Chargement, vide | Un écran vide dit quoi faire, avec un bouton |
-| `Icon` | 32 icônes | Grille 24, trait 1,75, dessinées pour Butiki |
+**De shadcn/ui** (`src/components/ui/`), adaptés au thème et traduits en français :
+- alert, avatar, badge, breadcrumb, button, card, checkbox, command, dialog, dropdown-menu ;
+- empty, field, input, input-group, kbd, label, popover, progress, radio-group, scroll-area ;
+- select, separator, sheet, sidebar, skeleton, sonner, spinner, switch, table, tabs ;
+- textarea, toggle, toggle-group, tooltip.
 
-## Règles d'écriture
+**Propres à Butiki :**
 
-- **Le vouvoiement, le présent, des verbes d'action.**
-- **Un même verbe du bouton à sa confirmation :** « Publier » donne « Boutique publiée ».
-- **Des erreurs qui expliquent :** on dit ce qui s'est passé et quoi faire. Pas d'excuse, pas de message vague.
-- **Pas de chiffres inventés.** Un indicateur sans donnée affiche « – » et dit quand il se remplira.
+| Composant | Rôle |
+|---|---|
+| `admin-shell` | Coque de l'espace commerçant : barre latérale, barre du haut avec recherche ⌘K, onglets du bas sur mobile |
+| `commerce` | `OrderStatusBadge` et `PaymentStatusBadge` (statuts du cahier des charges), `Price` (FCFA), `PageHeader`, `MetricCard` (affiche « – » s'il n'y a pas encore de donnée) |
+| `logo` | `Logo` et `LogoMark`, générés depuis `docs/brand` |
+
+**Ajouts par rapport à shadcn/ui :**
+- **bouton :** tailles `xl`, pression au toucher, ombre interne sur le bouton principal ;
+- **badge :** variantes `neutral`, `success`, `warning`, `danger`, `info` ;
+- **alerte :** variantes `warning` et `info` ;
+- **mobile :** champs et menus plus hauts sur mobile.
+
+## Ajouter un composant shadcn/ui
+
+Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il l'est depuis votre machine. Depuis `packages/ui` :
+
+1. Lancez `npx shadcn@latest add <composant>`.
+2. Vérifiez que les icônes Lucide sont remplacées par Hugeicons (`iconLibrary: "hugeicons"`).
+3. Vérifiez que les imports pointent vers `../../lib/utils`.
 
 ## Vérifications faites
 
-Les vérifications portent sur la page de démonstration, avec Chrome et Playwright.
+Les vérifications portent sur le prototype, avec Chrome et Playwright, à 390 px et 1 440 px de large, en clair et en sombre.
 
 | Contrôle | Résultat |
 |---|---|
-| Débordement horizontal à 360 px | Aucun |
-| Cibles tactiles sous 40 px sur mobile | Aucune |
-| axe-core (WCAG 2.2 AA et bonnes pratiques), mobile, bureau et mode sombre | 0 violation |
+| axe-core (WCAG 2.2 AA) sur les 5 écrans | 0 violation |
+| Débordement horizontal | Aucun |
 | Erreurs console | 0 |
-| Clavier (menu, onglets, dialogue, Échap) | Fonctionne |
-| Formatage des prix | `125000` saisi s'affiche `125 000` |
-
-Sur bureau, le contrôle des cibles tactiles signale les liens des lignes de tableau. C'est un faux positif : toute la ligne est cliquable, sur 56 px de haut.
+| Formulaire envoyé vide | 2 erreurs affichées sous les champs concernés |
+| Menu mobile « Plus » | Se ferme quand on choisit une destination |
 
 ## Pas encore fait
 
-- **Sélecteur de date et téléversement de photo.** Ils seront conçus avec les écrans produit et commande.
 - **Tests sur appareil réel.** Un vrai Android d'entrée de gamme, en 3G simulée.
-- **Tests automatisés des composants.** Vitest et Testing Library, à mettre en place avec les applications.
+- **Écrans encore à dessiner :**
+  - Clients, Statistiques (avec graphiques), Marketing ;
+  - Apparence (l'éditeur de boutique), Livraison, Paiements.
+- **Vitrine et achat.** La vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
+- **Tests automatisés des composants.** Vitest et Testing Library.

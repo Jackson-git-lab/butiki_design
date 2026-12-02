@@ -1,0 +1,206 @@
+import * as React from "react"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+import { Menu01Icon, Notification01Icon, Search01Icon } from "@hugeicons/core-free-icons"
+
+import { cn } from "../lib/utils"
+import { Logo, LogoMark } from "./logo"
+import { Avatar, AvatarFallback } from "./ui/avatar"
+import { Button } from "./ui/button"
+import { Kbd } from "./ui/kbd"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  useSidebar,
+} from "./ui/sidebar"
+
+export interface ShellNavItem {
+  id: string
+  label: string
+  href: string
+  icon: IconSvgElement
+  /** Pastille numérique (ex. commandes à traiter). */
+  badge?: number
+  /** Apparaît dans la barre d'onglets du bas sur mobile (4 au plus). */
+  tab?: boolean
+}
+
+export interface ShellNavGroup {
+  label?: string
+  items: ShellNavItem[]
+}
+
+export interface AdminShellProps {
+  nav: ShellNavGroup[]
+  current: string
+  shop: { name: string; url?: string }
+  user: { name: string; initials: string }
+  onSearch?: () => void
+  footer?: React.ReactNode
+  children: React.ReactNode
+}
+
+/**
+ * Coque de l'espace commerçant.
+ * - Bureau : barre latérale fixe (même fond que la page, élément actif en carte blanche),
+ *   barre du haut translucide avec la recherche au centre (⌘K).
+ * - Mobile : barre d'onglets en bas (pouces), « Plus » ouvre le menu complet en feuille.
+ */
+export function AdminShell({ nav, current, shop, user, onSearch, footer, children }: AdminShellProps) {
+  return (
+    <SidebarProvider>
+      <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0">
+        <SidebarHeader className="px-4 pt-4 pb-2">
+          <a href="#/" className="flex items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+            <Logo className="h-6" />
+          </a>
+          <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-card px-2.5 py-2 shadow-card">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-[13px] font-semibold text-primary">
+              {shop.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">{shop.name}</span>
+              {shop.url && <span className="block truncate text-xs text-muted-foreground">{shop.url}</span>}
+            </span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent className="px-2">
+          {nav.map((group, gi) => (
+            <SidebarGroup key={gi} className="py-1">
+              {group.label && <SidebarGroupLabel className="text-[11px] font-semibold tracking-wide text-muted-foreground">{group.label}</SidebarGroupLabel>}
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-0.5">
+                  {group.items.map((item) => (
+                    <SidebarMenuItem key={item.id}>
+                      <NavLink item={item} active={item.id === current} />
+                      {item.badge ? (
+                        <SidebarMenuBadge className="rounded-full bg-primary/10 px-1.5 text-[11px] text-primary tabular">
+                          {item.badge}
+                          <span className="sr-only"> à traiter</span>
+                        </SidebarMenuBadge>
+                      ) : null}
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+        {footer && <SidebarFooter className="p-3">{footer}</SidebarFooter>}
+      </Sidebar>
+
+      <SidebarInset className="min-w-0 bg-background">
+        <TopBar user={user} onSearch={onSearch} />
+        <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-12">{children}</main>
+        <BottomTabs nav={nav} current={current} />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+
+/** Lien de navigation : referme la feuille du menu sur mobile une fois la destination choisie. */
+function NavLink({ item, active }: { item: ShellNavItem; active: boolean }) {
+  const { isMobile, setOpenMobile } = useSidebar()
+  return (
+    <SidebarMenuButton asChild isActive={active}>
+      <a href={item.href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setOpenMobile(false)}>
+        <HugeiconsIcon icon={item.icon} strokeWidth={1.8} />
+        <span>{item.label}</span>
+      </a>
+    </SidebarMenuButton>
+  )
+}
+
+function TopBar({ user, onSearch }: Pick<AdminShellProps, "user" | "onSearch">) {
+  return (
+    <header className="sticky top-0 z-20 border-b border-border/60 bg-background/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-background">
+      <div className="mx-auto flex h-14 w-full max-w-[1100px] items-center gap-3 px-4 md:px-8">
+        <LogoMark className="size-7 md:hidden" title="Butiki" />
+        <button
+          type="button"
+          onClick={onSearch}
+          className="group flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 text-sm text-foreground/70 transition-colors hover:bg-foreground/[0.08] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:max-w-md"
+        >
+          <HugeiconsIcon icon={Search01Icon} strokeWidth={2} className="size-4" />
+          <span className="truncate">Rechercher</span>
+          <Kbd className="ml-auto hidden md:inline-flex">⌘K</Kbd>
+        </button>
+        <div className="ml-auto flex items-center gap-1">
+          <Button variant="ghost" size="icon" aria-label="Notifications" className="rounded-full">
+            <HugeiconsIcon icon={Notification01Icon} strokeWidth={1.8} className="size-5" />
+          </Button>
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-primary text-[12px] font-semibold text-primary-foreground">{user.initials}</AvatarFallback>
+          </Avatar>
+          <span className="sr-only">Connecté en tant que {user.name}</span>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+/** Barre d'onglets façon iOS, visible sous 768 px. Le dernier onglet ouvre le menu complet. */
+function BottomTabs({ nav, current }: { nav: ShellNavGroup[]; current: string }) {
+  const { setOpenMobile } = useSidebar()
+  const tabs = nav.flatMap((g) => g.items).filter((i) => i.tab).slice(0, 4)
+  const inTabs = tabs.some((t) => t.id === current)
+  return (
+    <nav
+      aria-label="Navigation principale"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+    >
+      <ul className="mx-auto flex max-w-md">
+        {tabs.map((t) => {
+          const active = t.id === current
+          return (
+            <li key={t.id} className="flex-1">
+              <a
+                href={t.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium tracking-[0.01em] transition-colors active:opacity-60",
+                  active ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                <span className="relative">
+                  <HugeiconsIcon icon={t.icon} strokeWidth={active ? 2 : 1.7} className="size-6" />
+                  {t.badge ? (
+                    <span className="absolute -top-1 left-[calc(100%-6px)] min-w-4 rounded-full bg-danger px-1 text-center text-[10px] leading-4 font-semibold text-white ring-2 ring-background tabular" aria-hidden>
+                      {t.badge}
+                    </span>
+                  ) : null}
+                </span>
+                {t.label}
+                {t.badge ? <span className="sr-only">, {t.badge} à traiter</span> : null}
+              </a>
+            </li>
+          )
+        })}
+        <li className="flex-1">
+          <button
+            type="button"
+            onClick={() => setOpenMobile(true)}
+            aria-current={!inTabs ? "page" : undefined}
+            className={cn(
+              "flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium tracking-[0.01em] active:opacity-60",
+              !inTabs ? "text-primary" : "text-muted-foreground",
+            )}
+          >
+            <HugeiconsIcon icon={Menu01Icon} strokeWidth={1.7} className="size-6" />
+            Plus
+          </button>
+        </li>
+      </ul>
+    </nav>
+  )
+}
