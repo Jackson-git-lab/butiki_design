@@ -13,6 +13,7 @@ import {
   PaintBoardIcon,
   Invoice01Icon,
   LayoutGridIcon,
+  Globe02Icon,
   ShoppingBasket01Icon,
   Clock01Icon,
 } from "@hugeicons/core-free-icons"
@@ -27,6 +28,7 @@ import { OrdersPage } from "./pages/orders"
 import { OrderDetailPage } from "./pages/order-detail"
 import { ProductEditPage } from "./pages/product-new"
 import { storefrontRoute } from "./storefront/router"
+import { LandingPage, SitePendingPage } from "./pages/landing"
 import { ComponentsPage } from "./pages/components"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage, TodoPage } from "./pages/todo"
@@ -62,6 +64,7 @@ const nav: ShellNavGroup[] = [
   {
     label: "Prototype",
     items: [
+      { id: "site", label: "Site public", href: "#/site", icon: Globe02Icon },
       { id: "bienvenue", label: "Création de boutique", href: "#/bienvenue", icon: Store01Icon },
       { id: "vitrine", label: "Boutique côté client", href: "#/boutique", icon: ShoppingBasket01Icon },
       { id: "composants", label: "Composants", href: "#/composants", icon: LayoutGridIcon },
@@ -127,6 +130,8 @@ function App() {
     title = products.find((p) => p.id === id)?.name ?? "Page introuvable"
     page = <ProductEditPage id={id} />
   }
+  else if (path === "/site") { title = "Butiki, votre boutique en ligne" }
+  else if (path.startsWith("/site/")) { title = ({ "/site/aide": "Centre d’aide", "/site/cgu": "Conditions d’utilisation", "/site/confidentialite": "Confidentialité", "/site/mentions": "Mentions légales" } as Record<string, string>)[path] ?? "Page introuvable" }
   else if (path === "/boutique" || path.startsWith("/boutique/")) {
     store = storefrontRoute(path, query, proto.shopName)
     title = store.title
@@ -138,10 +143,19 @@ function App() {
   else if (path !== "/") { current = ""; title = "Page introuvable"; page = <NotFoundPage /> }
 
   // Dans la boutique, l'onglet porte le nom du commerçant, pas celui de Butiki.
-  const tabTitle = store ? (title === proto.shopName ? title : `${title} · ${proto.shopName}`) : `${title} · Butiki`
+  const tabTitle = path === "/site" ? title : store ? (title === proto.shopName ? title : `${title} · ${proto.shopName}`) : `${title} · Butiki`
   useEffect(() => {
     document.title = tabTitle
   }, [tabTitle])
+
+  if (path === "/site" || path.startsWith("/site/")) {
+    const pending: Record<string, string> = { "/site/aide": "Centre d’aide", "/site/cgu": "Conditions d’utilisation", "/site/confidentialite": "Confidentialité", "/site/mentions": "Mentions légales" }
+    return (
+      <TooltipProvider delayDuration={300}>
+        {path === "/site" ? <LandingPage section={new URLSearchParams(query).get("section")} /> : <SitePendingPage title={pending[path] ?? "Page introuvable"} />}
+      </TooltipProvider>
+    )
+  }
 
   if (store) {
     return (

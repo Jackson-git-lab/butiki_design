@@ -23,7 +23,7 @@ Application `apps/landing`, en Next.js statique pour le référencement. Une pag
 1. **En-tête :** logo, Tarifs, Exemples, Aide, Se connecter, et le bouton « Créer ma boutique ».
 2. **Hero :** la promesse (« Votre boutique en ligne, prête ce soir »), le bouton « Créer ma boutique » et une phrase de réassurance : « Dès 5 000 FCFA par mois, sans commission sur vos ventes ». À côté, un aperçu d'une boutique sur téléphone.
 3. **Comment ça marche :** 3 étapes (créer, ajouter ses produits, partager son lien), puisqu'il s'agit bien d'une suite.
-4. **Encaisser :** Wave, carte Visa et paiement à la livraison, avec l'argent reversé au commerçant. Les moyens de paiement sont nommés en texte, sans logo.
+4. **Encaisser :** Wave, carte Visa et paiement à la livraison. L'argent va directement sur le compte du commerçant (décision 2). Les moyens de paiement sont nommés en texte, sans logo, avec une mention indiquant que Butiki n'est pas partenaire de Wave ni de Visa.
 5. **Fonctions :** aperçus d'interface pour les commandes, le stock, le partage WhatsApp et les statistiques.
 6. **Pensé pour ici :** fonctionne en 3G, en français, prix en FCFA, sans frais cachés.
 7. **Offres :** 3 cartes (Essentiel, Pro, Business), avec Pro « le plus choisi » si les données le confirment. Sinon, aucune mise en avant.

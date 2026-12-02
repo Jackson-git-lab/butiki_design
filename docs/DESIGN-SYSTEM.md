@@ -89,6 +89,7 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 
 | Écran | Adresse | Contenu |
 |---|---|---|
+| Site public | `#/site` | Page d'accueil de Butiki pour les commerçants : promesse et téléphone avec une boutique d'exemple, 3 étapes, encaissement direct sur le compte du commerçant, fonctions, « Pensé pour ici », 3 offres, questions fréquentes, dernier appel. Aucun témoignage ni chiffre inventé. Les pages Aide et légales (`#/site/cgu`…) sont signalées « à rédiger » |
 | Création de boutique | `#/bienvenue` | 8 étapes, une question par écran : téléphone, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
 | Commandes | `#/commandes`, `#/commandes/1048` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique |
@@ -146,7 +147,7 @@ Pages produit (fiche commerçant et page client, existantes, nouvelles et introu
 
 - **Tests sur appareil réel.** Un vrai Android d'entrée de gamme, en 3G simulée.
 - **Écrans encore à dessiner :**
-  - la page d'accueil publique de Butiki ;
+  - les pages annexes du site : Tarifs détaillés, Centre d'aide, textes légaux (à rédiger avec un juriste) ;
   - l'administration de la plateforme et la vue support ;
   - Clients, Statistiques (avec graphiques), Marketing ;
   - Apparence (l’éditeur de boutique), Livraison, Paramètres, Aide.
