@@ -83,15 +83,27 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 
 ## Vérifications faites
 
-Les vérifications portent sur le prototype, avec Chrome et Playwright, à 390 px et 1 440 px de large, en clair et en sombre.
+Test final automatisé (Chrome et Playwright) sur 13 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 
-| Contrôle | Résultat |
-|---|---|
-| axe-core (WCAG 2.2 AA) sur les 5 écrans, mobile et bureau, clair et sombre (20 vérifications) | 0 violation |
-| Débordement horizontal | Aucun |
-| Erreurs et avertissements console (serveur de dev, React et Radix) | 0 |
-| Formulaire envoyé vide | 2 erreurs affichées sous les champs concernés |
-| Menu mobile « Plus » | Se ferme quand on choisit une destination |
+| Contrôle | Portée | Résultat |
+|---|---|---|
+| Débordement horizontal, texte hors écran ou coupé | 7 largeurs : 320, 360, 390, 768, 1 024, 1 280 et 1 440 px | Aucun |
+| axe-core (WCAG 2.2 AA et bonnes pratiques) | Mobile et bureau, clair et sombre, 52 pages | 0 violation |
+| Focus clavier visible | 45 tabulations sur 3 écrans | Partout |
+| Zones tactiles de 24 px minimum | 320 et 390 px | Respectées. Les cases à cocher ont une zone élargie à 28 px, vérifiée au toucher |
+| Erreurs et avertissements console | Développement et production | 0 |
+| Titre d'onglet propre à chaque page | Toutes les adresses | Oui |
+
+**Parcours vérifiés :**
+- export CSV réel des commandes ;
+- filtre par moyen de paiement et vues « À traiter » ;
+- passage de « À préparer » à « Expédiée » puis « Livrée » ;
+- annulation avec confirmation (remboursement si le client a payé en ligne) ;
+- recherche ⌘K ;
+- validation du formulaire produit, y compris un prix barré inférieur au prix ;
+- menu mobile qui se referme, barre « Enregistrer » au-dessus des onglets.
+
+**Cohérence des données :** tous les chiffres d'exemple sont calculés à partir d'une seule source (`playground/data.ts`). Les compteurs, les totaux de commande (articles + livraison) et le montant encaissé concordent d'un écran à l'autre.
 
 ## Pas encore fait
 

@@ -75,7 +75,7 @@ export function Price({ amount, compareAt, className }: { amount: number; compar
       <span className="font-medium">{formatFCFA(amount)}</span>
       {compareAt != null && compareAt > amount && (
         <s className="text-[0.875em] text-muted-foreground">
-          <span className="sr-only">Prix avant réduction : </span>
+          <span className="sr-only">Prix avant réduction : </span>
           {formatFCFA(compareAt)}
         </s>
       )}
@@ -100,21 +100,21 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-3", className)}>
+    <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-3 sm:items-center", className)}>
       {back && (
         <a
           href={back.href}
           aria-label={back.label}
-          className="-ml-1.5 inline-grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="-ml-1.5 inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-5" />
         </a>
       )}
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
         <h1 className="font-display text-[22px] leading-tight font-semibold tracking-[-0.02em] md:text-2xl">{title}</h1>
         {meta}
       </div>
-      {actions && <div className="flex w-full items-center gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
+      {actions && <div className="flex w-full items-center gap-2 print:hidden sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
   )
 }
@@ -145,7 +145,7 @@ export function MetricCard({
         {delta != null && (
           <span className={cn("inline-flex items-center gap-0.5 text-xs font-medium whitespace-nowrap tabular", up ? "text-success" : "text-danger")}>
             <HugeiconsIcon icon={up ? ArrowUpRight01Icon : ArrowDownRight01Icon} strokeWidth={2.2} className="size-3.5" />
-            {Math.abs(delta).toLocaleString("fr-FR")} %
+            {Math.abs(delta).toLocaleString("fr-FR")} %
             <span className="sr-only">{up ? "en hausse" : "en baisse"}</span>
           </span>
         )}

@@ -16,19 +16,35 @@ import { Button } from "../../src/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../../src/components/ui/card"
 import { Progress } from "../../src/components/ui/progress"
 import { MetricCard, OrderStatusBadge, PageHeader, Price } from "../../src/components/commerce"
-import { orders } from "../data"
+import { lowStock, orders, products, stats } from "../data"
+import { useState } from "react"
+import { formatFCFA } from "../../src/lib/utils"
 import { ExampleNotice } from "./shared"
 
-const setup = [
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
+
+const SHOP_URL = "exemple.butiki.ci"
+
+async function copyShopLink() {
+  try {
+    await navigator.clipboard.writeText(`https://${SHOP_URL}`)
+    toast.success("Lien copié", { description: "Collez-le dans WhatsApp ou vos réseaux." })
+  } catch {
+    toast.error("Copie impossible", { description: `Copiez le lien à la main : ${SHOP_URL}` })
+  }
+}
+
+const setup: Array<{ label: string; done: boolean; detail?: string; href?: string; action?: () => void }> = [
   { label: "Ajouter votre logo", done: true },
-  { label: "Ajouter 5 produits", done: true, detail: "5 sur 5" },
-  { label: "Activer Wave et la carte", done: false, detail: "Pour encaisser en ligne" },
-  { label: "Définir vos zones de livraison", done: false },
-  { label: "Partager votre boutique sur WhatsApp", done: false },
+  { label: "Ajouter 5 produits", done: products.length >= 5, detail: `${Math.min(products.length, 5)} sur 5` },
+  { label: "Activer Wave et la carte", done: false, detail: "Pour encaisser en ligne", href: "#/paiements" },
+  { label: "Définir vos zones de livraison", done: false, href: "#/livraison" },
+  { label: "Partager votre boutique sur WhatsApp", done: false, action: copyShopLink },
 ]
 
 export function HomePage() {
   const done = setup.filter((s) => s.done).length
+  const [guide, setGuide] = useState(true)
   return (
     <div className="flex flex-col gap-5">
       <ExampleNotice />
@@ -36,7 +52,7 @@ export function HomePage() {
         title="Bonjour"
         actions={
           <>
-            <Button variant="outline" onClick={() => toast.success("Lien copié", { description: "Collez-le dans WhatsApp ou vos réseaux." })}>
+            <Button variant="outline" onClick={copyShopLink}>
               <HugeiconsIcon icon={Share01Icon} strokeWidth={2} />
               Partager
             </Button>
@@ -51,23 +67,21 @@ export function HomePage() {
       />
 
       {/* Guide de démarrage */}
+      {guide && (
       <Card>
         <CardHeader>
           <CardTitle>Préparez votre boutique</CardTitle>
           <CardDescription className="tabular">{done} étapes sur {setup.length} terminées</CardDescription>
           <CardAction>
-            <Button variant="ghost" size="sm">Masquer</Button>
+            <Button variant="ghost" size="sm" onClick={() => setGuide(false)}>Masquer</Button>
           </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
           <Progress value={(done / setup.length) * 100} className="mb-3 h-1.5" aria-label="Progression de la préparation" />
           <ul className="-mx-2 flex flex-col">
-            {setup.map((s) => (
-              <li key={s.label}>
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
+            {setup.map((s) => {
+              const inner = (
+                <>
                   {s.done ? (
                     <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} className="size-5 shrink-0 text-success" />
                   ) : (
@@ -75,26 +89,40 @@ export function HomePage() {
                   )}
                   <span className="min-w-0 flex-1">
                     <span className={s.done ? "text-sm text-muted-foreground line-through decoration-muted-foreground/40" : "text-sm font-medium"}>{s.label}</span>
-                    {s.detail && <span className="block text-xs text-muted-foreground">{s.detail}</span>}
+                    {s.detail && <span className="block text-xs text-muted-foreground tabular">{s.detail}</span>}
                   </span>
                   <span className="sr-only">{s.done ? "Terminé" : "À faire"}</span>
                   {!s.done && <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4 text-muted-foreground" />}
-                </button>
-              </li>
-            ))}
+                </>
+              )
+              const cls = "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left"
+              const interactive = `${cls} transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none`
+              return (
+                <li key={s.label}>
+                  {s.done ? (
+                    <div className={cls}>{inner}</div>
+                  ) : s.href ? (
+                    <a href={s.href} className={interactive}>{inner}</a>
+                  ) : (
+                    <button type="button" onClick={s.action} className={interactive}>{inner}</button>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </CardContent>
       </Card>
+      )}
 
       {/* Indicateurs */}
       <section aria-label="Indicateurs du jour" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard label="Ventes aujourd’hui" value="74 500 FCFA" delta={12} />
-        <MetricCard label="Commandes" value="3" delta={-8} />
+        <MetricCard label="Encaissé aujourd’hui" value={formatFCFA(stats.todaySales)} delta={12} />
+        <MetricCard label="Commandes aujourd’hui" value={String(stats.todayOrders)} delta={-8} />
         <MetricCard label="Visites de la boutique" value="182" delta={21} />
-        <MetricCard label="Taux de conversion" value="1,6 %" hint="Visites qui commandent" />
+        <MetricCard label="Taux de conversion" value={`${((stats.todayOrders / 182) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00a0%`} hint="Visites qui commandent" />
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Dernières commandes */}
         <Card className="gap-0 pb-0">
           <CardHeader className="pb-3">
@@ -111,9 +139,9 @@ export function HomePage() {
           <ul className="border-t border-border/70">
             {orders.slice(0, 5).map((o) => (
               <li key={o.id} className="border-b border-border/70 last:border-0">
-                <a href={`#/commandes/${o.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-none">
+                <a href={`#/commandes/${o.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 text-sm font-medium tabular">n° {o.id}</span>
+                    <span className="flex items-center gap-2 text-sm font-medium tabular">n° {o.id}</span>
                     <span className="block truncate text-xs text-muted-foreground">{o.customer} · {o.date}</span>
                   </span>
                   <span className="hidden sm:block"><OrderStatusBadge status={o.status} /></span>
@@ -131,9 +159,9 @@ export function HomePage() {
               <CardTitle>À traiter</CardTitle>
             </CardHeader>
             <CardContent className="-mx-2 flex flex-col px-5">
-              <TodoRow icon={PackageIcon} tone="text-primary-ink" label="3 commandes à préparer" href="#/commandes" />
-              <TodoRow icon={Alert02Icon} tone="text-danger" label="1 paiement échoué" href="#/commandes" />
-              <TodoRow icon={PackageOutOfStockIcon} tone="text-warning" label="2 produits bientôt épuisés" href="#/produits/nouveau" />
+              <TodoRow icon={PackageIcon} tone="text-primary-ink" label={plural(stats.toPrepare, "commande à préparer", "commandes à préparer")} href="#/commandes?vue=a_traiter" />
+              <TodoRow icon={Alert02Icon} tone="text-danger" label={plural(stats.failedPayments, "paiement échoué", "paiements échoués")} href="#/commandes?vue=non_payees" />
+              <TodoRow icon={PackageOutOfStockIcon} tone="text-warning" label={plural(lowStock, "produit bientôt épuisé", "produits bientôt épuisés")} href="#/produits" />
             </CardContent>
           </Card>
           <Card className="gap-3">
@@ -144,9 +172,9 @@ export function HomePage() {
             <CardContent className="flex flex-col gap-3">
               <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
                 <HugeiconsIcon icon={Link02Icon} strokeWidth={2} className="size-4 text-muted-foreground" />
-                <span className="truncate">exemple.butiki.ci</span>
+                <span className="truncate">{SHOP_URL}</span>
               </div>
-              <Button onClick={() => toast.success("Lien prêt à partager")}>
+              <Button onClick={copyShopLink}>
                 <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
                 Partager sur WhatsApp
               </Button>

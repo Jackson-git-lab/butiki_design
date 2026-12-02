@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react"
-import { PackageIcon, PlusSignIcon, ShoppingBag01Icon, Share01Icon } from "@hugeicons/core-free-icons"
+import { PackageIcon, PlusSignIcon, ShoppingBag01Icon } from "@hugeicons/core-free-icons"
 
 import {
   CommandDialog,
@@ -28,9 +28,9 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
             Ajouter un produit
           </CommandItem>
-          <CommandItem onSelect={() => go("/")}>
-            <HugeiconsIcon icon={Share01Icon} strokeWidth={2} />
-            Partager ma boutique
+          <CommandItem onSelect={() => go("/commandes?vue=a_traiter")}>
+            <HugeiconsIcon icon={ShoppingBag01Icon} strokeWidth={2} />
+            Commandes à traiter
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
@@ -38,14 +38,14 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           {orders.slice(0, 4).map((o) => (
             <CommandItem key={o.id} value={`commande ${o.id} ${o.customer}`} onSelect={() => go(`/commandes/${o.id}`)}>
               <HugeiconsIcon icon={ShoppingBag01Icon} strokeWidth={2} />
-              <span className="tabular">n° {o.id}</span>
+              <span className="tabular">n° {o.id}</span>
               <span className="text-muted-foreground">{o.customer}</span>
             </CommandItem>
           ))}
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Produits">
-          <CommandItem onSelect={() => go("/produits/nouveau")}>
+          <CommandItem onSelect={() => go("/produits")}>
             <HugeiconsIcon icon={PackageIcon} strokeWidth={2} />
             Produit exemple A
           </CommandItem>

@@ -45,6 +45,7 @@ export function ProductNewPage() {
   const [tried, setTried] = useState(false)
   const nameMissing = tried && name.trim() === ""
   const priceMissing = tried && price == null
+  const compareInvalid = compare != null && price != null && compare <= price
 
   return (
     <form
@@ -53,21 +54,24 @@ export function ProductNewPage() {
       onSubmit={(e) => {
         e.preventDefault()
         setTried(true)
-        if (price != null && name.trim() !== "") toast.success("Produit enregistré", { description: "Il est visible dans votre boutique." })
+        if (price != null && name.trim() !== "" && !compareInvalid) {
+          toast.success("Produit enregistré", { description: "Il est visible dans votre boutique." })
+          window.location.hash = "/produits"
+        }
       }}
     >
       <ExampleNotice />
-      <PageHeader back={{ href: "#/", label: "Retour" }} title="Ajouter un produit" />
+      <PageHeader back={{ href: "#/produits", label: "Retour aux produits" }} title="Ajouter un produit" />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardContent>
               <FieldGroup className="gap-5">
                 <Field data-invalid={nameMissing || undefined}>
                   <FieldLabel htmlFor="name">Nom du produit</FieldLabel>
-                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. : Robe en pagne, taille unique" aria-invalid={nameMissing || undefined} />
-                  {nameMissing && <FieldError>Donnez un nom à votre produit : c’est ce que vos clients chercheront.</FieldError>}
+                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. : Robe en pagne, taille unique" aria-invalid={nameMissing || undefined} />
+                  {nameMissing && <FieldError>Donnez un nom à votre produit : c’est ce que vos clients chercheront.</FieldError>}
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="desc">Description</FieldLabel>
@@ -109,10 +113,14 @@ export function ProductNewPage() {
                   <MoneyInput id="price" value={price} onChange={setPrice} invalid={priceMissing} />
                   {priceMissing ? <FieldError>Indiquez le prix payé par le client.</FieldError> : <FieldDescription>Le prix payé par le client.</FieldDescription>}
                 </Field>
-                <Field>
+                <Field data-invalid={compareInvalid || undefined}>
                   <FieldLabel htmlFor="compare">Prix avant réduction</FieldLabel>
-                  <MoneyInput id="compare" value={compare} onChange={setCompare} />
-                  <FieldDescription>Facultatif. Affiché barré.</FieldDescription>
+                  <MoneyInput id="compare" value={compare} onChange={setCompare} invalid={compareInvalid} />
+                  {compareInvalid ? (
+                    <FieldError>Il doit être plus élevé que le prix, sinon la réduction n’apparaît pas.</FieldError>
+                  ) : (
+                    <FieldDescription>Facultatif. Affiché barré.</FieldDescription>
+                  )}
                 </Field>
               </div>
             </CardContent>
@@ -126,7 +134,7 @@ export function ProductNewPage() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <Label htmlFor="track" className="text-sm">Suivre le stock</Label>
-                  <p className="text-xs text-muted-foreground">Le produit s’affiche « Épuisé » à zéro.</p>
+                  <p className="text-xs text-muted-foreground">Le produit s’affiche « Épuisé » à zéro.</p>
                 </div>
                 <Switch id="track" checked={track} onCheckedChange={setTrack} />
               </div>
@@ -134,11 +142,11 @@ export function ProductNewPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor="qty">Quantité disponible</FieldLabel>
-                    <Input id="qty" inputMode="numeric" defaultValue="0" className="tabular" />
+                    <Input id="qty" inputMode="numeric" pattern="[0-9]*" defaultValue="0" className="tabular" onInput={(e) => (e.currentTarget.value = e.currentTarget.value.replace(/\D+/g, ""))} />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="alert">Me prévenir sous</FieldLabel>
-                    <Input id="alert" inputMode="numeric" defaultValue="3" className="tabular" />
+                    <Input id="alert" inputMode="numeric" pattern="[0-9]*" defaultValue="3" className="tabular" onInput={(e) => (e.currentTarget.value = e.currentTarget.value.replace(/\D+/g, ""))} />
                   </Field>
                 </div>
               )}
@@ -187,7 +195,7 @@ export function ProductNewPage() {
       {/* Barre d'enregistrement : collée en bas sur mobile, au-dessus des onglets */}
       <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] z-20 flex justify-end gap-2 rounded-2xl bg-card/85 p-2 shadow-pop backdrop-blur-xl md:static md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
         <Button type="button" variant="ghost" asChild className="flex-1 md:flex-none">
-          <a href="#/">Annuler</a>
+          <a href="#/produits">Annuler</a>
         </Button>
         <Button type="submit" className="flex-1 md:flex-none">Enregistrer</Button>
       </div>

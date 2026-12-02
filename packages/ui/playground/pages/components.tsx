@@ -109,7 +109,7 @@ export function ComponentsPage() {
         <CardContent className="grid gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="c-name">Nom de la boutique</Label>
-            <Input id="c-name" placeholder="Ex. : Chez Awa" />
+            <Input id="c-name" placeholder="Ex. : Chez Awa" />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="c-phone">Téléphone</Label>
@@ -189,7 +189,7 @@ export function ComponentsPage() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Supprimer ce produit ?</DialogTitle>
+              <DialogTitle>Supprimer ce produit ?</DialogTitle>
               <DialogDescription>Il disparaîtra de votre boutique. Les commandes passées restent dans l’historique.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -233,7 +233,7 @@ export function ComponentsPage() {
           </TooltipTrigger>
           <TooltipContent>Partager</TooltipContent>
         </Tooltip>
-        <span className="text-sm text-muted-foreground">Recherche : <Kbd>⌘K</Kbd></span>
+        <span className="text-sm text-muted-foreground">Recherche : <Kbd>⌘K</Kbd></span>
       </Block>
 
       <Alert variant="destructive">

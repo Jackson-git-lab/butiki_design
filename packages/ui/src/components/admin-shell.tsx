@@ -7,6 +7,7 @@ import { Logo, LogoMark } from "./logo"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 import { Button } from "./ui/button"
 import { Kbd } from "./ui/kbd"
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
 import {
   Sidebar,
   SidebarContent,
@@ -59,7 +60,8 @@ export interface AdminShellProps {
 export function AdminShell({ nav, current, shop, user, onSearch, footer, children }: AdminShellProps) {
   return (
     <SidebarProvider>
-      <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0">
+      <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0 print:hidden">
+        <nav aria-label="Menu de la boutique" className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader className="px-4 pt-4 pb-2">
           <a href="#/" className="flex items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
             <Logo className="h-6" />
@@ -97,6 +99,7 @@ export function AdminShell({ nav, current, shop, user, onSearch, footer, childre
           ))}
         </SidebarContent>
         {footer && <SidebarFooter className="p-3">{footer}</SidebarFooter>}
+        </nav>
       </Sidebar>
 
       <SidebarInset className="min-w-0 bg-background">
@@ -123,7 +126,7 @@ function NavLink({ item, active }: { item: ShellNavItem; active: boolean }) {
 
 function TopBar({ user, onSearch }: Pick<AdminShellProps, "user" | "onSearch">) {
   return (
-    <header className="sticky top-0 z-20 border-b border-border/60 bg-background/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-background">
+    <header className="sticky top-0 z-20 border-b print:hidden border-border/60 bg-background/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-background">
       <div className="mx-auto flex h-14 w-full max-w-[1100px] items-center gap-3 px-4 md:px-8">
         <LogoMark className="size-7 md:hidden" title="Butiki" />
         <button
@@ -136,9 +139,17 @@ function TopBar({ user, onSearch }: Pick<AdminShellProps, "user" | "onSearch">) 
           <Kbd className="ml-auto hidden md:inline-flex">⌘K</Kbd>
         </button>
         <div className="ml-auto flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label="Notifications" className="rounded-full">
-            <HugeiconsIcon icon={Notification01Icon} strokeWidth={1.8} className="size-5" />
-          </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Notifications" className="size-10 rounded-full">
+                <HugeiconsIcon icon={Notification01Icon} strokeWidth={1.8} className="size-5" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72 p-0">
+              <p className="border-b border-border/70 px-4 py-3 text-sm font-semibold">Notifications</p>
+              <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aucune nouvelle notification.</p>
+            </PopoverContent>
+          </Popover>
           <Avatar className="size-8">
             <AvatarFallback className="bg-primary text-[12px] font-semibold text-primary-foreground">{user.initials}</AvatarFallback>
           </Avatar>
@@ -157,7 +168,7 @@ function BottomTabs({ nav, current }: { nav: ShellNavGroup[]; current: string })
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t print:hidden border-border/60 bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
     >
       <ul className="mx-auto flex max-w-md">
         {tabs.map((t) => {

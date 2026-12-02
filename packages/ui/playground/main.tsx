@@ -23,24 +23,27 @@ import { OrdersPage } from "./pages/orders"
 import { OrderDetailPage } from "./pages/order-detail"
 import { ProductNewPage } from "./pages/product-new"
 import { ComponentsPage } from "./pages/components"
+import { ProductsPage } from "./pages/products"
+import { NotFoundPage, TodoPage } from "./pages/todo"
+import { orders, stats } from "./data"
 
 const nav: ShellNavGroup[] = [
   {
     items: [
       { id: "accueil", label: "Accueil", href: "#/", icon: Home01Icon, tab: true },
-      { id: "commandes", label: "Commandes", href: "#/commandes", icon: ShoppingBag01Icon, badge: 3, tab: true },
-      { id: "produits", label: "Produits", href: "#/produits/nouveau", icon: PackageIcon, tab: true },
-      { id: "clients", label: "Clients", href: "#/", icon: UserGroupIcon },
-      { id: "statistiques", label: "Statistiques", href: "#/", icon: Analytics01Icon, tab: true },
-      { id: "marketing", label: "Marketing", href: "#/", icon: DiscountTagIcon },
+      { id: "commandes", label: "Commandes", href: "#/commandes", icon: ShoppingBag01Icon, badge: stats.toHandle, tab: true },
+      { id: "produits", label: "Produits", href: "#/produits", icon: PackageIcon, tab: true },
+      { id: "clients", label: "Clients", href: "#/clients", icon: UserGroupIcon },
+      { id: "statistiques", label: "Statistiques", href: "#/statistiques", icon: Analytics01Icon, tab: true },
+      { id: "marketing", label: "Marketing", href: "#/marketing", icon: DiscountTagIcon },
     ],
   },
   {
     label: "Boutique",
     items: [
-      { id: "apparence", label: "Apparence", href: "#/", icon: PaintBoardIcon },
-      { id: "livraison", label: "Livraison", href: "#/", icon: DeliveryTruck01Icon },
-      { id: "paiements", label: "Paiements", href: "#/", icon: Wallet01Icon },
+      { id: "apparence", label: "Apparence", href: "#/apparence", icon: PaintBoardIcon },
+      { id: "livraison", label: "Livraison", href: "#/livraison", icon: DeliveryTruck01Icon },
+      { id: "paiements", label: "Paiements", href: "#/paiements", icon: Wallet01Icon },
     ],
   },
   {
@@ -87,12 +90,35 @@ function App() {
     }
   }, [])
 
+  const [path = "/", query = ""] = route.split("?")
+  const todo: Record<string, string> = {
+    "/clients": "Clients",
+    "/statistiques": "Statistiques",
+    "/marketing": "Marketing",
+    "/apparence": "Apparence",
+    "/livraison": "Livraison",
+    "/paiements": "Paiements",
+    "/commandes/nouvelle": "Créer une commande",
+  }
   let current = "accueil"
+  let title = "Accueil"
   let page = <HomePage />
-  if (route === "/commandes") { current = "commandes"; page = <OrdersPage /> }
-  else if (route.startsWith("/commandes/")) { current = "commandes"; page = <OrderDetailPage id={route.split("/")[2] ?? ""} /> }
-  else if (route.startsWith("/produits")) { current = "produits"; page = <ProductNewPage /> }
-  else if (route === "/composants") { current = "composants"; page = <ComponentsPage /> }
+  if (path === "/commandes") { current = "commandes"; title = "Commandes"; page = <OrdersPage key={query} initialView={new URLSearchParams(query).get("vue") ?? "toutes"} /> }
+  else if (path in todo) { current = path === "/commandes/nouvelle" ? "commandes" : path.slice(1); title = todo[path]!; page = <TodoPage title={title} /> }
+  else if (path.startsWith("/commandes/")) {
+    const id = path.split("/")[2] ?? ""
+    current = "commandes"
+    title = orders.some((o) => o.id === id) ? `Commande n°\u00a0${id}` : "Page introuvable"
+    page = <OrderDetailPage id={id} />
+  }
+  else if (path === "/produits") { current = "produits"; title = "Produits"; page = <ProductsPage /> }
+  else if (path.startsWith("/produits/")) { current = "produits"; title = "Ajouter un produit"; page = <ProductNewPage /> }
+  else if (path === "/composants") { current = "composants"; title = "Composants"; page = <ComponentsPage /> }
+  else if (path !== "/") { current = ""; title = "Page introuvable"; page = <NotFoundPage /> }
+
+  useEffect(() => {
+    document.title = `${title} · Butiki`
+  }, [title])
 
   return (
     <TooltipProvider delayDuration={300}>
