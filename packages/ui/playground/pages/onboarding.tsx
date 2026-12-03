@@ -29,12 +29,13 @@ const TOTAL = 8
 const group = new Intl.NumberFormat("fr-FR")
 
 const CATEGORIES = ["Mode et beauté", "Alimentation", "Artisanat", "Électronique et téléphonie", "Maison et décoration", "Autre"]
-const TEMPLATES = [
+export const TEMPLATES = [
   { id: "mode", name: "Mode et beauté", desc: "Grandes photos, idéal pour les vêtements et accessoires." },
   { id: "alimentation", name: "Alimentation", desc: "Liste claire avec prix bien visibles, pour commander vite." },
   { id: "general", name: "Artisanat et général", desc: "Équilibré, s’adapte à tous les produits." },
 ]
-const COLORS = ["#3a2fa8", "#0f766e", "#b45309", "#be123c", "#1d1d1f", "#7c3aed"]
+export const COLORS = ["#3a2fa8", "#0f766e", "#b45309", "#be123c", "#1d1d1f", "#7c3aed"]
+export const COLOR_NAMES = ["Indigo", "Vert canard", "Ambre", "Rouge grenat", "Noir", "Violet"]
 
 /** Adresse de boutique proposée à partir du nom : minuscules, sans accents ni espaces. */
 function slugify(name: string) {
@@ -66,7 +67,7 @@ function Choice({ id, value, title, desc, children }: { id: string; value: strin
   )
 }
 
-function TemplatePreview({ id, color }: { id: string; color: string }) {
+export function TemplatePreview({ id, color }: { id: string; color: string }) {
   return (
     <span aria-hidden className="flex h-16 w-12 shrink-0 flex-col gap-1 overflow-hidden rounded-md bg-background p-1 shadow-[inset_0_0_0_1px_var(--border)]">
       <span className="h-1.5 w-6 rounded-full" style={{ background: color }} />
@@ -315,7 +316,7 @@ export function OnboardingPage() {
                 <RadioGroup value={color} onValueChange={setColor} aria-label="Couleur de la boutique" className="flex flex-wrap gap-2.5">
                   {COLORS.map((c, i) => (
                     <Label key={c} htmlFor={`col-${i}`} className="relative grid size-11 cursor-pointer place-items-center rounded-full has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-ring has-[[data-state=checked]]:ring-offset-2 has-[[data-state=checked]]:ring-offset-background">
-                      <RadioGroupItem value={c} id={`col-${i}`} className="sr-only" aria-label={`Couleur ${i + 1}`} />
+                      <RadioGroupItem value={c} id={`col-${i}`} className="sr-only" aria-label={COLOR_NAMES[i]} />
                       <span className="size-9 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]" style={{ background: c }} aria-hidden />
                     </Label>
                   ))}

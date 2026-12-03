@@ -17,7 +17,7 @@ import { toast } from "sonner"
 import { Button } from "../../src/components/ui/button"
 import { ProductGallery } from "../../src/components/product-gallery"
 import { formatFCFA } from "../../src/lib/utils"
-import { LOW_STOCK, products, SHIPPING, shopExample } from "../data"
+import { LOW_STOCK, products, shopExample } from "../data"
 import { addToCart, setProto, useProto } from "../store"
 import { collectionHref, NB, ProductCard, SectionTitle, StoreFrame, visibleProducts } from "./frame"
 
@@ -209,11 +209,11 @@ export function StorefrontProductPage({ id }: { id: string }) {
               )}
               <Disclosure title="Livraison et retours" icon={DeliveryTruck01Icon}>
                 <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
-                  <li>Livraison à Abidjan en 24 à 48{NB}h{NB}: {formatFCFA(SHIPPING)}, offerte dès {formatFCFA(shopExample.freeShippingFrom)} d’achats.</li>
-                  <li>Retrait gratuit à la boutique, {shopExample.address}.</li>
+                  <li>Livraison à Abidjan en 24 à 48{NB}h, dès {formatFCFA(Math.min(...proto.zones.map((z) => z.fee)))} selon la commune.{Number.isFinite(proto.freeFrom) && <> Offerte dès {formatFCFA(proto.freeFrom)} d’achats.</>}</li>
+                  {proto.pickup && <li>Retrait gratuit à la boutique, {shopExample.address}.</li>}
                   <li>Échange possible sous 7{NB}jours si la taille ne convient pas.</li>
                 </ul>
-                <a href="#/boutique/livraison-retours" className="mt-2 inline-block text-sm font-medium text-primary-ink underline-offset-2 hover:underline">Conditions complètes</a>
+                <a href="#/boutique/livraison-retours" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary-ink underline-offset-2 hover:underline">Conditions complètes</a>
               </Disclosure>
               <Disclosure title="Paiement" icon={Wallet01Icon}>
                 <p className="text-sm text-muted-foreground">

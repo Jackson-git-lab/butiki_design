@@ -1,11 +1,12 @@
+import { useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { ShoppingBag02Icon } from "@hugeicons/core-free-icons"
+import { Cancel01Icon, DiscountTagIcon, ShoppingBag02Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "../../src/components/ui/button"
 import { formatFCFA } from "../../src/lib/utils"
-import { cartCount, setLineQty, useProto } from "../store"
+import { cartCount, setLineQty, setProto, useProto } from "../store"
 import { FreeShippingMeter, NB, StoreFrame, StoreTitle } from "./frame"
-import { cartSubtotal, optionText, productOf, Stepper } from "./lib"
+import { cartSubtotal, checkPromo, optionText, productOf, Stepper, useTotals } from "./lib"
 
 export { cartSubtotal, optionText, productOf }
 
@@ -14,6 +15,7 @@ export function CartPage() {
   const { cart } = useProto()
   const subtotal = cartSubtotal(cart)
   const count = cartCount(cart)
+  const t = useTotals({ name: "", phone: "", mode: "livraison", city: "", area: "", landmark: "" })
 
   return (
     <StoreFrame>
@@ -68,10 +70,17 @@ export function CartPage() {
                   <dt className="text-muted-foreground">Livraison</dt>
                   <dd className="text-muted-foreground">À l’étape suivante</dd>
                 </div>
+                {t.promo && (
+                  <div className="flex justify-between text-success">
+                    <dt>Code {t.promo.code}</dt>
+                    <dd className="tabular">{t.promo.kind === "livraison" ? "Livraison offerte" : `−${formatFCFA(t.discount)}`}</dd>
+                  </div>
+                )}
               </dl>
+              <PromoField />
               <div className="flex items-baseline justify-between border-t border-border/70 pt-3">
                 <span className="font-medium">Sous-total</span>
-                <span className="text-xl font-semibold tabular">{formatFCFA(subtotal)}</span>
+                <span className="text-xl font-semibold tabular">{formatFCFA(subtotal - (t.promo?.kind === "livraison" ? 0 : t.discount))}</span>
               </div>
               <Button asChild size="lg" className="hidden h-12 rounded-full text-base md:inline-flex">
                 <a href="#/boutique/commande">Commander</a>
@@ -85,10 +94,67 @@ export function CartPage() {
       {cart.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/85 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
           <Button asChild size="lg" className="h-12 w-full rounded-full text-base">
-            <a href="#/boutique/commande">Commander pour {formatFCFA(subtotal)}</a>
+            <a href="#/boutique/commande">Commander pour {formatFCFA(subtotal - (t.promo?.kind === "livraison" ? 0 : t.discount))}</a>
           </Button>
         </div>
       )}
     </StoreFrame>
+  )
+}
+
+/** Saisie d'un code promo dans le panier. */
+function PromoField() {
+  const proto = useProto()
+  const [code, setCode] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  if (proto.promo)
+    return (
+      <div className="flex items-center gap-2 rounded-xl bg-success-soft px-3 py-2 text-sm text-success">
+        <HugeiconsIcon icon={DiscountTagIcon} strokeWidth={2} className="size-4 shrink-0" />
+        <span className="flex-1 font-medium">{proto.promo} appliqué</span>
+        <button
+          type="button"
+          onClick={() => setProto({ promo: null })}
+          aria-label={`Retirer le code ${proto.promo}`}
+          className="-mr-1.5 grid size-8 place-items-center rounded-full hover:bg-success/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-4" />
+        </button>
+      </div>
+    )
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const r = checkPromo(code, proto.promos, cartSubtotal(proto.cart))
+        if (r.ok) {
+          setProto({ promo: r.promo.code })
+          setError(null)
+          setCode("")
+        } else setError(r.error)
+      }}
+    >
+      <label htmlFor="promo" className="text-sm font-medium">Code promo</label>
+      <div className="flex gap-2">
+        <input
+          id="promo"
+          value={code}
+          onChange={(e) => {
+            setCode(e.target.value.toUpperCase())
+            setError(null)
+          }}
+          autoComplete="off"
+          autoCapitalize="characters"
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? "promo-error" : undefined}
+          placeholder="Votre code"
+          className="h-11 min-w-0 flex-1 rounded-full bg-background px-4 text-base uppercase shadow-[inset_0_0_0_1px_var(--border)] outline-none placeholder:normal-case placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] md:h-10 md:text-sm"
+        />
+        <Button type="submit" variant="outline" className="h-11 rounded-full px-4 md:h-10" disabled={!code.trim()}>Appliquer</Button>
+      </div>
+      {error && <p id="promo-error" role="alert" className="text-sm text-danger">{error}</p>}
+    </form>
   )
 }

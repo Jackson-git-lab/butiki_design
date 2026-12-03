@@ -75,6 +75,12 @@ function OrderLines({ order }: { order: PlacedOrder }) {
           <dt className="text-muted-foreground">Livraison</dt>
           <dd className="tabular">{order.delivery.mode === "retrait" ? "Retrait gratuit" : order.shipping ? formatFCFA(order.shipping) : "Offerte"}</dd>
         </div>
+        {order.discount > 0 && (
+          <div className="flex justify-between text-success">
+            <dt>Code {order.promo}</dt>
+            <dd className="tabular">−{formatFCFA(order.discount)}</dd>
+          </div>
+        )}
         <div className="flex justify-between font-medium">
           <dt>Total</dt>
           <dd className="tabular">{formatFCFA(order.total)}</dd>
@@ -103,7 +109,7 @@ export function PaymentPage({ state }: { state: PayState }) {
 
   // Commande confirmée : le panier est vidé.
   useEffect(() => {
-    if (state === "reussi" && proto.cart.length) setProto({ cart: [] })
+    if (state === "reussi" && proto.cart.length) setProto({ cart: [], promo: null })
   }, [state, proto.cart.length])
 
   const restart = () => {

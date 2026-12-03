@@ -7,15 +7,15 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "../
 import { Input } from "../../src/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../../src/components/ui/input-group"
 import { RadioGroup, RadioGroupItem } from "../../src/components/ui/radio-group"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "../../src/components/ui/select"
 import { Textarea } from "../../src/components/ui/textarea"
 import { cn, formatFCFA } from "../../src/lib/utils"
-import { shippingFor } from "../data"
+import { shopExample, zoneOf } from "../data"
 import { setProto, useProto, type Delivery, type PayMethod } from "../store"
 import { cartSubtotal, optionText, productOf } from "./cart"
+import { useTotals } from "./lib"
 import { NB, StoreFrame, StoreTitle, useOnline } from "./frame"
 
-const COMMUNES = ["Abobo", "Adjamé", "Attécoubé", "Bingerville", "Cocody", "Koumassi", "Marcory", "Plateau", "Port-Bouët", "Treichville", "Yopougon"]
 
 /** Étapes de l'achat : 3 écrans au plus (A.7). */
 function Steps({ current }: { current: 1 | 2 | 3 }) {
@@ -56,9 +56,10 @@ function NoCart() {
 }
 
 /** Récapitulatif de la commande, à droite sur ordinateur, en haut sur mobile. */
-export function Summary({ shipping, children }: { shipping: number | null; children?: ReactNode }) {
+export function Summary({ delivery, children }: { delivery: Delivery | null; children?: ReactNode }) {
   const { cart } = useProto()
-  const subtotal = cartSubtotal(cart)
+  const t = useTotals(delivery)
+  const shipping = t.shipping
   return (
     <section aria-label="Récapitulatif de la commande" className="flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card">
       <ul className="flex flex-col gap-3">
@@ -84,15 +85,23 @@ export function Summary({ shipping, children }: { shipping: number | null; child
       <dl className="flex flex-col gap-2 border-t border-border/70 pt-3 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Articles</dt>
-          <dd className="tabular">{formatFCFA(subtotal)}</dd>
+          <dd className="tabular">{formatFCFA(t.subtotal)}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Livraison</dt>
-          <dd className="tabular">{shipping == null ? "Selon votre choix" : shipping === 0 ? "Offerte" : formatFCFA(shipping)}</dd>
+          <dd className="tabular">
+            {shipping == null ? "Selon la commune" : delivery?.mode === "retrait" ? "Retrait gratuit" : shipping === 0 ? "Offerte" : formatFCFA(shipping)}
+          </dd>
         </div>
+        {t.promo && (
+          <div className="flex justify-between text-success">
+            <dt>Code {t.promo.code}</dt>
+            <dd className="tabular">−{formatFCFA(t.discount)}</dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between border-t border-border/70 pt-3">
           <dt className="font-medium">Total</dt>
-          <dd className="text-xl font-semibold tabular">{formatFCFA(subtotal + (shipping ?? 0))}</dd>
+          <dd className="text-xl font-semibold tabular">{formatFCFA(t.total)}</dd>
         </div>
       </dl>
       {children}
@@ -107,7 +116,9 @@ const formatPhone = (v: string) => v.replace(/(\d{2})(?=\d)/g, "$1 ")
 
 export function CheckoutDeliveryPage() {
   const proto = useProto()
-  const [d, setD] = useState<Delivery>(proto.delivery ?? { name: "", phone: "", mode: "livraison", city: "", area: "", landmark: "" })
+  const [d, setD] = useState<Delivery>(
+    proto.delivery ?? { name: proto.account?.name ?? "", phone: proto.account?.phone.replace(/\D/g, "") ?? "", mode: "livraison", city: "", area: "", landmark: "" },
+  )
   const [tried, setTried] = useState(false)
   const set = (patch: Partial<Delivery>) => setD((x) => ({ ...x, ...patch }))
 
@@ -118,8 +129,10 @@ export function CheckoutDeliveryPage() {
     area: d.mode === "livraison" && !d.area.trim() ? "Indiquez votre quartier." : null,
   }
   const show = (k: keyof typeof errors) => (tried ? errors[k] : null)
-  const homeFee = shippingFor(cartSubtotal(proto.cart))
-  const shipping = d.mode === "livraison" ? homeFee : 0
+  const subtotal = cartSubtotal(proto.cart)
+  const zone = d.city ? zoneOf(d.city, proto.zones) : undefined
+  const free = subtotal >= proto.freeFrom
+  const fromFee = Math.min(...proto.zones.map((z) => z.fee))
 
   return (
     <StoreFrame>
@@ -148,7 +161,17 @@ export function CheckoutDeliveryPage() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_360px] md:items-start">
             <div className="flex flex-col gap-5">
               <section aria-labelledby="co-you" className="flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card">
-                <h2 id="co-you" className="font-semibold">Vos coordonnées</h2>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id="co-you" className="font-semibold">Vos coordonnées</h2>
+                  {proto.account ? (
+                    <span className="text-sm text-muted-foreground">Connecté{NB}: {proto.account.name}</span>
+                  ) : (
+                    <a href="#/boutique/compte?retour=commande" className="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink underline-offset-2 hover:underline md:min-h-8">
+                      J’ai déjà un compte
+                    </a>
+                  )}
+                </div>
+                {!proto.account && <p className="-mt-2 text-sm text-muted-foreground">Pas besoin de compte{NB}: vous pouvez commander en invité.</p>}
                 <FieldGroup className="gap-4">
                   <Field data-invalid={!!show("name") || undefined}>
                     <FieldLabel htmlFor="co-name">Nom et prénom</FieldLabel>
@@ -181,8 +204,8 @@ export function CheckoutDeliveryPage() {
                 <h2 id="co-mode" className="font-semibold">Mode de réception</h2>
                 <RadioGroup value={d.mode} onValueChange={(v) => set({ mode: v as Delivery["mode"] })} aria-labelledby="co-mode" className="gap-2">
                   {[
-                    { v: "livraison", t: "Livraison à domicile", s: `Abidjan, sous 24 à 48${NB}h`, price: homeFee ? formatFCFA(homeFee) : "Offerte" },
-                    { v: "retrait", t: "Retrait à la boutique", s: "Cocody, du lundi au samedi", price: "Gratuit" },
+                    { v: "livraison", t: "Livraison à domicile", s: zone ? `${zone.name}, sous ${zone.delay}` : "Selon votre commune", price: free ? "Offerte" : zone ? formatFCFA(zone.fee) : `Dès ${formatFCFA(fromFee)}` },
+                    ...(proto.pickup ? [{ v: "retrait", t: "Retrait à la boutique", s: shopExample.address, price: "Gratuit" }] : []),
                   ].map((o) => (
                     <label
                       key={o.v}
@@ -211,12 +234,17 @@ export function CheckoutDeliveryPage() {
                             <SelectValue placeholder="Choisir" />
                           </SelectTrigger>
                           <SelectContent>
-                            {COMMUNES.map((c) => (
-                              <SelectItem key={c} value={c}>{c}</SelectItem>
+                            {proto.zones.map((z) => (
+                              <SelectGroup key={z.id}>
+                                <SelectLabel>{z.name}, {formatFCFA(z.fee)}</SelectLabel>
+                                {z.areas.map((c) => (
+                                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                                ))}
+                              </SelectGroup>
                             ))}
                           </SelectContent>
                         </Select>
-                        {show("city") && <FieldError>{show("city")}</FieldError>}
+                        {show("city") ? <FieldError>{show("city")}</FieldError> : <FieldDescription>Votre commune n’est pas dans la liste{NB}? Choisissez le retrait ou contactez la boutique.</FieldDescription>}
                       </Field>
                       <Field data-invalid={!!show("area") || undefined}>
                         <FieldLabel htmlFor="co-area">Quartier</FieldLabel>
@@ -235,7 +263,7 @@ export function CheckoutDeliveryPage() {
             </div>
 
             <div className="flex flex-col gap-4 md:sticky md:top-20">
-              <Summary shipping={shipping}>
+              <Summary delivery={d.mode === "retrait" || d.city ? d : null}>
                 <Button type="submit" size="lg" className="hidden h-12 rounded-full text-base md:inline-flex">Continuer vers le paiement</Button>
               </Summary>
             </div>
@@ -271,13 +299,13 @@ export function CheckoutPaymentPage() {
   ]
   const [method, setMethod] = useState<PayMethod | null>(available[0] ?? null)
   const chosen = method && available.includes(method) ? method : (available[0] ?? null)
-  const shipping = d?.mode === "livraison" ? shippingFor(cartSubtotal(proto.cart)) : 0
-  const total = cartSubtotal(proto.cart) + shipping
+  const t = useTotals(d)
+  const total = t.total
 
   const submit = () => {
     if (!chosen || !d || !online) return
     setProto({
-      order: { id: "1049", lines: proto.cart, delivery: d, method: chosen, subtotal: total - shipping, shipping, total, reservedAt: Date.now() },
+      order: { id: "1049", lines: proto.cart, delivery: d, method: chosen, subtotal: t.subtotal, shipping: t.shipping ?? 0, discount: t.discount, promo: t.promo?.code ?? null, total, reservedAt: Date.now() },
     })
     window.location.hash = chosen === "wave" ? "/boutique/paiement?etat=redirection" : chosen === "carte" ? "/boutique/paiement?etat=carte" : "/boutique/paiement?etat=reussi"
   }
@@ -367,7 +395,7 @@ export function CheckoutPaymentPage() {
             </div>
 
             <div className="flex flex-col gap-3 md:sticky md:top-20">
-              <Summary shipping={shipping}>
+              <Summary delivery={d}>
                 <div className="hidden md:block">{action}</div>
               </Summary>
               <p className="px-1 text-xs text-muted-foreground">

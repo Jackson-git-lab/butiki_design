@@ -39,7 +39,7 @@ import {
 import { Separator } from "../../src/components/ui/separator"
 import { OrderStatusBadge, PageHeader, PaymentStatusBadge, Price, type OrderStatus, type PaymentStatus } from "../../src/components/commerce"
 import { formatFCFA } from "../../src/lib/utils"
-import { SHIPPING, itemCount, linesOf, orders, type ExampleOrder } from "../data"
+import { itemCount, linesOf, orders, type ExampleOrder } from "../data"
 import { ExampleNotice, Thumb } from "./shared"
 import { NotFoundPage } from "./todo"
 
@@ -72,7 +72,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
   const [payment, setPayment] = useState<PaymentStatus>(o.payment)
   const [cancelOpen, setCancelOpen] = useState(false)
   const lines = linesOf(o)
-  const subtotal = o.total - SHIPPING
+  const subtotal = o.subtotal
   const timeline = timelineOf({ ...o, payment }, status)
   const paidOnline = payment === "reussi"
   const closed = status === "annulee" || status === "livree" || status === "remboursee"
@@ -170,11 +170,11 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
             </CardHeader>
             <CardContent className="flex flex-col">
               {lines.map((l) => (
-                <div key={l.name} className="flex items-center gap-3 border-b border-border/70 py-3 first:pt-0 last:border-0">
+                <div key={l.name + l.variant} className="flex items-center gap-3 border-b border-border/70 py-3 first:pt-0 last:border-0">
                   <Thumb src={l.image} className="size-12" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{l.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{l.variant}</p>
+                    <a href={`#/produits/${l.productId}`} className="block min-h-6 truncate text-sm leading-6 font-medium hover:underline">{l.name}</a>
+                    {l.variant && <p className="truncate text-xs text-muted-foreground">{l.variant}</p>}
                     <p className="text-xs text-muted-foreground tabular sm:hidden">{formatFCFA(l.price)} × {l.qty}</p>
                   </div>
                   <span className="hidden text-sm text-muted-foreground tabular sm:inline">{formatFCFA(l.price)} × {l.qty}</span>
@@ -211,7 +211,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
                 <dt className="text-muted-foreground">Sous-total</dt>
                 <dd className="text-right tabular">{formatFCFA(subtotal)}</dd>
                 <dt className="text-muted-foreground">Livraison ({o.city})</dt>
-                <dd className="text-right tabular">{formatFCFA(SHIPPING)}</dd>
+                <dd className="text-right tabular">{o.shipping ? formatFCFA(o.shipping) : "Offerte"}</dd>
                 <dt className="font-semibold">Total</dt>
                 <dd className="text-right font-semibold tabular">{formatFCFA(o.total)}</dd>
               </dl>

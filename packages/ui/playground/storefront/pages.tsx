@@ -3,7 +3,7 @@ import { CallIcon, Tick02Icon, Location01Icon, Store01Icon, WhatsappIcon } from 
 
 import { Button } from "../../src/components/ui/button"
 import { cn, formatFCFA } from "../../src/lib/utils"
-import { SHIPPING, shopExample } from "../data"
+import { shopExample } from "../data"
 import { useProto } from "../store"
 import { optionText, productOf } from "./cart"
 import { NB, StoreFrame, StoreTitle } from "./frame"
@@ -190,16 +190,17 @@ export function ContactPage() {
 
 /** Livraison et retours : conditions écrites par le commerçant (exemple). */
 export function PolicyPage() {
+  const proto = useProto()
   const sections: Array<[string, string[]]> = [
     [
       "Livraison",
       [
-        `Abidjan, toutes communes${NB}: ${formatFCFA(SHIPPING)}, en 24 à 48${NB}h ouvrées.`,
-        `Offerte dès ${formatFCFA(shopExample.freeShippingFrom)} d’achats.`,
+        ...proto.zones.map((z) => `${z.name} (${z.areas.join(", ")})${NB}: ${formatFCFA(z.fee)}, sous ${z.delay}.`),
+        ...(Number.isFinite(proto.freeFrom) ? [`Offerte dès ${formatFCFA(proto.freeFrom)} d’achats.`] : []),
         "Le livreur vous appelle avant de passer. Gardez votre téléphone à portée de main.",
       ],
     ],
-    ["Retrait à la boutique", [`Gratuit, ${shopExample.address}.`, shopExample.hours + "."]],
+    ...(proto.pickup ? [["Retrait à la boutique", [`Gratuit, ${shopExample.address}.`, shopExample.hours + "."]] as [string, string[]]] : []),
     [
       "Échanges et retours",
       [

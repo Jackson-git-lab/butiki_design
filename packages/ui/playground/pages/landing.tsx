@@ -74,11 +74,11 @@ function Header() {
           <ul className="flex gap-6 text-sm">
             {NAV.map((n) => (
               <li key={n.to}>
-                <SectionLink to={n.to} className="text-muted-foreground hover:text-foreground">{n.label}</SectionLink>
+                <SectionLink to={n.to} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">{n.label}</SectionLink>
               </li>
             ))}
             <li>
-              <a href="#/boutique" className="text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
+              <a href="#/boutique" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
             </li>
           </ul>
         </nav>
@@ -310,7 +310,7 @@ const FAQ: Array<[string, ReactNode]> = [
   ],
   [
     "Que se passe-t-il à la fin de l’essai ?",
-    `Pendant ${TRIAL_DAYS}${NB}jours, vous préparez votre boutique gratuitement. Pour la mettre en ligne, vous choisissez une offre et payez le premier mois. Sans offre, rien n’est supprimé : votre compte est simplement mis en pause.`,
+    `Pendant ${TRIAL_DAYS}${NB}jours, vous préparez votre boutique gratuitement. Pour la mettre en ligne, vous choisissez une offre et payez le premier mois. Sans offre, rien n’est supprimé : votre compte est simplement mis en pause.`,
   ],
   [
     "Mes clients doivent-ils créer un compte ?",
@@ -320,7 +320,7 @@ const FAQ: Array<[string, ReactNode]> = [
     "Est-ce que ça marche avec une petite connexion ?",
     "Oui. Les boutiques sont légères et s’ouvrent vite en 3G. L’espace commerçant fonctionne aussi bien sur téléphone que sur ordinateur.",
   ],
-  ["Puis-je changer d’offre ?", "Oui, à tout moment depuis « Offre et facturation ». Le changement s’applique au mois suivant."],
+  ["Puis-je changer d’offre ?", "Oui, à tout moment depuis « Offre et facturation ». Le changement s’applique au mois suivant."],
 ]
 
 /* ---------------------------------- Page ---------------------------------- */
@@ -417,7 +417,7 @@ export function LandingPage({ section }: { section: string | null }) {
               Tout pour vendre, au même endroit
             </h2>
             <ul className="grid gap-5 md:grid-cols-2">
-              <Feature title="Les commandes en un coup d’œil" text="Chaque commande avec son paiement et sa livraison. Vous passez de « À préparer » à « Expédiée » en un geste.">
+              <Feature title="Les commandes en un coup d’œil" text="Chaque commande avec son paiement et sa livraison. Vous passez de « À préparer » à « Expédiée » en un geste.">
                 <OrdersPreview />
               </Feature>
               <Feature title="Le stock suit vos ventes" text="Le stock baisse à chaque vente. Vous êtes prévenu avant d’être en rupture.">
@@ -441,7 +441,7 @@ export function LandingPage({ section }: { section: string | null }) {
           <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: Wifi01Icon, t: "Rapide en 3G", d: "Des boutiques légères, qui s’ouvrent vite même avec une petite connexion." },
-              { icon: SmartPhone01Icon, t: "Tout depuis le téléphone", d: "Créer, ajouter un produit, suivre une commande : tout se fait sur mobile." },
+              { icon: SmartPhone01Icon, t: "Tout depuis le téléphone", d: "Créer, ajouter un produit, suivre une commande : tout se fait sur mobile." },
               { icon: Coins01Icon, t: "En FCFA, sans surprise", d: "Un abonnement fixe. Pas de commission de Butiki sur vos ventes." },
               { icon: LanguageCircleIcon, t: "En français", d: "L’interface, l’aide et l’assistance sont en français." },
             ].map((f) => (
@@ -531,23 +531,23 @@ export function LandingPage({ section }: { section: string | null }) {
             <Logo className="h-6" />
             <p className="text-muted-foreground">La boutique en ligne des commerçants d’Afrique de l’Ouest.</p>
           </div>
-          <nav aria-label="Produit" className="flex flex-col gap-2">
-            <p className="font-medium">Produit</p>
-            <SectionLink to="fonctionnement" className="text-muted-foreground hover:text-foreground">Comment ça marche</SectionLink>
-            <SectionLink to="tarifs" className="text-muted-foreground hover:text-foreground">Tarifs</SectionLink>
-            <a href="#/boutique" className="text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
+          <nav aria-label="Produit" className="flex flex-col gap-0.5">
+            <p className="mb-1 font-medium">Produit</p>
+            <SectionLink to="fonctionnement" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Comment ça marche</SectionLink>
+            <SectionLink to="tarifs" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Tarifs</SectionLink>
+            <a href="#/boutique" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
           </nav>
-          <nav aria-label="Aide" className="flex flex-col gap-2">
-            <p className="font-medium">Aide</p>
-            <SectionLink to="questions" className="text-muted-foreground hover:text-foreground">Questions fréquentes</SectionLink>
-            <a href="#/site/aide" className="text-muted-foreground hover:text-foreground">Centre d’aide</a>
-            <a href="#/" className="text-muted-foreground hover:text-foreground">Se connecter</a>
+          <nav aria-label="Aide" className="flex flex-col gap-0.5">
+            <p className="mb-1 font-medium">Aide</p>
+            <SectionLink to="questions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Questions fréquentes</SectionLink>
+            <a href="#/site/aide" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Centre d’aide</a>
+            <a href="#/" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Se connecter</a>
           </nav>
-          <nav aria-label="Informations légales" className="flex flex-col gap-2">
-            <p className="font-medium">Légal</p>
-            <a href="#/site/cgu" className="text-muted-foreground hover:text-foreground">Conditions d’utilisation</a>
-            <a href="#/site/confidentialite" className="text-muted-foreground hover:text-foreground">Confidentialité</a>
-            <a href="#/site/mentions" className="text-muted-foreground hover:text-foreground">Mentions légales</a>
+          <nav aria-label="Informations légales" className="flex flex-col gap-0.5">
+            <p className="mb-1 font-medium">Légal</p>
+            <a href="#/site/cgu" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Conditions d’utilisation</a>
+            <a href="#/site/confidentialite" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Confidentialité</a>
+            <a href="#/site/mentions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Mentions légales</a>
           </nav>
         </div>
         <div className="border-t border-border/60">

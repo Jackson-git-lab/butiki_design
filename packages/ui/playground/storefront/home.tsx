@@ -41,7 +41,7 @@ export function StoreHomePage() {
           <h1 id="hero-title" className="max-w-md text-[2.25rem] leading-[1.05] font-semibold tracking-tight text-balance text-[#1d1d1f] md:text-[3.25rem]">
             Le pagne, cousu main à Abidjan
           </h1>
-          <p className="max-w-sm text-pretty text-[#3a3a3c] md:text-lg">{shopExample.tagline} Nouvelles pièces chaque semaine.</p>
+          <p className="max-w-sm text-pretty text-[#3a3a3c] md:text-lg">{proto.tagline} Nouvelles pièces chaque semaine.</p>
           <div className="flex flex-wrap gap-2 pt-1">
             <Button asChild size="lg" className="h-12 rounded-full px-6 text-base">
               <a href={collectionHref()}>Découvrir la boutique</a>
@@ -57,7 +57,7 @@ export function StoreHomePage() {
       <section aria-label="Nos engagements" className="border-b border-border/60 bg-card">
         <ul className="mx-auto grid max-w-6xl gap-4 px-4 py-5 text-sm sm:grid-cols-3 md:px-8">
           {[
-            { icon: DeliveryTruck01Icon, t: `Livraison en 24 à 48${NB}h`, s: `Offerte dès ${formatFCFA(shopExample.freeShippingFrom)} à Abidjan` },
+            { icon: DeliveryTruck01Icon, t: `Livraison en 24 à 48${NB}h`, s: Number.isFinite(proto.freeFrom) ? `Offerte dès ${formatFCFA(proto.freeFrom)} à Abidjan` : "Dans toute la ville d’Abidjan" },
             { icon: Wallet01Icon, t: "Paiement simple", s: methods.length ? `Par ${methods.join(", ")}` : "Moyens de paiement à connecter" },
             { icon: DeliveryReturn01Icon, t: "Échange sous 7 jours", s: "Si la taille ne convient pas" },
           ].map((r) => (
@@ -113,7 +113,7 @@ export function StoreHomePage() {
             <p className="text-pretty text-muted-foreground md:text-lg">
               Nous choisissons nos pagnes au marché d’Adjamé, puis l’atelier de Cocody les transforme en sacs et en vêtements, en petites séries.
             </p>
-            <a href="#/boutique/a-propos" className="self-start text-sm font-medium text-primary-ink underline-offset-2 hover:underline">Notre histoire</a>
+            <a href="#/boutique/a-propos" className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary-ink underline-offset-2 hover:underline">Notre histoire</a>
           </div>
         </section>
 

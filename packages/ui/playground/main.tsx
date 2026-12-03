@@ -1,3 +1,4 @@
+import type React from "react"
 import { StrictMode, useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {
@@ -13,6 +14,7 @@ import {
   PaintBoardIcon,
   Invoice01Icon,
   LayoutGridIcon,
+  Settings02Icon,
   Globe02Icon,
   ShoppingBasket01Icon,
   Clock01Icon,
@@ -28,10 +30,17 @@ import { OrdersPage } from "./pages/orders"
 import { OrderDetailPage } from "./pages/order-detail"
 import { ProductEditPage } from "./pages/product-new"
 import { storefrontRoute } from "./storefront/router"
+import { ClientsPage } from "./pages/clients"
+import { StatsPage } from "./pages/stats"
+import { MarketingPage } from "./pages/marketing"
+import { AppearancePage } from "./pages/appearance"
+import { DeliveryPage } from "./pages/delivery"
+import { SettingsPage } from "./pages/settings"
+import { OrderNewPage } from "./pages/order-new"
 import { LandingPage, SitePendingPage } from "./pages/landing"
 import { ComponentsPage } from "./pages/components"
 import { ProductsPage } from "./pages/products"
-import { NotFoundPage, TodoPage } from "./pages/todo"
+import { NotFoundPage } from "./pages/todo"
 import { PlansPage } from "./pages/plans"
 import { PaymentsPage } from "./pages/payments"
 import { OnboardingPage } from "./pages/onboarding"
@@ -59,6 +68,7 @@ const nav: ShellNavGroup[] = [
       { id: "livraison", label: "Livraison", href: "#/livraison", icon: DeliveryTruck01Icon },
       { id: "paiements", label: "Paiements", href: "#/paiements", icon: Wallet01Icon },
       { id: "offres", label: "Offre et facturation", href: "#/offres", icon: Invoice01Icon },
+      { id: "parametres", label: "Paramètres", href: "#/parametres", icon: Settings02Icon },
     ],
   },
   {
@@ -102,20 +112,21 @@ function App() {
   }, [])
 
   const [path = "/", query = ""] = route.split("?")
-  const todo: Record<string, string> = {
-    "/clients": "Clients",
-    "/statistiques": "Statistiques",
-    "/marketing": "Marketing",
-    "/apparence": "Apparence",
-    "/livraison": "Livraison",
-    "/commandes/nouvelle": "Créer une commande",
+  const screens: Record<string, [current: string, title: string, page: () => React.ReactElement]> = {
+    "/clients": ["clients", "Clients", () => <ClientsPage />],
+    "/statistiques": ["statistiques", "Statistiques", () => <StatsPage />],
+    "/marketing": ["marketing", "Marketing", () => <MarketingPage />],
+    "/apparence": ["apparence", "Apparence", () => <AppearancePage />],
+    "/livraison": ["livraison", "Livraison", () => <DeliveryPage />],
+    "/parametres": ["parametres", "Paramètres", () => <SettingsPage />],
+    "/commandes/nouvelle": ["commandes", "Créer une commande", () => <OrderNewPage />],
   }
   let store: ReturnType<typeof storefrontRoute> | null = null
   let current = "accueil"
   let title = "Accueil"
   let page = <HomePage />
   if (path === "/commandes") { current = "commandes"; title = "Commandes"; page = <OrdersPage key={query} initialView={new URLSearchParams(query).get("vue") ?? "toutes"} /> }
-  else if (path in todo) { current = path === "/commandes/nouvelle" ? "commandes" : path.slice(1); title = todo[path]!; page = <TodoPage title={title} /> }
+  else if (path in screens) { const [c, t, P] = screens[path]!; current = c; title = t; page = P() }
   else if (path.startsWith("/commandes/")) {
     const id = path.split("/")[2] ?? ""
     current = "commandes"

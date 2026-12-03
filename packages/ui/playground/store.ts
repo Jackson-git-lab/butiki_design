@@ -3,6 +3,7 @@
  * Rien n'est envoyé à un serveur : tout revient à zéro au rechargement de la page.
  */
 import { useSyncExternalStore } from "react"
+import { promosExample, shopExample, teamExample, zonesExample, type DeliveryZone, type PromoCode, type TeamMember } from "./data"
 
 export type PlanId = "essentiel" | "pro" | "business"
 /** Connexion d'un compte marchand du commerçant (Butiki ne détient jamais l'argent). */
@@ -35,6 +36,8 @@ export interface PlacedOrder {
   method: PayMethod
   subtotal: number
   shipping: number
+  discount: number
+  promo: string | null
   total: number
   /** Heure de début de la réservation des articles (15 min pour payer). */
   reservedAt: number
@@ -56,6 +59,21 @@ export interface ProtoState {
   cartOpen: boolean
   delivery: Delivery | null
   order: PlacedOrder | null
+  /* Réglages du commerçant */
+  zones: DeliveryZone[]
+  pickup: boolean
+  freeFrom: number
+  /** Le commerçant a vérifié et enregistré ses zones de livraison (étape du guide de démarrage). */
+  deliverySet: boolean
+  promos: PromoCode[]
+  team: TeamMember[]
+  template: "mode" | "alimentation" | "general"
+  tagline: string
+  /* Côté client de la boutique */
+  /** Code promo saisi dans le panier. */
+  promo: string | null
+  /** Client connecté à son compte (facultatif : on peut commander en invité). */
+  account: { name: string; phone: string } | null
 }
 
 let state: ProtoState = {
@@ -71,6 +89,16 @@ let state: ProtoState = {
   cartOpen: false,
   delivery: null,
   order: null,
+  zones: zonesExample,
+  pickup: true,
+  deliverySet: false,
+  freeFrom: shopExample.freeShippingFrom,
+  promos: promosExample,
+  team: teamExample,
+  template: "mode",
+  tagline: shopExample.tagline,
+  promo: null,
+  account: null,
 }
 const listeners = new Set<() => void>()
 

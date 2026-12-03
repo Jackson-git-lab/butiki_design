@@ -1,8 +1,8 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Delete02Icon, MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-icons"
 
-import { products } from "../data"
-import type { CartLine } from "../store"
+import { products, promoDiscount, shippingFor, type PromoCode } from "../data"
+import { useProto, type CartLine, type Delivery } from "../store"
 
 export const productOf = (l: CartLine) => products.find((p) => p.id === l.productId)!
 export const cartSubtotal = (cart: CartLine[]) => cart.reduce((s, l) => s + productOf(l).price * l.qty, 0)
@@ -24,3 +24,28 @@ export function Stepper({ value, max, onChange, label }: { value: number; max: n
   )
 }
 
+
+/* ------------------------------ Totaux de commande ------------------------------ */
+
+
+/** Résultat de la saisie d'un code promo. */
+export function checkPromo(code: string, promos: PromoCode[], subtotal: number): { ok: true; promo: PromoCode } | { ok: false; error: string } {
+  const p = promos.find((x) => x.code === code.trim().toUpperCase())
+  if (!p) return { ok: false, error: "Ce code n’existe pas. Vérifiez l’orthographe." }
+  if (!p.active) return { ok: false, error: "Ce code n’est plus valable." }
+  if (p.limit != null && p.uses >= p.limit) return { ok: false, error: "Ce code a atteint son nombre d’utilisations." }
+  if (subtotal < p.minimum) return { ok: false, error: `Ce code s’applique dès ${new Intl.NumberFormat("fr-FR").format(p.minimum)} FCFA d’articles.` }
+  return { ok: true, promo: p }
+}
+
+/** Sous-total, livraison, remise et total, calculés au même endroit pour le panier, la commande et le paiement. */
+export function useTotals(delivery?: Delivery | null) {
+  const proto = useProto()
+  const subtotal = cartSubtotal(proto.cart)
+  const shipping =
+    delivery == null ? null : delivery.mode === "retrait" ? 0 : shippingFor(subtotal, delivery.city || undefined, proto.zones, proto.freeFrom)
+  const promo = proto.promo ? proto.promos.find((p) => p.code === proto.promo) ?? null : null
+  const disc = promo ? promoDiscount(promo, subtotal, shipping ?? 0) : null
+  const discount = disc?.amount ?? 0
+  return { subtotal, shipping, promo: disc ? promo : null, discountLabel: disc?.label ?? "", discount, total: subtotal + (shipping ?? 0) - discount }
+}

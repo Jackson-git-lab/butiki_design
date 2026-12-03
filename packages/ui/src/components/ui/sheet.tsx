@@ -75,8 +75,8 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-4" />
+          <SheetPrimitive.Close className="absolute top-2.5 right-2.5 grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none">
+            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-5" />
             <span className="sr-only">Fermer</span>
           </SheetPrimitive.Close>
         )}

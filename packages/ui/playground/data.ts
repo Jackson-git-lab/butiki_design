@@ -9,6 +9,7 @@ import type { OrderStatus, PaymentStatus } from "../src/components/commerce"
 export const SHIPPING = 1500
 
 export interface OrderLine {
+  productId: string
   name: string
   variant: string
   qty: number
@@ -16,62 +17,6 @@ export interface OrderLine {
   image: string
 }
 
-export interface ExampleOrder {
-  id: string
-  date: string
-  today: boolean
-  time: string
-  customer: string
-  phone: string
-  total: number
-  payment: PaymentStatus
-  method: "Wave" | "Carte Visa" | "À la livraison"
-  status: OrderStatus
-  city: string
-}
-
-export const orders: ExampleOrder[] = [
-  { id: "1048", date: "Aujourd’hui, 14:32", today: true, time: "14:32", customer: "Client exemple 1", phone: "07 00 00 01 01", total: 26000, payment: "reussi", method: "Wave", status: "payee", city: "Cocody" },
-  { id: "1047", date: "Aujourd’hui, 11:05", today: true, time: "11:05", customer: "Client exemple 2", phone: "05 00 00 02 02", total: 9000, payment: "a_la_livraison", method: "À la livraison", status: "nouvelle", city: "Yopougon" },
-  { id: "1046", date: "Aujourd’hui, 09:47", today: true, time: "09:47", customer: "Client exemple 3", phone: "01 00 00 03 03", total: 41000, payment: "en_attente", method: "Wave", status: "nouvelle", city: "Marcory" },
-  { id: "1045", date: "Hier, 18:20", today: false, time: "18:20", customer: "Client exemple 4", phone: "07 00 00 04 04", total: 15000, payment: "reussi", method: "Carte Visa", status: "en_preparation", city: "Plateau" },
-  { id: "1044", date: "Hier, 16:02", today: false, time: "16:02", customer: "Client exemple 5", phone: "05 00 00 05 05", total: 32500, payment: "reussi", method: "Wave", status: "expediee", city: "Bingerville" },
-  { id: "1043", date: "Hier, 10:14", today: false, time: "10:14", customer: "Client exemple 6", phone: "01 00 00 06 06", total: 7500, payment: "echoue", method: "Wave", status: "annulee", city: "Abobo" },
-  { id: "1042", date: "29 nov., 15:40", today: false, time: "15:40", customer: "Client exemple 7", phone: "07 00 00 07 07", total: 18000, payment: "reussi", method: "Wave", status: "livree", city: "Treichville" },
-  { id: "1041", date: "28 nov., 12:09", today: false, time: "12:09", customer: "Client exemple 8", phone: "05 00 00 08 08", total: 56000, payment: "rembourse", method: "Carte Visa", status: "remboursee", city: "Cocody" },
-]
-
-/** Nombre d'articles par commande (exemple). */
-const ITEMS: Record<string, number> = { "1048": 3, "1047": 1, "1046": 3, "1045": 1, "1044": 4, "1043": 1, "1042": 2, "1041": 5 }
-
-/** Lignes d'une commande : leur somme plus la livraison égale toujours le total. */
-export function linesOf(o: ExampleOrder): OrderLine[] {
-  const items = ITEMS[o.id] ?? 1
-  const subtotal = o.total - SHIPPING
-  if (items === 1) return [{ name: "Sac cabas en pagne", variant: "Vert et jaune", qty: 1, price: subtotal, image: "/exemples/sac-1.svg" }]
-  const second = 2500
-  return [
-    { name: "Robe longue en pagne", variant: "Taille M · Bordeaux", qty: 1, price: subtotal - (items - 1) * second, image: "/exemples/robe-1.svg" },
-    { name: "Bracelet en perles", variant: "Taille unique", qty: items - 1, price: second, image: "/exemples/bracelet-1.svg" },
-  ]
-}
-
-export const itemCount = (o: ExampleOrder) => linesOf(o).reduce((n, l) => n + l.qty, 0)
-
-/** Commandes à traiter : nouvelles, payées à préparer, en préparation. */
-export const isToHandle = (o: ExampleOrder) => o.status === "nouvelle" || o.status === "payee" || o.status === "en_preparation"
-/** Commandes à préparer : payées ou à payer à la livraison, pas encore expédiées. */
-export const isToPrepare = (o: ExampleOrder) =>
-  (o.status === "payee" || o.status === "en_preparation") || (o.status === "nouvelle" && o.payment === "a_la_livraison")
-
-export const stats = {
-  toHandle: orders.filter(isToHandle).length,
-  toPrepare: orders.filter(isToPrepare).length,
-  failedPayments: orders.filter((o) => o.payment === "echoue").length,
-  todayOrders: orders.filter((o) => o.today).length,
-  /** Ventes du jour : uniquement l'argent réellement encaissé. */
-  todaySales: orders.filter((o) => o.today && o.payment === "reussi").reduce((s, o) => s + o.total, 0),
-}
 
 export interface ProductImage {
   src: string
@@ -360,5 +305,165 @@ export const shopExample = {
   ],
 }
 
-/** Frais de livraison à domicile selon le montant des articles. */
-export const shippingFor = (subtotal: number) => (subtotal >= shopExample.freeShippingFrom ? 0 : SHIPPING)
+/* --------------------------------- Livraison --------------------------------- */
+
+export interface DeliveryZone {
+  id: string
+  name: string
+  /** Communes ou quartiers couverts. */
+  areas: string[]
+  fee: number
+  delay: string
+}
+
+/** Zones et frais par commune (réglage « Livraison » du commerçant, exemple). */
+export const zonesExample: DeliveryZone[] = [
+  { id: "z1", name: "Abidjan centre", areas: ["Cocody", "Plateau", "Marcory", "Treichville", "Adjamé"], fee: SHIPPING, delay: "24 h" },
+  { id: "z2", name: "Abidjan nord et ouest", areas: ["Yopougon", "Abobo", "Attécoubé", "Koumassi", "Port-Bouët"], fee: 2000, delay: "24 à 48 h" },
+  { id: "z3", name: "Bingerville", areas: ["Bingerville"], fee: 2500, delay: "48 h" },
+]
+
+export const zoneOf = (city: string, zones: DeliveryZone[] = zonesExample) => zones.find((z) => z.areas.includes(city))
+
+/** Frais de livraison à domicile : selon la commune, offerts au-delà d'un montant d'articles. */
+export const shippingFor = (subtotal: number, city?: string, zones: DeliveryZone[] = zonesExample, freeFrom = shopExample.freeShippingFrom) =>
+  subtotal >= freeFrom ? 0 : (city ? zoneOf(city, zones)?.fee : undefined) ?? SHIPPING
+
+/* ------------------------------ Commandes d'exemple ------------------------------ */
+
+export interface ExampleOrder {
+  id: string
+  date: string
+  today: boolean
+  time: string
+  customer: string
+  phone: string
+  /** Lignes reprises du catalogue : prix et photos identiques à la fiche produit. */
+  lines: OrderLine[]
+  subtotal: number
+  /** Frais de livraison selon la règle de la boutique (offerte dès 30 000 FCFA). */
+  shipping: number
+  total: number
+  payment: PaymentStatus
+  method: "Wave" | "Carte Visa" | "À la livraison"
+  status: OrderStatus
+  city: string
+}
+
+type Draft = Omit<ExampleOrder, "lines" | "subtotal" | "shipping" | "total"> & { items: Array<[productId: string, qty: number, variant?: string]> }
+
+function build(d: Draft): ExampleOrder {
+  const { items, ...rest } = d
+  const lines = items.map(([id, qty, variant]) => {
+    const p = products.find((x) => x.id === id)!
+    return { productId: id, name: p.name, variant: variant ?? "", qty, price: p.price, image: p.images[0]!.src }
+  })
+  const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0)
+  const shipping = shippingFor(subtotal, rest.city)
+  return { ...rest, lines, subtotal, shipping, total: subtotal + shipping }
+}
+
+export const orders: ExampleOrder[] = ([
+  { id: "1048", date: "Aujourd’hui, 14:32", today: true, time: "14:32", customer: "Client exemple 1", phone: "07 00 00 01 01", payment: "reussi", method: "Wave", status: "payee", city: "Cocody",
+    items: [["p4", 1, "Taille M, Bordeaux"], ["p2", 1]] },
+  { id: "1047", date: "Aujourd’hui, 11:05", today: true, time: "11:05", customer: "Client exemple 2", phone: "05 00 00 02 02", payment: "a_la_livraison", method: "À la livraison", status: "nouvelle", city: "Yopougon",
+    items: [["p6", 1]] },
+  { id: "1046", date: "Aujourd’hui, 09:47", today: true, time: "09:47", customer: "Client exemple 3", phone: "01 00 00 03 03", payment: "en_attente", method: "Wave", status: "nouvelle", city: "Marcory",
+    items: [["p4", 1, "Taille L, Bleu canard"], ["p1", 1, "Vert et jaune"]] },
+  { id: "1045", date: "Hier, 18:20", today: false, time: "18:20", customer: "Client exemple 4", phone: "07 00 00 04 04", payment: "reussi", method: "Carte Visa", status: "en_preparation", city: "Plateau",
+    items: [["p1", 1, "Bleu nuit"]] },
+  { id: "1044", date: "Hier, 16:02", today: false, time: "16:02", customer: "Client exemple 5", phone: "05 00 00 05 05", payment: "reussi", method: "Wave", status: "expediee", city: "Bingerville",
+    items: [["p10", 1, "Taille L, Bleu nuit"], ["p7", 1], ["p2", 2]] },
+  { id: "1043", date: "Hier, 10:14", today: false, time: "10:14", customer: "Client exemple 6", phone: "01 00 00 06 06", payment: "echoue", method: "Wave", status: "annulee", city: "Abobo",
+    items: [["p9", 1], ["p8", 1]] },
+  { id: "1042", date: "29 nov., 15:40", today: false, time: "15:40", customer: "Client exemple 7", phone: "07 00 00 07 07", payment: "reussi", method: "Wave", status: "livree", city: "Treichville",
+    items: [["p3", 1], ["p8", 2]] },
+  { id: "1041", date: "28 nov., 12:09", today: false, time: "12:09", customer: "Client exemple 1", phone: "07 00 00 01 01", payment: "rembourse", method: "Carte Visa", status: "remboursee", city: "Cocody",
+    items: [["p4", 2, "Taille S, Bordeaux"], ["p6", 1]] },
+] satisfies Draft[]).map(build)
+
+export const linesOf = (o: ExampleOrder) => o.lines
+export const itemCount = (o: ExampleOrder) => o.lines.reduce((n, l) => n + l.qty, 0)
+
+/** Commandes à traiter : nouvelles, payées à préparer, en préparation. */
+export const isToHandle = (o: ExampleOrder) => o.status === "nouvelle" || o.status === "payee" || o.status === "en_preparation"
+/** Commandes à préparer : payées ou à payer à la livraison, pas encore expédiées. */
+export const isToPrepare = (o: ExampleOrder) =>
+  (o.status === "payee" || o.status === "en_preparation") || (o.status === "nouvelle" && o.payment === "a_la_livraison")
+
+export const stats = {
+  toHandle: orders.filter(isToHandle).length,
+  toPrepare: orders.filter(isToPrepare).length,
+  failedPayments: orders.filter((o) => o.payment === "echoue").length,
+  todayOrders: orders.filter((o) => o.today).length,
+  /** Ventes du jour : uniquement l'argent réellement encaissé. */
+  todaySales: orders.filter((o) => o.today && o.payment === "reussi").reduce((s, o) => s + o.total, 0),
+}
+
+/* ------------------------------- Clients d'exemple ------------------------------- */
+
+export interface ExampleCustomer {
+  phone: string
+  name: string
+  city: string
+  orders: ExampleOrder[]
+  /** Montant réellement encaissé (paiements réussis). */
+  spent: number
+  lastDate: string
+}
+
+/** Clients déduits des commandes : un client = un numéro de téléphone. */
+export const customers: ExampleCustomer[] = Object.values(
+  orders.reduce<Record<string, ExampleOrder[]>>((acc, o) => ((acc[o.phone] ??= []).push(o), acc), {}),
+).map((os) => ({
+  phone: os[0]!.phone,
+  name: os[0]!.customer,
+  city: os[0]!.city,
+  orders: os,
+  spent: os.filter((o) => o.payment === "reussi").reduce((s, o) => s + o.total, 0),
+  lastDate: os[0]!.date,
+}))
+
+/* ------------------------------- Codes promo d'exemple ------------------------------- */
+
+export interface PromoCode {
+  code: string
+  kind: "pourcentage" | "montant" | "livraison"
+  value: number
+  /** Montant minimum d'articles, en FCFA. */
+  minimum: number
+  uses: number
+  limit: number | null
+  ends: string | null
+  active: boolean
+}
+
+export const promosExample: PromoCode[] = [
+  { code: "BIENVENUE10", kind: "pourcentage", value: 10, minimum: 0, uses: 4, limit: null, ends: null, active: true },
+  { code: "TABASKI", kind: "montant", value: 2000, minimum: 15000, uses: 0, limit: 50, ends: "31 déc. 2026", active: true },
+  { code: "LIVRAISONOFFERTE", kind: "livraison", value: 0, minimum: 10000, uses: 11, limit: null, ends: "30 nov. 2026", active: false },
+]
+
+/** Remise d'un code sur un panier. null si le code ne s'applique pas. */
+export function promoDiscount(p: PromoCode, subtotal: number, shipping: number): { amount: number; label: string } | null {
+  if (!p.active || subtotal < p.minimum) return null
+  if (p.kind === "pourcentage") return { amount: Math.round((subtotal * p.value) / 100), label: `−${p.value} %` }
+  if (p.kind === "montant") return { amount: Math.min(p.value, subtotal), label: "Remise" }
+  return { amount: shipping, label: "Livraison offerte" }
+}
+
+/* --------------------------------- Équipe --------------------------------- */
+
+export interface TeamMember {
+  name: string
+  phone: string
+  role: "Propriétaire" | "Employé"
+  status: "actif" | "invité"
+}
+
+export const teamExample: TeamMember[] = [{ name: "Commerçant exemple", phone: "07 00 00 00 00", role: "Propriétaire", status: "actif" }]
+
+/* ------------------------------- Visites d'exemple ------------------------------- */
+
+/** Visites des 7 derniers jours (exemple : dans le vrai produit, mesurées par la vitrine). */
+export const visitsWeek = [96, 120, 88, 140, 165, 150, 182]

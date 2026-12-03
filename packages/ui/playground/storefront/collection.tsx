@@ -90,9 +90,9 @@ export function CollectionPage({ category, query }: { category: string | null; q
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-6 md:px-8 md:pt-10">
         <div className="flex flex-col gap-1">
           <nav aria-label="Fil d’Ariane" className="text-sm text-muted-foreground">
-            <a href="#/boutique" className="hover:text-foreground">Accueil</a>
+            <a href="#/boutique" className="inline-flex min-h-8 items-center hover:text-foreground">Accueil</a>
             <span aria-hidden> / </span>
-            {category ? <a href={collectionHref()} className="hover:text-foreground">Tous les produits</a> : <span>Tous les produits</span>}
+            {category ? <a href={collectionHref()} className="inline-flex min-h-8 items-center hover:text-foreground">Tous les produits</a> : <span>Tous les produits</span>}
           </nav>
           <h1 className="text-[2rem] font-semibold tracking-tight md:text-[2.5rem]">{category ?? "Tous les produits"}</h1>
         </div>

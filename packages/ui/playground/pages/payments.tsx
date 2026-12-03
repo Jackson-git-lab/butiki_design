@@ -27,7 +27,9 @@ import { Input } from "../../src/components/ui/input"
 import { Label } from "../../src/components/ui/label"
 import { Spinner } from "../../src/components/ui/spinner"
 import { Switch } from "../../src/components/ui/switch"
-import { PageHeader } from "../../src/components/commerce"
+import { PageHeader, PaymentStatusBadge } from "../../src/components/commerce"
+import { cn, formatFCFA } from "../../src/lib/utils"
+import { orders } from "../data"
 import { setProto, useProto, type Connection } from "../store"
 
 const NB = " "
@@ -97,12 +99,39 @@ export function PaymentsPage() {
         </ul>
       </Card>
 
+      <Card className="gap-0 pb-0">
+        <CardHeader className="pb-3">
+          <CardTitle>Transactions</CardTitle>
+          <CardDescription>Les paiements en ligne de vos clients, avec leur référence chez Wave ou la banque.</CardDescription>
+        </CardHeader>
+        <ul className="border-t border-border/70">
+          {orders.filter((o) => o.method !== "À la livraison").map((o) => (
+            <li key={o.id}>
+              <a href={`#/commandes/${o.id}`} className="flex items-center gap-3 border-b border-border/70 px-5 py-3 hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none">
+                <MethodIcon icon={o.method === "Wave" ? SmartPhone01Icon : CreditCardIcon} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-medium tabular">Commande n°{NB}{o.id}</span>
+                  <span className="truncate text-xs text-muted-foreground">{o.method}, réf. EXEMPLE-{o.id}, {o.date}</span>
+                </span>
+                <span className="flex flex-col items-end gap-1">
+                  <span className={cn("text-sm font-medium tabular", (o.payment === "echoue" || o.payment === "en_attente") && "text-muted-foreground line-through decoration-muted-foreground/40", o.payment === "rembourse" && "text-muted-foreground")}>
+                    {o.payment === "rembourse" ? "−" : ""}{formatFCFA(o.total)}
+                  </span>
+                  <PaymentStatusBadge status={o.payment} />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="px-5 py-3 text-xs text-muted-foreground">Les montants barrés n’ont pas été encaissés.</p>
+      </Card>
+
       <Card>
         <CardContent className="flex gap-3 text-sm">
           <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-1.5 text-muted-foreground">
             <p>
-              <span className="font-medium text-foreground">Où va l’argent{NB}?</span> Chaque paiement arrive sur votre compte Wave Business ou votre compte marchand carte, selon les délais de ces prestataires.
+              <span className="font-medium text-foreground">Où va l’argent{"\u202f"}?</span> Chaque paiement arrive sur votre compte Wave Business ou votre compte marchand carte, selon les délais de ces prestataires.
             </p>
             <p>
               <span className="font-medium text-foreground">Remboursements{NB}:</span> ils sont faits depuis votre compte, qui doit avoir le solde nécessaire.

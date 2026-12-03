@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import { products } from "../data"
+import { AccountPage } from "./account"
 import { CartPage } from "./cart"
 import { CheckoutDeliveryPage, CheckoutPaymentPage } from "./checkout"
 import { CollectionPage } from "./collection"
@@ -34,6 +35,8 @@ export function storefrontRoute(path: string, query: string, shopName: string): 
       const cat = id ? decodeURIComponent(id) : null
       return { title: cat ?? "Tous les produits", page: <CollectionPage key={`${cat}?${query}`} category={cat} query={params} /> }
     }
+    case "compte":
+      return { title: "Mon compte", page: <AccountPage back={params.get("retour")} /> }
     case "livraison-retours":
       return { title: "Livraison et retours", page: <PolicyPage /> }
     case "produit": {

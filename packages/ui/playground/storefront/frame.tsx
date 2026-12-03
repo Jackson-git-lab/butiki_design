@@ -7,8 +7,11 @@ import {
   Search01Icon,
   Settings02Icon,
   ShoppingBag02Icon,
+  UserCircleIcon,
   WifiDisconnected01Icon,
 } from "@hugeicons/core-free-icons"
+
+import { toast } from "sonner"
 
 import { Button } from "../../src/components/ui/button"
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "../../src/components/ui/popover"
@@ -48,6 +51,38 @@ function storeThemeCss(color: string) {
   return `
 body.store-theme{--primary:${color};--primary-foreground:#fff;--primary-ink:${color};--ring:${color}}
 .dark body.store-theme{--primary:${isInk ? "#f5f5f7" : mix(color, 255, 0.12)};--primary-foreground:${isInk ? "#1d1d1f" : "#fff"};--primary-ink:${mix(color, 255, 0.55)};--ring:${mix(color, 255, 0.4)}}`
+}
+
+/* ------------------------- Installation (PWA, A.5.2) ------------------------- */
+
+type InstallEvent = Event & { prompt: () => Promise<void> }
+let deferredInstall: InstallEvent | null = null
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault()
+    deferredInstall = e as InstallEvent
+  })
+}
+
+function InstallButton() {
+  return (
+    <button
+      type="button"
+      className="inline-flex min-h-8 items-center underline-offset-2 hover:text-foreground hover:underline"
+      onClick={async () => {
+        if (deferredInstall) {
+          await deferredInstall.prompt()
+          deferredInstall = null
+        } else {
+          toast("Ajouter la boutique à l’écran d’accueil", {
+            description: "Android\u00a0: menu ⋮ du navigateur, puis «\u00a0Ajouter à l’écran d’accueil\u00a0». iPhone\u00a0: bouton Partager, puis «\u00a0Sur l’écran d’accueil\u00a0».",
+          })
+        }
+      }}
+    >
+      Installer sur mon téléphone
+    </button>
+  )
 }
 
 /* ------------------------------- Connexion ------------------------------- */
@@ -120,7 +155,8 @@ function PanelClose({ label = "Fermer" }: { label?: string }) {
 
 /** Barre de progression vers la livraison offerte. */
 export function FreeShippingMeter({ subtotal }: { subtotal: number }) {
-  const from = shopExample.freeShippingFrom
+  const from = useProto().freeFrom
+  if (!Number.isFinite(from)) return null
   const left = Math.max(0, from - subtotal)
   return (
     <div className="flex flex-col gap-2">
@@ -223,6 +259,7 @@ function MenuDrawer({ open, onOpenChange, shopName }: { open: boolean; onOpenCha
             <a key={c} href={collectionHref(c)} className={link}>{c}</a>
           ))}
           <div className="my-2 h-px bg-border/70" />
+          <a href="#/boutique/compte" className={cn(link, "text-base text-muted-foreground")}>Mon compte</a>
           <a href="#/boutique/a-propos" className={cn(link, "text-base text-muted-foreground")}>À propos</a>
           <a href="#/boutique/livraison-retours" className={cn(link, "text-base text-muted-foreground")}>Livraison et retours</a>
           <a href="#/boutique/contact" className={cn(link, "text-base text-muted-foreground")}>Contact</a>
@@ -337,9 +374,9 @@ export function StoreFrame({ children, minimal = false }: { children: ReactNode;
         </div>
       </aside>
 
-      {!minimal && (
+      {!minimal && Number.isFinite(proto.freeFrom) && (
         <aside aria-label="Annonce" className="bg-foreground px-4 py-2 text-center text-[0.8125rem] font-medium text-background">
-          Livraison offerte dès {formatFCFA(shopExample.freeShippingFrom)} d’achats à Abidjan
+          Livraison offerte dès {formatFCFA(proto.freeFrom)} d’achats à Abidjan
         </aside>
       )}
 
@@ -360,7 +397,7 @@ export function StoreFrame({ children, minimal = false }: { children: ReactNode;
                 {categories.map((c) => (
                   <li key={c}><a href={collectionHref(c)} className="hover:text-primary-ink">{c}</a></li>
                 ))}
-                <li><a href="#/boutique/a-propos" className="text-muted-foreground hover:text-foreground">À propos</a></li>
+                <li><a href="#/boutique/a-propos" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">À propos</a></li>
               </ul>
             </nav>
           )}
@@ -371,6 +408,11 @@ export function StoreFrame({ children, minimal = false }: { children: ReactNode;
               </button>
             )}
             <span className="hidden sm:block"><ThemeToggle /></span>
+            {!minimal && (
+              <a href="#/boutique/compte" className={cn(iconBtn, "hidden md:grid")} aria-label={proto.account ? `Mon compte${NB}: ${proto.account.name}` : "Se connecter"}>
+                <HugeiconsIcon icon={UserCircleIcon} strokeWidth={1.8} className="size-6" />
+              </a>
+            )}
             {!minimal && (
               <button
                 type="button"
@@ -406,7 +448,7 @@ export function StoreFrame({ children, minimal = false }: { children: ReactNode;
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 md:grid-cols-4 md:px-8">
             <div className="flex flex-col gap-3">
               <p className="text-base font-semibold">{proto.shopName}</p>
-              <p className="text-muted-foreground">{shopExample.tagline}</p>
+              <p className="text-muted-foreground">{proto.tagline}</p>
               <ul className="flex flex-wrap gap-x-4 gap-y-1">
                 {shopExample.socials.map((s) => (
                   <li key={s.label}>
@@ -417,19 +459,19 @@ export function StoreFrame({ children, minimal = false }: { children: ReactNode;
                 ))}
               </ul>
             </div>
-            <nav aria-label="Boutique" className="flex flex-col gap-2">
-              <p className="font-medium">Boutique</p>
-              <a href={collectionHref()} className="text-muted-foreground hover:text-foreground">Tous les produits</a>
+            <nav aria-label="Boutique" className="flex flex-col gap-0.5">
+              <p className="mb-1 font-medium">Boutique</p>
+              <a href={collectionHref()} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Tous les produits</a>
               {categories.map((c) => (
-                <a key={c} href={collectionHref(c)} className="text-muted-foreground hover:text-foreground">{c}</a>
+                <a key={c} href={collectionHref(c)} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">{c}</a>
               ))}
             </nav>
-            <nav aria-label="Aide" className="flex flex-col gap-2">
-              <p className="font-medium">Aide</p>
-              <a href="#/boutique/livraison-retours" className="text-muted-foreground hover:text-foreground">Livraison et retours</a>
-              <a href="#/boutique/suivi/exemple" className="text-muted-foreground hover:text-foreground">Suivre une commande</a>
-              <a href="#/boutique/contact" className="text-muted-foreground hover:text-foreground">Contact</a>
-              <a href="#/boutique/a-propos" className="text-muted-foreground hover:text-foreground">À propos</a>
+            <nav aria-label="Aide" className="flex flex-col gap-0.5">
+              <p className="mb-1 font-medium">Aide</p>
+              <a href="#/boutique/livraison-retours" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Livraison et retours</a>
+              <a href="#/boutique/suivi/exemple" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Suivre une commande</a>
+              <a href="#/boutique/contact" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Contact</a>
+              <a href="#/boutique/a-propos" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">À propos</a>
             </nav>
             <div className="flex flex-col gap-2">
               <p className="font-medium">Paiement</p>
@@ -446,10 +488,11 @@ export function StoreFrame({ children, minimal = false }: { children: ReactNode;
             </div>
           </div>
           <div className="border-t border-border/60">
-            <p className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-4 text-xs text-muted-foreground md:px-8">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-xs text-muted-foreground md:px-8">
               <span>© 2026 {proto.shopName}</span>
+              <InstallButton />
               <span>Boutique créée avec Butiki</span>
-            </p>
+            </div>
           </div>
         </footer>
       )}
@@ -546,7 +589,7 @@ export function SectionTitle({ id, children, href, linkLabel = "Tout voir" }: { 
     <div className="flex items-end justify-between gap-4">
       <h2 id={id} className="text-xl font-semibold tracking-tight md:text-2xl">{children}</h2>
       {href && (
-        <a href={href} className="shrink-0 text-sm font-medium text-primary-ink underline-offset-2 hover:underline">
+        <a href={href} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-primary-ink underline-offset-2 hover:underline">
           {linkLabel}
         </a>
       )}
