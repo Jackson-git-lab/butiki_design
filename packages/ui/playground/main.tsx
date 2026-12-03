@@ -14,6 +14,7 @@ import {
   PaintBoardIcon,
   Invoice01Icon,
   LayoutGridIcon,
+  ShieldUserIcon,
   Settings02Icon,
   Globe02Icon,
   ShoppingBasket01Icon,
@@ -30,6 +31,7 @@ import { OrdersPage } from "./pages/orders"
 import { OrderDetailPage } from "./pages/order-detail"
 import { ProductEditPage } from "./pages/product-new"
 import { storefrontRoute } from "./storefront/router"
+import { AdminApp, adminRoute } from "./admin/app"
 import { ClientsPage } from "./pages/clients"
 import { StatsPage } from "./pages/stats"
 import { MarketingPage } from "./pages/marketing"
@@ -77,6 +79,7 @@ const nav: ShellNavGroup[] = [
       { id: "site", label: "Site public", href: "#/site", icon: Globe02Icon },
       { id: "bienvenue", label: "Création de boutique", href: "#/bienvenue", icon: Store01Icon },
       { id: "vitrine", label: "Boutique côté client", href: "#/boutique", icon: ShoppingBasket01Icon },
+      { id: "admin", label: "Administration Butiki", href: "#/admin", icon: ShieldUserIcon },
       { id: "composants", label: "Composants", href: "#/composants", icon: LayoutGridIcon },
     ],
   },
@@ -122,6 +125,7 @@ function App() {
     "/commandes/nouvelle": ["commandes", "Créer une commande", () => <OrderNewPage />],
   }
   let store: ReturnType<typeof storefrontRoute> | null = null
+  let admin: ReturnType<typeof adminRoute> | null = null
   let current = "accueil"
   let title = "Accueil"
   let page = <HomePage />
@@ -141,6 +145,7 @@ function App() {
     title = products.find((p) => p.id === id)?.name ?? "Page introuvable"
     page = <ProductEditPage id={id} />
   }
+  else if (path === "/admin" || path.startsWith("/admin/") || path === "/support" || path.startsWith("/support/")) { admin = adminRoute(path, query); title = admin.title }
   else if (path === "/site") { title = "Butiki, votre boutique en ligne" }
   else if (path.startsWith("/site/")) { title = ({ "/site/aide": "Centre d’aide", "/site/cgu": "Conditions d’utilisation", "/site/confidentialite": "Confidentialité", "/site/mentions": "Mentions légales" } as Record<string, string>)[path] ?? "Page introuvable" }
   else if (path === "/boutique" || path.startsWith("/boutique/")) {
@@ -154,10 +159,19 @@ function App() {
   else if (path !== "/") { current = ""; title = "Page introuvable"; page = <NotFoundPage /> }
 
   // Dans la boutique, l'onglet porte le nom du commerçant, pas celui de Butiki.
-  const tabTitle = path === "/site" ? title : store ? (title === proto.shopName ? title : `${title} · ${proto.shopName}`) : `${title} · Butiki`
+  const tabTitle = admin ? `${title} · Butiki ${admin.role === "admin" ? "Administration" : "Support"}` : path === "/site" ? title : store ? (title === proto.shopName ? title : `${title} · ${proto.shopName}`) : `${title} · Butiki`
   useEffect(() => {
     document.title = tabTitle
   }, [tabTitle])
+
+  if (admin) {
+    return (
+      <TooltipProvider delayDuration={300}>
+        <AdminApp route={admin} />
+        <Toaster position="top-center" />
+      </TooltipProvider>
+    )
+  }
 
   if (path === "/site" || path.startsWith("/site/")) {
     const pending: Record<string, string> = { "/site/aide": "Centre d’aide", "/site/cgu": "Conditions d’utilisation", "/site/confidentialite": "Confidentialité", "/site/mentions": "Mentions légales" }

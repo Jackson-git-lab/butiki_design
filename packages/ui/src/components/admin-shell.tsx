@@ -51,6 +51,8 @@ export interface AdminShellProps {
   footer?: React.ReactNode
   /** Bandeau sous la barre du haut (ex. essai gratuit). */
   banner?: React.ReactNode
+  /** Nom du menu latéral pour les lecteurs d'écran. */
+  navLabel?: string
   children: React.ReactNode
 }
 
@@ -60,11 +62,11 @@ export interface AdminShellProps {
  *   barre du haut translucide avec la recherche au centre (⌘K).
  * - Mobile : barre d'onglets en bas (pouces), « Plus » ouvre le menu complet en feuille.
  */
-export function AdminShell({ nav, current, shop, user, onSearch, footer, banner, children }: AdminShellProps) {
+export function AdminShell({ nav, current, shop, user, onSearch, footer, banner, navLabel = "Menu de la boutique", children }: AdminShellProps) {
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0 print:hidden">
-        <nav aria-label="Menu de la boutique" className="flex min-h-0 flex-1 flex-col">
+        <nav aria-label={navLabel} className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader className="px-4 pt-4 pb-2">
           <a href="#/" className="flex items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
             <Logo className="h-6" />

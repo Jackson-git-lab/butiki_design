@@ -92,8 +92,14 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Site public | `#/site` | Page d'accueil de Butiki pour les commerçants : promesse et téléphone avec une boutique d'exemple, 3 étapes, encaissement direct sur le compte du commerçant, fonctions, « Pensé pour ici », 3 offres, questions fréquentes, dernier appel. Aucun témoignage ni chiffre inventé. Les pages Aide et légales (`#/site/cgu`…) sont signalées « à rédiger » |
 | Création de boutique | `#/bienvenue` | 8 étapes, une question par écran : téléphone, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
-| Commandes | `#/commandes`, `#/commandes/1048` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique |
-| Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec stock et visibilité. Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
+| Commandes | `#/commandes`, `#/commandes/1048`, `#/commandes/nouvelle` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique ; création à la main d'une commande prise par téléphone ou WhatsApp |
+| Clients | `#/clients` | Liste (un client = un numéro), recherche, fiche avec historique d'achat, appel et WhatsApp |
+| Statistiques | `#/statistiques` | Ventes encaissées, commandes, panier moyen, visites ; ventes par jour (graphique avec valeur au survol ou au clavier, et vue tableau) ; produits les plus vendus ; moyens de paiement |
+| Marketing | `#/marketing` | Codes promo (pourcentage, montant, livraison offerte, minimum, limite), partage de la boutique et des produits, référencement (titre, description, aperçu Google, plan du site) |
+| Apparence | `#/apparence` | Publication et dépublication, modèle, logo, couleur, bannière, phrase d'accueil, pages « À propos » et « Contact », adresse Butiki et domaine personnalisé (Pro) |
+| Livraison | `#/livraison` | Zones et frais par commune, livraison offerte dès un montant, retrait à la boutique, paiement à la livraison |
+| Paramètres | `#/parametres` | Boutique, notifications, équipe (employés, offres Pro et Business), compte |
+| Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec vues (en vente, brouillons, stock bas, épuisés), recherche, catégories, import CSV (Pro). Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
 | Boutique : cadre | toutes les pages `#/boutique/…` | Bandeau d'annonce (livraison offerte dès 30 000 FCFA, appliquée au calcul), menu (latéral sur mobile), recherche instantanée, mini-panier latéral avec progression vers la livraison offerte, pied de page (rayons, aide, réseaux sociaux, moyens de paiement connectés) |
 | Boutique : accueil | `#/boutique` | Sections comme un thème Shopify : bannière, engagements, rayons, nouveautés, image et texte, petits prix, question sur WhatsApp. Les brouillons n'y apparaissent pas |
 | Boutique : rayon | `#/boutique/collection`, `#/boutique/collection/Bijoux` | Tri (nouveautés, prix, promotions), filtres (prix, disponibles), panneau « Filtrer et trier » sur mobile, badges Nouveau, réduction, épuisé, deuxième photo au survol |
@@ -101,17 +107,32 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Boutique : panier | `#/boutique/panier` | Quantités limitées au stock, retrait d'un article, sous-total, panier vide |
 | Boutique : achat en 3 écrans | `#/boutique/commande`, `#/boutique/commande/paiement`, `#/boutique/paiement?etat=…` | 1. Livraison (nom, téléphone +225, livraison ou retrait, commune, quartier, repère). 2. Paiement (seulement les moyens connectés ; Wave masqué s'il est indisponible). 3. Résultat : ouverture de Wave, attente avec compte à rebours de 15 min et QR code sur ordinateur, carte, réussi, échoué (panier conservé), délai dépassé |
 | Boutique : suivi | `#/boutique/suivi/exemple` | Étapes de la commande, articles, adresse, appeler ou écrire sur WhatsApp |
+| Boutique : compte client | `#/boutique/compte` | Facultatif : connexion par téléphone et code SMS, commandes, adresse enregistrée. On peut toujours commander en invité |
 | Boutique : autres pages | `#/boutique/bientot`, `#/boutique/a-propos`, `#/boutique/contact`, `#/boutique/livraison-retours` | « Ouvre bientôt » (ce que voient les clients pendant l'essai), À propos, Contact, Livraison et retours |
 
 Pas d'avis clients : ils ne sont pas dans le cahier des charges, et des avis d'exemple seraient de faux témoignages.
 
 Dans la boutique, une barre « Aperçu » rappelle au commerçant qu'il regarde sa boutique avec des données d'exemple. Son bouton « Simuler » permet de voir chaque situation : Wave ou carte connectés, paiement à la livraison, Wave indisponible, boutique publiée. Sur l'écran d'attente, un cadre en pointillés marqué « Prototype » remplace la réponse de Wave ou de la banque. La couleur choisie à la création de la boutique remplace l'indigo de Butiki dans la boutique.
-| Paiements | `#/paiements` | Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison |
+| Paiements | `#/paiements` | Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison, historique des transactions |
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
 Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.
 
+## Administration de la plateforme et support
+
+| Écran | Adresse | Contenu |
+|---|---|---|
+| Tableau de bord | `#/admin` | Boutiques actives, volume d'affaires, commandes, conversion ; à traiter ; incidents des prestataires |
+| Boutiques | `#/admin/boutiques`, `#/admin/boutiques/b6` | Liste par statut, fiche : informations, dernières commandes, journal ; valider, suspendre, réactiver avec motif obligatoire |
+| Modération | `#/admin/moderation` | Produits signalés (retirer ou rejeter avec motif), liste des produits interdits |
+| Paiements | `#/admin/paiements` | Rapprochement des statuts avec Wave et le prestataire carte. Aucun fonds détenu, aucun reversement |
+| Offres et tarifs | `#/admin/offres` | Prix des offres et durée de l'essai, modifiables avec motif |
+| Utilisateurs internes, Journal | `#/admin/equipe`, `#/admin/journal` | Rôles ADMIN et SUPPORT ; qui a fait quoi, quand, avec le motif |
+| Vue support | `#/support` | Recherche par téléphone, numéro de commande ou boutique, fiches en lecture seule, bandeau « Lecture seule » permanent |
+
 ## Vérifications faites
+
+**Audit du 3 décembre 2026** sur 66 adresses (site, création de boutique, espace commerçant, boutique côté client, administration, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
 
 Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 
@@ -135,21 +156,22 @@ Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : acc
 - ajout d'une photo à un produit, total du stock égal à la somme des variantes ;
 - galerie : glisser au doigt, miniatures, flèches du clavier, plein écran, retour du focus à la fermeture ;
 - choix d'une option, quantité et ajout au panier côté client ;
-- achat complet dans la boutique : panier, erreurs du formulaire de livraison, paiement Wave refusé puis réessayé, délai dépassé, paiement accepté (panier vidé), suivi, Wave indisponible.
+- achat complet dans la boutique : panier, erreurs du formulaire de livraison, paiement Wave refusé puis réessayé, délai dépassé, paiement accepté (panier vidé), suivi, Wave indisponible ;
+- code promo refusé puis accepté, frais de la commune choisie, total exact (articles − remise + livraison) ;
+- compte client par SMS, coordonnées préremplies à la commande ;
+- création d'un code promo, modification d'une zone de livraison, invitation d'un employé ;
+- suspension d'une boutique avec motif obligatoire, retrait d'un produit signalé, revérification d'un écart de paiement, inscription au journal ; aucune action possible dans la vue support.
 
 Boutique : 18 écrans vérifiés à 390 et 1 440 px, en clair et en sombre (72 pages). 0 violation axe, aucun débordement, aucune erreur console.
 
 Pages produit (fiche commerçant et page client, existantes, nouvelles et introuvables) : 0 violation axe, aucun débordement et aucune erreur console, à 390 et 1 440 px, en clair et en sombre.
 
-**Cohérence des données :** tous les chiffres d'exemple sont calculés à partir d'une seule source (`playground/data.ts`). Les compteurs, les totaux de commande (articles + livraison) et le montant encaissé concordent d'un écran à l'autre.
+**Cohérence des données :** tous les chiffres d'exemple sont calculés à partir d'une seule source (`playground/data.ts`). Les lignes des commandes reprennent les prix et les photos du catalogue, la livraison suit les zones (offerte dès 30 000 FCFA). Les compteurs, les totaux, les clients, les statistiques et les transactions concordent d'un écran à l'autre.
 
 ## Pas encore fait
 
 - **Tests sur appareil réel.** Un vrai Android d'entrée de gamme, en 3G simulée.
-- **Écrans encore à dessiner :**
-  - les pages annexes du site : Tarifs détaillés, Centre d'aide, textes légaux (à rédiger avec un juriste) ;
-  - l'administration de la plateforme et la vue support ;
-  - Clients, Statistiques (avec graphiques), Marketing ;
-  - Apparence (l’éditeur de boutique), Livraison, Paramètres, Aide.
+- **Écrans encore à dessiner :** les pages annexes du site (Tarifs détaillés, Centre d'aide) et les textes légaux, à rédiger avec un juriste.
+- **Limites du prototype :** une commande créée à la main ou un import CSV ne s'ajoutent pas aux listes d'exemple ; c'est indiqué à l'écran.
 - **Vitrine :** la vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
 - **Tests automatisés des composants.** Vitest et Testing Library.
