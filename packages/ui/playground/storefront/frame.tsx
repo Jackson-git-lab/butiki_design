@@ -31,6 +31,7 @@ import { addToCart, cartCount, setLineQty, setProto, useProto } from "../store"
 import { cartSubtotal, optionText, productOf, Stepper } from "./lib"
 import { examplePhone, formatPhone, getCountry, intlPhone, phoneDigits, phoneError } from "../../src/lib/countries"
 import { AnnouncementBar, PromoTile } from "./ads"
+import { startTranslation } from "./i18n"
 
 export const NB = " "
 export const visibleProducts = products.filter((p) => p.status === "actif")
@@ -142,6 +143,16 @@ function ProtoPanel() {
             {(Object.keys(TEMPLATE_NAMES) as TemplateId[]).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={proto.template === k} onClick={() => setProto({ template: k })} className={cn("h-9 rounded-lg text-sm font-medium", proto.template === k ? "bg-card shadow-card" : "text-muted-foreground hover:text-foreground", focusRing)}>
                 {TEMPLATE_NAMES[k]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-3 flex flex-col gap-1.5">
+          <p id="pp-lang" className="text-sm">Langue de la boutique</p>
+          <div role="radiogroup" aria-labelledby="pp-lang" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+            {(["fr", "en"] as const).map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={(proto.storeLang ?? getCountry().lang ?? "fr") === k} onClick={() => setProto({ storeLang: k })} className={cn("h-9 rounded-lg text-sm font-medium", (proto.storeLang ?? getCountry().lang ?? "fr") === k ? "bg-card shadow-card" : "text-muted-foreground hover:text-foreground", focusRing)}>
+                {k === "fr" ? "Français" : "English"}
               </button>
             ))}
           </div>
@@ -559,6 +570,9 @@ export function StoreFrame({ children, minimal = false, overlay = false }: { chi
     document.body.classList.add("store-theme")
     return () => document.body.classList.remove("store-theme")
   }, [])
+  // Langue de la boutique : celle du pays (anglais en Ouganda, Gambie, Sierra Leone), ou le choix du prototype.
+  const lang = proto.storeLang ?? getCountry().lang ?? "fr"
+  useEffect(() => (lang === "en" ? startTranslation() : undefined), [lang])
   // Les panneaux (panier, recherche, aperçu rapide) s'ouvrent hors du cadre : ils reprennent le modèle via <body>.
   useEffect(() => {
     document.body.dataset.template = t
@@ -616,7 +630,8 @@ export function StoreFrame({ children, minimal = false, overlay = false }: { chi
 
   return (
     // overflow-x-clip : les rangées qu'on fait glisser ne doivent jamais élargir la page (sans casser l'en-tête collant).
-    <div className="sf flex min-h-svh flex-col overflow-x-clip bg-background" data-template={t}>
+    // key : changer de langue reconstruit la boutique, pour repartir des textes d'origine.
+    <div key={lang} className="sf flex min-h-svh flex-col overflow-x-clip bg-background" data-template={t}>
       <style>{storeThemeCss(proto.shopColor)}</style>
 
       {/* Barre d'aperçu : réservée au commerçant qui regarde sa boutique */}

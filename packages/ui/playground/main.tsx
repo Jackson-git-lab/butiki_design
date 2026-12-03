@@ -46,6 +46,8 @@ import { HelpArticlePage, HelpCenterPage, helpTitle, LegalPage, PricingPage } fr
 import { ComponentsPage } from "./pages/components"
 import { ExamplesPage } from "./pages/examples"
 import { MessagesPage } from "./pages/messages"
+import { DeliverySlipPage, PosterPage } from "./pages/printables"
+import { OfflinePage } from "./storefront/errors"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage } from "./pages/todo"
 import { PlansPage } from "./pages/plans"
@@ -176,6 +178,9 @@ function App() {
   let page = <HomePage />
   if (path === "/commandes") { current = "commandes"; title = "Commandes"; page = <OrdersPage key={query} initialView={new URLSearchParams(query).get("vue") ?? "toutes"} /> }
   else if (path in screens) { const [c, t, P] = screens[path]!; current = c; title = t; page = P() }
+  else if (/^\/commandes\/\w+\/bon$/.test(path)) { title = "Bon de livraison" }
+  else if (path === "/affiche") { title = "Affiche QR" }
+  else if (path === "/hors-ligne") { title = "Pas de connexion" }
   else if (path.startsWith("/commandes/")) {
     const id = path.split("/")[2] ?? ""
     current = "commandes"
@@ -231,6 +236,18 @@ function App() {
     return (
       <TooltipProvider delayDuration={300}>
         {store.page}
+        <Toaster position="top-center" />
+      </TooltipProvider>
+    )
+  }
+
+  // Imprimés : pleine page, sans le cadre de l'administration.
+  const slip = path.match(/^\/commandes\/(\w+)\/bon$/)
+  if (path === "/hors-ligne") return <OfflinePage />
+  if (slip || path === "/affiche") {
+    return (
+      <TooltipProvider delayDuration={300}>
+        {slip ? <DeliverySlipPage id={slip[1]!} /> : <PosterPage />}
         <Toaster position="top-center" />
       </TooltipProvider>
     )

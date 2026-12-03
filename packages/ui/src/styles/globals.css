@@ -208,11 +208,46 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* Petits textes : approche légèrement ouverte pour la lisibilité (l'approche suit la taille). */
+  :where(.text-xs, .text-\[11px\], .text-\[10px\]) {
+    letter-spacing: 0.01em;
+  }
+  /*
+   * Mouvement réduit (règles Apple) : pas de glissement ni de zoom, mais des fondus courts
+   * qui gardent le sens du changement. Les animations en boucle s'arrêtent.
+   */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-      animation-duration: 1ms !important;
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-exit-scale: 1 !important;
+      animation-duration: 150ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 1ms !important;
+      transition-duration: 120ms !important;
+      scroll-behavior: auto !important;
     }
   }
+  /* Transparence réduite : les matières deviennent pleines. */
+  @media (prefers-reduced-transparency: reduce) {
+    [class*="backdrop-blur"] {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background-color: var(--background) !important;
+    }
+  }
+  /* Contraste élevé : bords nets, textes secondaires plus foncés. */
+  @media (prefers-contrast: more) {
+    :root { --muted-foreground: color-mix(in oklab, var(--foreground) 82%, var(--background)); --border: color-mix(in oklab, var(--foreground) 45%, var(--background)); }
+    [data-slot="card"] { box-shadow: 0 0 0 1px var(--foreground) !important; }
+  }
+}
+
+/* Fondu du changement de thème (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-apple);
 }

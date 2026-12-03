@@ -61,7 +61,7 @@ export function ProductsPage() {
           <>
             <Button variant="outline" onClick={() => setCsv(true)} aria-label="Importer des produits">
               <HugeiconsIcon icon={FileImportIcon} strokeWidth={2} />
-              <span className="hidden sm:inline">Importer</span>
+              Importer
             </Button>
             <Button asChild>
               <a href="#/produits/nouveau">

@@ -16,7 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/components/u
 import { Textarea } from "../../src/components/ui/textarea"
 import { PageHeader } from "../../src/components/commerce"
 import { formatFCFA, parseAmount } from "../../src/lib/utils"
-import { products, type PromoCode } from "../data"
+import { products, shopExample, type ExampleProduct, type PromoCode } from "../data"
+import { LinkPreview, ShareProductDialog } from "./share"
 import { setProto, useProto } from "../store"
 import { ExampleNotice, Thumb } from "./shared"
 import { getCountry } from "../../src/lib/countries"
@@ -221,7 +222,9 @@ function CreatePromo({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
 /* -------------------------------- Partage -------------------------------- */
 
 function ShareTab() {
+  const proto = useProto()
   const message = `Découvrez ma boutique en ligne${NB}: https://${SHOP_URL}`
+  const [sharing, setSharing] = useState<ExampleProduct | null>(null)
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card>
@@ -250,6 +253,9 @@ function ShareTab() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">La boutique n’est visible qu’une fois publiée. Pendant l’essai, le lien affiche «{NB}Ouvre bientôt{NB}».</p>
+          <div className="mt-2 rounded-2xl bg-muted/60 p-4">
+            <LinkPreview image="/exemples/hero-elegance-1.webp" title={proto.shopName} text={proto.tagline} url={`https://${SHOP_URL}`} />
+          </div>
         </CardContent>
       </Card>
       <Card className="gap-0 pb-0">
@@ -262,15 +268,26 @@ function ShareTab() {
             <li key={p.id} className="flex items-center gap-3 border-b border-border/70 px-6 py-3 last:border-0">
               <Thumb src={p.images[0]?.src} />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
-              <Button asChild variant="ghost" size="icon" className="size-9" aria-label={`Partager ${p.name} sur WhatsApp`}>
-                <a href={`https://wa.me/?text=${encodeURIComponent(`${p.name}, ${formatFCFA(p.price)}${NB}: https://${SHOP_URL}/p/${p.id}`)}`} target="_blank" rel="noreferrer">
-                  <HugeiconsIcon icon={Share08Icon} strokeWidth={2} />
-                </a>
+              <Button variant="ghost" size="sm" aria-label={`Partager ${p.name}`} onClick={() => setSharing(p)}>
+                <HugeiconsIcon icon={Share08Icon} strokeWidth={2} />
+                Partager
               </Button>
             </li>
           ))}
         </ul>
       </Card>
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>Affiche à imprimer</CardTitle>
+          <CardDescription>Un QR code «{NB}Scannez pour commander{NB}» pour votre comptoir, votre étal ou vos sacs. Format A4, claire ou sombre.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <a href="#/affiche">Préparer l’affiche</a>
+          </Button>
+        </CardContent>
+      </Card>
+      <ShareProductDialog product={sharing} onClose={() => setSharing(null)} />
     </div>
   )
 }
@@ -279,8 +296,8 @@ function ShareTab() {
 
 function Seo() {
   const proto = useProto()
-  const [title, setTitle] = useState(`${proto.shopName}, sacs et bijoux faits main à Abidjan`)
-  const [desc, setDesc] = useState("Sacs en pagne, bijoux en perles et soins naturels faits main à Abidjan. Livraison dans toute la ville, paiement par Wave ou à la livraison.")
+  const [title, setTitle] = useState(`${proto.shopName}, sacs et bijoux faits main à ${shopExample.city}`)
+  const [desc, setDesc] = useState(`Sacs en pagne, bijoux en perles et soins naturels faits main à ${shopExample.city}. Livraison dans toute la ville, paiement par Wave ou à la livraison.`)
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card>

@@ -12,6 +12,8 @@ import { useProto } from "../store"
 import { NB, StoreFrame, StoreTitle } from "./frame"
 
 function Sec({ id, title, law, children }: { id: string; title: string; law?: string; children: ReactNode }) {
+  // Les articles cités sont ceux de la loi ivoirienne : on ne les affiche qu'en Côte d'Ivoire.
+  if (getCountry().code !== "CI") law = undefined
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 border-t border-border/70 pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

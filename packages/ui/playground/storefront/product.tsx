@@ -118,7 +118,7 @@ export function StorefrontProductPage({ id }: { id: string }) {
             <div className="flex flex-col gap-2">
               <div className="flex items-start justify-between gap-3">
                 <h1 className={cn("sf-display text-balance", t === "mode" ? "text-[2.25rem] leading-[1.05] md:text-[3rem]" : "text-[1.75rem] leading-tight md:text-[2.25rem]")}>{product.name}</h1>
-                <FavoriteButton product={product} size="lg" className="mt-1 shrink-0 bg-muted shadow-none hover:bg-accent" />
+                <FavoriteButton product={product} size="lg" className="mt-1 shrink-0 bg-muted text-foreground shadow-none hover:bg-accent" />
               </div>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular">
                 <span className="text-xl font-semibold">{formatFCFA(product.price)}</span>

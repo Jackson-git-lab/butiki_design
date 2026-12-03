@@ -103,6 +103,9 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Marketing | `#/marketing` | Codes promo (pourcentage, montant, livraison offerte, minimum, limite), partage de la boutique et des produits, référencement (titre, description, aperçu Google, plan du site) |
 | Apparence | `#/apparence` | Publication et dépublication, choix du modèle (Élégance, Marché, Galerie), logo, couleur, phrase d'accueil, **publicités de la boutique** (bannières défilantes avec date de fin, emplacements promo, bandeau défilant, vente flash avec date de fin : ajouter, modifier, masquer, ordonner, supprimer), pages « À propos » et « Contact », adresse Butiki et domaine personnalisé (Pro) |
 | Livraison | `#/livraison` | Zones et frais par commune, livraison offerte dès un montant, retrait à la boutique, paiement à la livraison |
+| Bon de livraison | `#/commandes/1047/bon` | Format A6 à coller sur le colis : client, téléphone, commune, repère, articles, montant à encaisser en grand (ou « Déjà payé »), QR code du suivi. Depuis la fiche commande |
+| Affiche QR | `#/affiche` | A4 « Scannez pour commander » dans la police du modèle, claire ou sombre, avec les moyens de paiement. Depuis Marketing, Partage |
+| Hors connexion | `#/hors-ligne` | Écran de l'application installée sans réseau : ce qui reste consultable, réessayer |
 | Messages | `#/messages` | Tous les SMS, WhatsApp et e-mails : à vos clients (accusé de réception obligatoire, paiement, expédition, livraison, code), à vous (nouvelle commande, stock, code, nouvel appareil, identité, fin d'essai, facture d'abonnement en e-mail), offres (seulement avec l'accord du client, STOP). Aperçu, nombre de caractères et de SMS, texte limité à l'alphabet des SMS pour ne pas tripler le coût |
 | Paramètres | `#/parametres` | Boutique, **informations légales du vendeur** (obligatoires pour publier), conditions acceptées (signature électronique), notifications, équipe (employés, offres Pro et Business), **sécurité du compte** : moyens de connexion (Google, e-mail, téléphone vérifié), validation en deux étapes, vérification d'identité (pièce et photo du visage), appareils connectés, activité de connexion avec tentatives refusées, mise en garde contre l'hameçonnage |
 | Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec vues (en vente, brouillons, stock bas, épuisés), recherche, catégories, import CSV (Pro). Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
@@ -115,6 +118,8 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Boutique : suivi | `#/boutique/suivi/exemple` | Étapes de la commande, articles, adresse, appeler ou écrire sur WhatsApp |
 | Boutique : conditions de vente | `#/boutique/conditions` | Construites à partir des réglages : le vendeur (art. 5), les prix et la livraison (art. 6), les étapes de commande et l'accusé de réception (art. 21 et 22), le paiement, la responsabilité du vendeur (art. 7), les codes promo et leurs conditions (art. 11), les données et les SMS (art. 14, 15 et 40), le litige (art. 8) |
 | Boutique : signaler | `#/boutique/signaler` | Formulaire envoyé à Butiki (pas à la boutique) : rien reçu, produit différent ou contrefait, usurpation, produit interdit. Rappelle que l'argent va au vendeur et oriente vers Wave ou la banque |
+| Boutique : page introuvable | `#/boutique/xyz` | « 404 » décoratif dans la police du modèle, recherche, idées du moment |
+| Boutique : indisponible | `#/boutique/indisponible` | Maintenance ou boutique en pause : rassurant (commandes et paiements en sécurité), réessayer |
 | Boutique : favoris | `#/boutique/favoris` | Produits gardés sur l'appareil, sans compte obligatoire, état vide avec lien vers la boutique |
 | Boutique : compte client | `#/boutique/compte` | Facultatif : connexion par téléphone et code SMS, commandes, adresse enregistrée. On peut toujours commander en invité |
 | Boutique : autres pages | `#/boutique/bientot`, `#/boutique/a-propos`, `#/boutique/contact`, `#/boutique/livraison-retours` | « Ouvre bientôt » (ce que voient les clients pendant l'essai), À propos, Contact, Livraison et retours |
@@ -126,6 +131,18 @@ Dans la boutique, une barre « Aperçu » rappelle au commerçant qu'il regarde 
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
 Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.
+
+## Installation, partage et langues
+
+- **Application installable :** manifeste, icônes 192 et 512 px (dont une version « maskable » pour Android), icône Apple, raccourcis (commandes à préparer, ajouter un produit, nouvelle commande). Carte « Butiki sur votre écran d'accueil » sur l'accueil, que l'on peut masquer.
+- **Aperçu de partage :** carte WhatsApp (image, titre, description, adresse) dans Marketing, Partage ; balises og: dans la page. Pour chaque produit, une image de statut WhatsApp 1080 × 1920 générée dans la police et la couleur du modèle, à enregistrer.
+- **Anglais :** la boutique côté client passe en anglais en Ouganda, en Gambie et en Sierra Leone (montants « 30,000 UGX »), ou par le menu « Simuler ». Dans le prototype, un dictionnaire traduit le texte affiché ; en production, chaque texte aura une clé de traduction. L'espace commerçant reste en français pour l'instant.
+
+## Règles de design Apple appliquées
+
+Voir [MOUVEMENT.md](MOUVEMENT.md) : retour à l'appui, glisser pour fermer les panneaux avec élan et résistance, même chemin à l'aller et au retour, menus qui partent de leur bouton, fondu au changement de thème, mouvement réduit en fondus (plus de glissements), transparence réduite, contraste élevé, approche des caractères selon la taille.
+
+Autres livrables pour les développeurs : [TON-ET-LEXIQUE.md](TON-ET-LEXIQUE.md), [ETATS-DES-ECRANS.md](ETATS-DES-ECRANS.md), [PLAN-DE-TEST.md](PLAN-DE-TEST.md).
 
 ## Conformité juridique (Côte d'Ivoire)
 
@@ -190,7 +207,7 @@ Les polices sont livrées avec la boutique (fontsource), sans appel à un servic
 
 ## Vérifications faites
 
-**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 76 adresses (site, exemples, connexion et création de compte, espace commerçant, boutique côté client dans ses 3 modèles, favoris, signalement, conditions de vente, messages, administration avec vérifications d’identité, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
+**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 84 adresses (boutique en anglais, imprimés, pages d’erreur, site, exemples, connexion et création de compte, espace commerçant, boutique côté client dans ses 3 modèles, favoris, signalement, conditions de vente, messages, administration avec vérifications d’identité, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
 
 Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 

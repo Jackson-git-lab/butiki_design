@@ -18,6 +18,8 @@ export interface Country {
   city: string
   /** Communes ou quartiers d'exemple, regroupés en zones de livraison. */
   areas: Array<{ name: string; areas: string[] }>
+  /** Langue de la boutique côté client : anglais en Ouganda, en Gambie et en Sierra Leone. */
+  lang?: "fr" | "en"
 }
 
 export const COUNTRIES: Country[] = [
@@ -78,21 +80,21 @@ export const COUNTRIES: Country[] = [
     ],
   },
   {
-    code: "GM", name: "Gambie", dial: "220", digits: 7, groups: [3, 4], mobilePrefix: "30", currency: "GMD", currencyLabel: "GMD", city: "Banjul",
+    code: "GM", lang: "en", name: "Gambie", dial: "220", digits: 7, groups: [3, 4], mobilePrefix: "30", currency: "GMD", currencyLabel: "GMD", city: "Banjul",
     areas: [
       { name: "Grand Banjul", areas: ["Banjul", "Bakau", "Serrekunda"] },
       { name: "West Coast", areas: ["Brikama", "Brusubi"] },
     ],
   },
   {
-    code: "SL", name: "Sierra Leone", dial: "232", digits: 8, groups: [2, 3, 3], mobilePrefix: "76", currency: "SLE", currencyLabel: "SLE", city: "Freetown",
+    code: "SL", lang: "en", name: "Sierra Leone", dial: "232", digits: 8, groups: [2, 3, 3], mobilePrefix: "76", currency: "SLE", currencyLabel: "SLE", city: "Freetown",
     areas: [
       { name: "Freetown centre", areas: ["Central", "East End"] },
       { name: "Freetown ouest", areas: ["West End", "Lumley", "Aberdeen"] },
     ],
   },
   {
-    code: "UG", name: "Ouganda", dial: "256", digits: 9, groups: [3, 3, 3], mobilePrefix: "77", currency: "UGX", currencyLabel: "UGX", city: "Kampala",
+    code: "UG", lang: "en", name: "Ouganda", dial: "256", digits: 9, groups: [3, 3, 3], mobilePrefix: "77", currency: "UGX", currencyLabel: "UGX", city: "Kampala",
     areas: [
       { name: "Kampala centre", areas: ["Central", "Nakawa", "Kawempe"] },
       { name: "Kampala sud et ouest", areas: ["Makindye", "Rubaga"] },

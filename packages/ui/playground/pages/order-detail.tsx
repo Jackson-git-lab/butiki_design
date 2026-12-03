@@ -110,9 +110,11 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
         }
         actions={
           <>
-            <Button variant="outline" onClick={() => window.print()}>
-              <HugeiconsIcon icon={PrinterIcon} strokeWidth={2} />
-              Imprimer
+            <Button asChild variant="outline">
+              <a href={`#/commandes/${o.id}/bon`}>
+                <HugeiconsIcon icon={PrinterIcon} strokeWidth={2} />
+                Bon de livraison
+              </a>
             </Button>
             {!closed && (
               <DropdownMenu>

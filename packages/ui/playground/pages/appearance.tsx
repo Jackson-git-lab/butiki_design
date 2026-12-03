@@ -209,7 +209,7 @@ export function AppearancePage() {
           <CardTitle>Adresse web</CardTitle>
           <CardDescription>L’adresse à partager avec vos clients.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5 lg:grid-cols-2">
+        <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="ap-slug">Adresse Butiki</FieldLabel>
             <InputGroup className="h-11 rounded-lg bg-card md:h-9">
@@ -219,7 +219,7 @@ export function AppearancePage() {
             <FieldDescription>Incluse dans toutes les offres.</FieldDescription>
           </Field>
           <div className="flex flex-col gap-2 rounded-xl bg-muted/60 p-4">
-            <span className="flex items-center gap-2 text-sm font-medium">
+            <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
               <HugeiconsIcon icon={Globe02Icon} strokeWidth={2} className="size-4" />
               Votre propre nom de domaine
               <Badge variant="neutral"><HugeiconsIcon icon={LockIcon} strokeWidth={2} />Offres Pro et Business</Badge>

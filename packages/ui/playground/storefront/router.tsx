@@ -12,6 +12,7 @@ import { PaymentPage, type PayState } from "./payment"
 import { StorefrontProductPage } from "./product"
 import { ReportPage } from "./report"
 import { ConditionsPage } from "./conditions"
+import { StoreNotFoundPage, StoreUnavailablePage } from "./errors"
 
 const PAY_STATES: PayState[] = ["redirection", "attente", "carte", "reussi", "echoue", "expire"]
 const PAY_TITLES: Record<PayState, string> = {
@@ -69,7 +70,9 @@ export function storefrontRoute(path: string, query: string, shopName: string): 
       return { title: "À propos", page: <AboutPage /> }
     case "contact":
       return { title: "Contact", page: <ContactPage /> }
+    case "indisponible":
+      return { title: "Momentanément indisponible", page: <StoreUnavailablePage /> }
     default:
-      return { title: "Produit introuvable", page: <StorefrontProductPage id="" /> }
+      return { title: "Page introuvable", page: <StoreNotFoundPage /> }
   }
 }

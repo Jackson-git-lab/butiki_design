@@ -32,16 +32,29 @@ function isDark(choice: ThemeChoice) {
 export function useTheme() {
   const [choice, setChoice] = React.useState<ThemeChoice>(readChoice)
   const [dark, setDark] = React.useState(() => isDark(readChoice()))
+  const first = React.useRef(true)
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)")
-    const apply = () => {
+    const set = () => {
       const d = isDark(choice)
       document.documentElement.classList.toggle("dark", d)
       document.documentElement.style.colorScheme = d ? "dark" : "light"
       setDark(d)
     }
+    // Passage clair ↔ sombre en fondu enchaîné (pas de saut brutal de luminosité), sauf au chargement.
+    const apply = () => {
+      type VT = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> }
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => VT }
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      if (!first.current && doc.startViewTransition && !calm) {
+        const vt = doc.startViewTransition(set)
+        // Une transition interrompue par une autre n'est pas une erreur.
+        for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p.catch(() => {})
+      } else set()
+    }
     apply()
+    first.current = false
     try {
       if (choice === "system") localStorage.removeItem(KEY)
       else localStorage.setItem(KEY, choice)

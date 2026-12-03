@@ -54,13 +54,21 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const closeRef = React.useRef<HTMLButtonElement>(null)
+  const swipe = useSwipeToClose(side, closeRef)
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        ref={swipe.ref}
+        onPointerDown={swipe.onPointerDown}
+        onPointerMove={swipe.onPointerMove}
+        onPointerUp={swipe.onPointerUp}
+        onPointerCancel={swipe.onPointerUp}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",
+          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg ease-[var(--ease-apple)] data-[state=closed]:animate-out data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:duration-400",
+          (side === "left" || side === "right") && "touch-pan-y",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
@@ -74,6 +82,7 @@ function SheetContent({
         {...props}
       >
         {children}
+        <SheetPrimitive.Close ref={closeRef} tabIndex={-1} aria-hidden className="hidden" />
         {showCloseButton && (
           <SheetPrimitive.Close className="absolute top-2.5 right-2.5 grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none">
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-5" />
@@ -83,6 +92,71 @@ function SheetContent({
       </SheetPrimitive.Content>
     </SheetPortal>
   )
+}
+
+/**
+ * Glisser pour fermer (panneaux latéraux, au doigt) : suivi 1:1 du doigt, seuil de 10 px,
+ * projection de l'élan à la manière d'Apple, puis fermeture ou retour en place.
+ */
+function useSwipeToClose(side: "top" | "right" | "bottom" | "left", closeRef: React.RefObject<HTMLButtonElement | null>) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const g = React.useRef<{ x0: number; y0: number; axis: "x" | "y" | null; hist: Array<[number, number]>; id: number } | null>(null)
+  const sign = side === "right" ? 1 : side === "left" ? -1 : 0
+  const project = (v: number, d = 0.998) => ((v / 1000) * d) / (1 - d)
+  return {
+    ref,
+    onPointerDown: (e: React.PointerEvent) => {
+      if (!sign || e.pointerType === "mouse") return
+      g.current = { x0: e.clientX, y0: e.clientY, axis: null, hist: [[e.clientX, e.timeStamp]], id: e.pointerId }
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const s = g.current
+      const el = ref.current
+      if (!s || !el || e.pointerId !== s.id) return
+      const dx = e.clientX - s.x0
+      const dy = e.clientY - s.y0
+      if (!s.axis) {
+        if (Math.hypot(dx, dy) < 10) return
+        s.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"
+        if (s.axis === "x") {
+          try {
+            el.setPointerCapture(e.pointerId)
+          } catch {
+            /* pointeur déjà relâché */
+          }
+        }
+      }
+      if (s.axis !== "x") return
+      s.hist = [...s.hist.slice(-4), [e.clientX, e.timeStamp]]
+      const toward = dx * sign
+      // Vers la fermeture : 1:1 ; dans l'autre sens : résistance progressive (rubber-band).
+      const w = el.offsetWidth
+      const off = toward >= 0 ? toward : -((-toward * w * 0.55) / (w + 0.55 * -toward))
+      el.style.transition = "none"
+      el.style.transform = `translateX(${off * sign}px)`
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const s = g.current
+      const el = ref.current
+      g.current = null
+      if (!s || !el || s.axis !== "x") return
+      const [[xa, ta] = [0, 0]] = s.hist
+      const [xb, tb] = s.hist[s.hist.length - 1] ?? [xa, ta]
+      const v = ((xb - xa) / Math.max(tb - ta, 1)) * 1000 * sign
+      const toward = (e.clientX - s.x0) * sign
+      const w = el.offsetWidth
+      if (toward + project(v) > w * 0.5) {
+        el.style.transition = "transform 240ms var(--ease-apple)"
+        el.style.transform = `translateX(${w * sign}px)`
+        el.style.animation = "none"
+        window.setTimeout(() => closeRef.current?.click(), 230)
+      } else {
+        el.style.transition = "transform 320ms var(--ease-apple)"
+        el.style.transform = ""
+        window.setTimeout(() => el && (el.style.transition = ""), 330)
+      }
+    },
+  }
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {

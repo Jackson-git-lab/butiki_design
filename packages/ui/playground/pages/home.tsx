@@ -22,6 +22,7 @@ import { DAYS, dayOf, paid, SalesChart } from "./stats"
 import { Phone, StoreScreen } from "./landing-parts"
 import { TEMPLATE_NAMES } from "../storefront/frame"
 import { legalComplete } from "./legal-info"
+import { InstallAppCard } from "./install"
 import { useState } from "react"
 import { cn, formatFCFA } from "../../src/lib/utils"
 
@@ -94,7 +95,7 @@ export function HomePage() {
             { icon: Megaphone01Icon, t: "Gérer les publicités", href: "#/apparence" },
           ].map((q) => (
             <li key={q.t} className="w-40 shrink-0 md:w-auto">
-              <a href={q.href} className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-4 shadow-card transition-shadow hover:shadow-pop focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+              <a href={q.href} className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-4 shadow-card transition-[box-shadow,transform] duration-200 ease-[var(--ease-apple)] hover:shadow-pop active:scale-[0.98] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
                 <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary-ink transition-transform duration-300 ease-[var(--ease-apple)] group-hover:scale-105">
                   <HugeiconsIcon icon={q.icon} strokeWidth={1.8} className="size-5" />
                 </span>
@@ -104,6 +105,8 @@ export function HomePage() {
           ))}
         </ul>
       </nav>
+
+      <InstallAppCard />
 
       {/* Guide de démarrage */}
       {guide && (

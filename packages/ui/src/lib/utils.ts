@@ -13,8 +13,13 @@ const amountFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }
  * 15000 → « 15 000 FCFA » dans la devise du pays de la boutique (FCFA, GNF, GMD, SLE, UGX).
  * Espace insécable avant l'unité : le prix n'est jamais coupé.
  */
+const amountFormatEn = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 })
+
+/** Montant dans la monnaie du pays ; séparateur de milliers anglais (30,000) dans les pays anglophones. */
 export function formatMoney(amount: number): string {
-  return `${amountFormat.format(Math.round(amount))}\u00a0${getCountry().currencyLabel}`
+  const c = getCountry()
+  const f = c.lang === "en" ? amountFormatEn : amountFormat
+  return `${f.format(Math.round(amount))}\u00a0${c.currencyLabel}`
 }
 
 /** Ancien nom, gardé pour ne rien casser : suit désormais la devise du pays. */

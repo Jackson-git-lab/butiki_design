@@ -87,7 +87,7 @@ export function ProductCard({ product: p, template, onQuickView, priority }: { p
   /* ---- Marché : carte pleine, ajout au panier direct ---- */
   if (template === "alimentation") {
     return (
-      <article className="group sf-card-r relative flex h-full flex-col gap-3 bg-card p-2.5 shadow-card transition-shadow hover:shadow-pop">
+      <article className="group sf-card-r relative flex h-full flex-col gap-3 bg-card p-2.5 shadow-card transition-[box-shadow,transform] duration-200 ease-[var(--ease-apple)] hover:shadow-pop active:scale-[0.985]">
         <a href={href} className={cn("relative block overflow-hidden rounded-[calc(var(--sf-card-radius)-4px)] bg-[#f4efe6]", focusRing)}>
           <SmartImage src={img1?.src} alt={img1?.alt ?? ""} width={600} height={600} loading={priority ? "eager" : "lazy"} className={cn("aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none", sold && "opacity-50")} />
           <Badges p={p} template={template} />
@@ -127,7 +127,7 @@ export function ProductCard({ product: p, template, onQuickView, priority }: { p
   /* ---- Élégance et Galerie : image en avant ---- */
   const portrait = template === "mode"
   return (
-    <article className="group relative flex flex-col gap-3">
+    <article className="group relative flex flex-col gap-3 transition-transform duration-200 ease-[var(--ease-apple)] active:scale-[0.985]">
       <div className={cn("sf-card-r relative overflow-hidden", portrait ? "bg-[#f1eeea]" : "bg-[#f3f2ef]")}>
         <a href={href} className={cn("block", focusRing)} tabIndex={-1} aria-hidden>
           <SmartImage src={img1?.src} alt="" width={600} height={portrait ? 750 : 600} loading={priority ? "eager" : "lazy"} className={cn("w-full object-cover transition-transform duration-700 ease-[var(--ease-apple)] group-hover:scale-[1.03] motion-reduce:transition-none", portrait ? "aspect-[4/5]" : "aspect-square", sold && "opacity-50")} />
