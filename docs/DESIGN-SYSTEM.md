@@ -190,7 +190,7 @@ Les polices sont livrées avec la boutique (fontsource), sans appel à un servic
 
 ## Vérifications faites
 
-**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 78 adresses (site, connexion et création de compte, espace commerçant, boutique côté client dans ses 3 modèles, favoris, signalement, administration avec vérifications d’identité, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
+**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 76 adresses (site, exemples, connexion et création de compte, espace commerçant, boutique côté client dans ses 3 modèles, favoris, signalement, conditions de vente, messages, administration avec vérifications d’identité, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
 
 Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 
