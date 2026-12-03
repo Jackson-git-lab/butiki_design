@@ -11,6 +11,7 @@ docs/
   brand/                      Identité : guide, logos SVG, icônes PWA, script de génération
   ARCHITECTURE-INTERFACES.md  Plan du site, navigation et parcours de chaque interface
   DESIGN-SYSTEM.md            Principes, tokens, composants et règles d'usage
+  DEVELOPPEMENT.md            De la maquette au produit : ce que chaque écran attend du back-end Spring Boot
 packages/
   ui/                         @butiki/ui : shadcn/ui + Tailwind v4 + Hugeicons, thème Butiki, prototype
 apps/                         Applications à venir (voir apps/README.md)
@@ -36,3 +37,10 @@ Elles viennent du cahier des charges (v1.3).
 - **Polices système** et images en WebP ou AVIF.
 - **Achat en 3 écrans au plus.** Une boutique doit pouvoir être publiée avec 5 produits en moins de 15 minutes.
 - **Abonnements payants** : Essentiel à 5 000 FCFA, Pro autour de 15 000 FCFA (prix indicatif), Business à 40 000 FCFA par mois. Aucune commission sur les ventes.
+
+## Auteur
+
+Butiki est créé, conçu et développé par **Koffi Koffi Jacques-son**, développeur web à Abidjan (React, Next.js, Java et Spring Boot, Liferay, Python avec Django et FastAPI).
+
+- E-mail : koffijackson21@gmail.com
+- GitHub : https://github.com/Jackson-git-lab

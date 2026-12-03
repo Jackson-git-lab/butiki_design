@@ -57,6 +57,8 @@ import { LoginPage, providerLabel } from "./pages/auth"
 import { NoticeBar } from "../src/components/notice-bar"
 import { Button } from "../src/components/ui/button"
 import { setProto, useProto } from "./store"
+import { getCountry } from "../src/lib/countries"
+import { startMerchantTranslation, translate } from "./storefront/i18n"
 import { TRIAL_DAYS_LEFT } from "./data"
 import { LOW_STOCK, orders, products, stats } from "./data"
 
@@ -211,9 +213,12 @@ function App() {
 
   // Dans la boutique, l'onglet porte le nom du commerçant, pas celui de Butiki.
   const tabTitle = admin ? `${title} · Butiki ${admin.role === "admin" ? "Administration" : "Support"}` : path === "/site" ? title : store ? (title === proto.shopName ? title : `${title} · ${proto.shopName}`) : `${title} · Butiki`
+  // Espace commerçant en anglais : langue du pays par défaut, ou celle choisie dans Paramètres.
+  const merchantEn = !admin && !store && !path.startsWith("/site") && (proto.adminLang ?? getCountry().lang ?? "fr") === "en"
+  useEffect(() => (merchantEn ? startMerchantTranslation() : undefined), [merchantEn])
   useEffect(() => {
-    document.title = tabTitle
-  }, [tabTitle])
+    document.title = merchantEn ? translate(title, "merchant") + " · Butiki" : tabTitle
+  }, [tabTitle, merchantEn, title])
 
   if (admin) {
     return (
@@ -324,8 +329,14 @@ function App() {
   )
 }
 
+/** Changer la langue de l'espace commerçant reconstruit l'écran (retour propre au français). */
+function Root() {
+  const proto = useProto()
+  return <App key={proto.adminLang ?? getCountry().lang ?? "fr"} />
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )

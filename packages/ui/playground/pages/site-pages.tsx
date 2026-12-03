@@ -494,6 +494,11 @@ export function HelpArticlePage({ slug }: { slug: string }) {
 /* ============================== Textes légaux ============================== */
 
 /** Emplacement d'une information à fournir par Butiki, bien visible dans le projet. */
+/** Adresse de contact de Butiki (celle de son créateur, tant qu'il n'y a pas d'adresse dédiée). */
+function Mail() {
+  return <a href="mailto:koffijackson21@gmail.com" className="font-medium text-primary-ink underline-offset-2 hover:underline">koffijackson21@gmail.com</a>
+}
+
 function Todo({ children }: { children: ReactNode }) {
   return <mark className="rounded bg-warning-soft px-1 text-warning">[à compléter{NB}: {children}]</mark>
 }
@@ -554,7 +559,7 @@ function Cgu() {
           <li>Le compte se crée avec Google, avec une adresse e-mail ou avec un numéro de téléphone, chacun confirmé par un code à usage unique. Le numéro de téléphone du Commerçant est toujours vérifié par SMS. Un numéro ne peut ouvrir qu’un seul essai gratuit.</li>
           <li>Le Commerçant garde ses codes confidentiels et reste responsable des actions faites depuis son compte, y compris par les employés qu’il invite. La validation en deux étapes est obligatoire pour encaisser en ligne.</li>
           <li>En acceptant ces conditions depuis son compte vérifié, le Commerçant les signe électroniquement. Ce procédé l’identifie et reste lié à la version acceptée, dont la date et la version sont conservées (loi n°{NB}2013-546 du 30 juillet 2013, article{NB}36).</li>
-          <li>Personne n’est obligé de signer électroniquement (article{NB}39){NB}: le Commerçant peut demander une version papier à signer en écrivant à <Todo>adresse de contact</Todo>.</li>
+          <li>Personne n’est obligé de signer électroniquement (article{NB}39){NB}: le Commerçant peut demander une version papier à signer en écrivant à <Mail />.</li>
         </ul>
       </LegalSection>
       <LegalSection title="4. Essai, offres et paiement de l’abonnement">
@@ -619,7 +624,7 @@ function Privacy() {
   return (
     <>
       <LegalSection title="1. Qui est responsable">
-        <p>Le responsable du traitement est <Todo>raison sociale, adresse et contact de Butiki</Todo>. Pour les données des clients d’une boutique, le Commerçant est responsable de l’usage qu’il en fait pour ses ventes{NB}; Butiki les traite pour son compte.</p>
+        <p>Le responsable du traitement est Koffi Koffi Jacques-son, éditeur de Butiki, à Abidjan (Côte d’Ivoire), joignable à <Mail />. <Todo>raison sociale, si Butiki est exploité par une société</Todo> Pour les données des clients d’une boutique, le Commerçant est responsable de l’usage qu’il en fait pour ses ventes{NB}; Butiki les traite pour son compte.</p>
         <p>Ce traitement relève de la loi n°{NB}2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel. L’autorité de protection est l’ARTCI (Autorité de régulation des télécommunications/TIC de Côte d’Ivoire). <Todo>numéro de déclaration ou d’autorisation auprès de l’ARTCI</Todo></p>
       </LegalSection>
       <LegalSection title="2. Données collectées">
@@ -653,7 +658,7 @@ function Privacy() {
         </ul>
       </LegalSection>
       <LegalSection title="6. Vos droits">
-        <p>Vous pouvez demander l’accès à vos données, leur rectification, leur suppression, et vous opposer à leur traitement pour un motif légitime. Écrivez à <Todo>adresse de contact pour les données personnelles</Todo>. Vous pouvez aussi saisir l’ARTCI.</p>
+        <p>Vous pouvez demander l’accès à vos données, leur rectification, leur suppression, et vous opposer à leur traitement pour un motif légitime. Écrivez à <Mail />, en précisant «{NB}Données personnelles{NB}» dans l’objet. Vous pouvez aussi saisir l’ARTCI.</p>
       </LegalSection>
       <LegalSection title="7. Sécurité">
         <p>Les échanges sont chiffrés (HTTPS). Les clés de paiement des Commerçants sont enregistrées chiffrées et ne sont jamais réaffichées. L’accès de l’équipe Butiki est limité, tracé dans un journal, et le support n’a qu’un accès en lecture.</p>
@@ -668,20 +673,24 @@ function Mentions() {
     <>
       <LegalSection title="Éditeur">
         <ul>
-          <li>Raison sociale{NB}: <Todo>nom de la société</Todo></li>
-          <li>Forme et capital{NB}: <Todo>forme juridique et capital social</Todo></li>
-          <li>RCCM{NB}: <Todo>numéro au registre du commerce</Todo></li>
-          <li>Compte contribuable{NB}: <Todo>numéro</Todo></li>
-          <li>Siège{NB}: <Todo>adresse</Todo></li>
-          <li>Contact{NB}: <Todo>téléphone et e-mail</Todo></li>
-          <li>Directeur de la publication{NB}: <Todo>nom</Todo></li>
+          <li>Éditeur et créateur de Butiki{NB}: Koffi Koffi Jacques-son</li>
+          <li>Directeur de la publication{NB}: Koffi Koffi Jacques-son</li>
+          <li>Adresse{NB}: Abidjan, Côte d’Ivoire <Todo>adresse postale complète</Todo></li>
+          <li>Contact{NB}: <Mail />, <a href="tel:+2250595069149" className="font-medium text-primary-ink underline-offset-2 hover:underline">+225{NB}05{NB}95{NB}06{NB}91{NB}49</a></li>
+          <li>Raison sociale, forme, capital, RCCM et compte contribuable{NB}: <Todo>à l’immatriculation de la société qui exploitera Butiki</Todo></li>
         </ul>
+      </LegalSection>
+      <LegalSection title="Conception et développement">
+        <p>
+          Butiki est conçu et développé par Koffi Koffi Jacques-son, développeur web à Abidjan{NB}: interface en React et TypeScript, serveur prévu en Java avec Spring{NB}Boot. Ses autres projets sont sur{" "}
+          <a href="https://github.com/Jackson-git-lab" target="_blank" rel="noreferrer" className="font-medium text-primary-ink underline-offset-2 hover:underline">GitHub (Jackson-git-lab)</a>.
+        </p>
       </LegalSection>
       <LegalSection title="Hébergement">
         <p><Todo>nom, adresse et pays de l’hébergeur</Todo></p>
       </LegalSection>
       <LegalSection title="Marques">
-        <p>Butiki et son logo sont des marques de <Todo>société</Todo> <Todo>numéro de dépôt OAPI</Todo>. Wave et Visa sont des marques de leurs propriétaires respectifs. Butiki n’est ni partenaire ni affilié à ces sociétés{NB}; il se connecte aux comptes que les Commerçants ouvrent eux-mêmes.</p>
+        <p>Le nom Butiki et son logo appartiennent à Koffi Koffi Jacques-son. <Todo>numéro de dépôt OAPI, une fois la marque déposée</Todo> Wave et Visa sont des marques de leurs propriétaires respectifs. Butiki n’est ni partenaire ni affilié à ces sociétés{NB}; il se connecte aux comptes que les Commerçants ouvrent eux-mêmes.</p>
       </LegalSection>
       <LegalSection title="Boutiques">
         <p>Chaque boutique est éditée par son Commerçant, qui en est responsable. Ses informations légales (nom ou raison sociale, adresse, e-mail, téléphone, et s’il y a lieu RCCM) figurent dans la page «{NB}Conditions de vente{NB}» de sa boutique, comme le demande l’article{NB}5 de la loi n°{NB}2013-546.</p>

@@ -1,6 +1,7 @@
 {
   "name": "butiki",
   "private": true,
+  "author": "Koffi Koffi Jacques-son <koffijackson21@gmail.com> (https://github.com/Jackson-git-lab)",
   "packageManager": "pnpm@9.15.9",
   "engines": { "node": ">=20" },
   "scripts": {

@@ -2,6 +2,7 @@
   "name": "@butiki/ui",
   "version": "0.2.0",
   "private": true,
+  "author": "Koffi Koffi Jacques-son <koffijackson21@gmail.com> (https://github.com/Jackson-git-lab)",
   "type": "module",
   "description": "Design system Butiki : shadcn/ui (Radix + Tailwind CSS v4), icônes Hugeicons, thème Butiki.",
   "exports": {

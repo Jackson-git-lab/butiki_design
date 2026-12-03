@@ -514,7 +514,10 @@ export function SiteFooter() {
     </div>
     <div className="border-t border-border/60">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground md:flex-row md:justify-between md:px-8">
-        <p>© 2026 Butiki</p>
+        <p>
+          © 2026 Butiki. Conçu et développé à Abidjan par{" "}
+          <a href="https://github.com/Jackson-git-lab" target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center font-medium text-foreground underline-offset-2 hover:underline">Koffi Koffi Jacques-son</a>.
+        </p>
         <p className="max-w-xl md:text-right">
           Wave et Visa sont des marques de leurs propriétaires. Butiki n’est ni partenaire ni affilié à ces sociétés{NNB};
           il se connecte aux comptes que les commerçants ouvrent eux-mêmes.

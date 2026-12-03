@@ -235,7 +235,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
               </div>
               {(payment === "reussi" || payment === "rembourse") && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Référence {o.method === "Wave" ? "Wave" : "carte"}{NB}: EXEMPLE-{o.id}. Encaissé directement sur votre compte {o.method === "Wave" ? "Wave Business" : "marchand carte"}.
+                  {`Référence ${o.method === "Wave" ? "Wave" : "carte"}${NB}: EXEMPLE-${o.id}. Encaissé directement sur votre compte ${o.method === "Wave" ? "Wave Business" : "marchand carte"}.`}
                 </p>
               )}
             </CardContent>

@@ -87,6 +87,7 @@ export function SettingsPage() {
               <Input id="st-currency" value={`${getCountry().name}, ${getCountry().currencyLabel}`} readOnly aria-readonly className="text-muted-foreground" />
               <FieldDescription>Choisi à la création. Pour changer de pays, contactez l’assistance.</FieldDescription>
             </Field>
+            <AdminLanguageField />
             <Field>
               <FieldLabel htmlFor="st-email">E-mail pour les factures</FieldLabel>
               <Input id="st-email" type="email" autoComplete="email" placeholder="Facultatif" />
@@ -269,5 +270,33 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Langue de l'espace commerçant. Les noms de langue restent dans leur propre langue. */
+function AdminLanguageField() {
+  const proto = useProto()
+  const lang = proto.adminLang ?? getCountry().lang ?? "fr"
+  return (
+    <Field>
+      <FieldLabel id="st-lang">Langue de l’espace commerçant</FieldLabel>
+      <div role="radiogroup" aria-labelledby="st-lang" className="grid h-10 grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+        {([["fr", "Français"], ["en", "English"]] as const).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            lang={k}
+            data-no-translate=""
+            aria-checked={lang === k}
+            onClick={() => setProto({ adminLang: k })}
+            className={"rounded-lg text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98] " + (lang === k ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <FieldDescription>La langue de vos écrans. Votre boutique a son propre réglage.</FieldDescription>
+    </Field>
   )
 }

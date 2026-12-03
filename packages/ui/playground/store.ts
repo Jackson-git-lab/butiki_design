@@ -74,6 +74,8 @@ export interface SellerLegal {
 export interface ProtoState {
   /** Langue de la boutique côté client (par défaut, celle du pays). */
   storeLang: "fr" | "en" | null
+  /** Langue de l'espace commerçant (par défaut, celle du pays). */
+  adminLang: "fr" | "en" | null
   /** Notifications déjà lues par le commerçant. */
   notifRead: string[]
   /** Informations légales du vendeur ; null tant qu'elles ne sont pas remplies. */
@@ -131,6 +133,7 @@ export interface ProtoState {
 
 let state: ProtoState = {
   storeLang: null,
+  adminLang: null,
   notifRead: [],
   legal: null,
   termsAccepted: { version: "projet du 3 décembre 2026", at: "20 nov. 2026 à 10\u00a0h\u00a014", via: "compte Google vérifié" },
@@ -172,7 +175,7 @@ export function setProto(patch: Partial<ProtoState>) {
   // Changer de pays change aussi les zones de livraison d'exemple et vide le panier.
   if (patch.country && patch.country !== state.country) {
     applyCountry(patch.country)
-    patch = { zones: zonesExample, team: teamExample, cart: [], delivery: null, order: null, promo: null, storeLang: null, ...patch }
+    patch = { zones: zonesExample, team: teamExample, cart: [], delivery: null, order: null, promo: null, storeLang: null, adminLang: null, ...patch }
   }
   // Changer de modèle remplace les bannières d'exemple, tant que le commerçant ne les a pas modifiées.
   if (patch.template && patch.template !== state.template && !state.ads.edited && !patch.ads) {

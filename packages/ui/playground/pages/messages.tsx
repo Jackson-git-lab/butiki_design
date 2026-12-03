@@ -158,11 +158,11 @@ function InvoiceEmail() {
           </dl>
           <span className="grid h-10 place-items-center rounded-full bg-[#3a2fa8] text-sm font-semibold text-white">Télécharger la facture (PDF)</span>
           <p className="text-[11px] leading-relaxed text-[#6e6e73]">
-            Facture conservée dix ans dans votre espace, Offre et facturation. Butiki ne vous demandera jamais vos codes par e-mail. [Raison sociale, adresse et RCCM de Butiki]
+            {"Facture conservée dix ans dans votre espace, Offre et facturation. Butiki ne vous demandera jamais vos codes par e-mail. Butiki, édité par Koffi Koffi Jacques-son, Abidjan, Côte d’Ivoire. Contact\u00a0: koffijackson21@gmail.com. [RCCM à compléter]"}
           </p>
         </div>
       </div>
-      <p className="mt-3 text-center text-xs text-muted-foreground">Exemple de facture. Les informations légales de Butiki restent à compléter.</p>
+      <p className="mt-3 text-center text-xs text-muted-foreground">Exemple de facture. Le numéro RCCM de Butiki reste à compléter.</p>
     </div>
   )
 }

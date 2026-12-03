@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Alert02Icon, CheckmarkCircle02Icon, Clock01Icon, CreditCardIcon, SmartPhone01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
+import { getCountry } from "../../src/lib/countries"
 
 import { Badge } from "../../src/components/ui/badge"
 import { Button } from "../../src/components/ui/button"
@@ -11,12 +12,14 @@ import { Label } from "../../src/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "../../src/components/ui/radio-group"
 import { Spinner } from "../../src/components/ui/spinner"
 import { PageHeader } from "../../src/components/commerce"
-import { cn, formatFCFA } from "../../src/lib/utils"
+import { cn } from "../../src/lib/utils"
 import { PLANS, TRIAL_DAYS_LEFT, type Plan } from "../data"
 import { legalComplete } from "./legal-info"
 import { setProto, useProto } from "../store"
 
 const NB = " "
+/** Les offres Butiki sont fixées en FCFA, quel que soit le pays de la boutique. */
+const planPrice = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n).replace(/\s/g, NB)}${NB}FCFA`
 type PayStep = "choose" | "waiting" | "success" | "failed"
 
 export function PlansPage() {
@@ -50,10 +53,12 @@ export function PlansPage() {
                 <CardDescription>{plan.summary}</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
-                <p className="flex items-baseline gap-1">
-                  <span className="font-display text-3xl font-semibold tracking-[-0.02em] tabular">{formatFCFA(plan.price).replace(`${NB}FCFA`, "")}</span>
+                {/* Les offres sont fixées en FCFA ; hors zone FCFA, le prix local reste à définir (pas de conversion inventée). */}
+                <p className="flex flex-wrap items-baseline gap-x-1">
+                  <span className="font-display text-3xl font-semibold tracking-[-0.02em] tabular">{planPrice(plan.price).replace(`${NB}FCFA`, "")}</span>
                   <span className="text-sm text-muted-foreground">FCFA par mois</span>
                 </p>
+                {getCountry().currency !== "XOF" && <p className="-mt-3 text-xs text-muted-foreground">Prix en {getCountry().currencyLabel} à définir</p>}
                 {plan.indicative && <p className="-mt-3 text-xs text-muted-foreground">Prix indicatif, à confirmer</p>}
                 <ul className="flex flex-col gap-2 text-sm">
                   {plan.features.map((f) => (
@@ -135,7 +140,7 @@ function SubscribeDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
             <DialogHeader>
               <DialogTitle>Offre {plan.name}</DialogTitle>
               <DialogDescription>
-                {formatFCFA(plan.price)} par mois, sans engagement.{firstTime ? " Votre boutique s’ouvre au public dès le paiement confirmé." : ""}
+                {`${planPrice(plan.price)} par mois, sans engagement.${firstTime ? " Votre boutique s’ouvre au public dès le paiement confirmé." : ""}`}
               </DialogDescription>
             </DialogHeader>
             <RadioGroup value={method} onValueChange={(v) => setMethod(v as "wave" | "visa")} aria-label="Moyen de paiement" className="gap-2">
@@ -159,7 +164,7 @@ function SubscribeDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
             </RadioGroup>
             <DialogFooter>
               <Button variant="outline" onClick={onClose}>Annuler</Button>
-              <Button onClick={() => setStep("waiting")}>Payer {formatFCFA(plan.price)}</Button>
+              <Button onClick={() => setStep("waiting")}>{`Payer ${planPrice(plan.price)}`}</Button>
             </DialogFooter>
           </>
         )}

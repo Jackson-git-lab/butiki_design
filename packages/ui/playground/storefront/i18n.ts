@@ -4,6 +4,8 @@
  * En production, les textes passeront par des clés de traduction (voir docs/TON-ET-LEXIQUE.md).
  */
 
+import { MERCHANT_EN, merchantRules } from "../pages/i18n-merchant"
+
 const norm = (s: string) => s.replace(/[  ]/g, " ").replace(/\s+/g, " ").trim()
 
 /** Produits d'exemple (contenu du commerçant, traduit pour la démonstration). */
@@ -539,11 +541,27 @@ function tr(raw: string): string {
   return raw
 }
 
+/** Espace commerçant : son dictionnaire d'abord, puis celui de la boutique (produits, libellés communs). */
+const M_RULES = merchantRules((s) => trMerchant(s))
+function trMerchant(raw: string): string {
+  const k = norm(raw)
+  if (!k) return raw
+  const hit = MERCHANT_EN[k] ?? MERCHANT_EN[k.replace(/’/g, "'")]
+  if (hit !== undefined) return hit
+  for (const [re, f] of M_RULES) {
+    const m = k.match(re)
+    if (m) return f(...(m as unknown as string[]))
+  }
+  return tr(raw)
+}
+
+export type Scope = "store" | "merchant"
+
 /** Traduit une chaîne en gardant ses espaces de début et de fin. */
-export function translate(s: string): string {
+export function translate(s: string, scope: Scope = "store"): string {
   const lead = s.match(/^\s*/)?.[0] ?? ""
   const trail = s.match(/\s*$/)?.[0] ?? ""
-  const out = tr(s)
+  const out = scope === "merchant" ? trMerchant(s) : tr(s)
   if (out === s) return s
   // Pas d'espace avant « : ; ? ! » en anglais (l'espace insécable française reste dans le nœud voisin).
   return (/^[:;?!]/.test(out) ? lead.replace(/[\u00a0\u202f]/g, "") : lead) + out + trail
@@ -553,23 +571,34 @@ const ATTRS = ["aria-label", "placeholder", "title", "alt"] as const
 const seen = new WeakMap<Node, string>()
 const missing = new Set<string>()
 
-function translateTree(root: Node) {
+/** Hors de l'espace commerçant : la boutique (.sf, sa propre langue) et le texte brut des SMS. */
+const MERCHANT_SKIP = "style,script,.sf,[data-sms],[data-no-translate]"
+
+function translateTree(root: Node, scope: Scope = "store") {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
   let n: Node | null = root
   while (n) {
     if (n.nodeType === Node.TEXT_NODE) {
+      // Typographie anglaise : pas d'espace avant « : ; ? ! » (l'espace insécable française est souvent un nœud à part).
+      if (/^[\u00a0\u202f]$/.test(n.nodeValue ?? "") && /^[:;?!]/.test(n.nextSibling?.textContent ?? "") && !n.parentElement?.closest(scope === "merchant" ? MERCHANT_SKIP : "style,script")) n.nodeValue = ""
+      if (/^[\u00a0\u202f][:;?!]/.test(n.nodeValue ?? "") && !n.parentElement?.closest(scope === "merchant" ? MERCHANT_SKIP : "style,script")) n.nodeValue = (n.nodeValue ?? "").slice(1)
       const v = n.nodeValue ?? ""
-      if (/[A-Za-zÀ-ÿ]/.test(v) && seen.get(n) !== v && !(n.parentElement?.closest("style,script"))) {
-        const t = translate(v)
-        if (t !== v) n.nodeValue = t
+      if (/[A-Za-zÀ-ÿ]/.test(v) && seen.get(n) !== v && !(n.parentElement?.closest(scope === "merchant" ? MERCHANT_SKIP : "style,script"))) {
+        let t = translate(v, scope)
+        // Guillemets anglais collés au texte : « Conditions » → “Terms”.
+        if (t !== v) {
+          if (/[“«]$/.test(n.previousSibling?.textContent ?? "")) t = t.replace(/^[\u00a0\u202f ]+/, "")
+          if (/^[”»]/.test(n.nextSibling?.textContent ?? "")) t = t.replace(/[\u00a0\u202f ]+$/, "")
+          n.nodeValue = t
+        }
         else missing.add(norm(v))
         seen.set(n, n.nodeValue ?? "")
       }
-    } else if (n instanceof Element) {
+    } else if (n instanceof Element && !(scope === "merchant" && n.closest(MERCHANT_SKIP))) {
       for (const a of ATTRS) {
         const v = n.getAttribute(a)
         if (v && /[A-Za-zÀ-ÿ]/.test(v)) {
-          const t = translate(v)
+          const t = translate(v, scope)
           if (t !== v) n.setAttribute(a, t)
         }
       }
@@ -585,7 +614,7 @@ export function startTranslation(): () => void {
     return !!el && (!!el.closest(".sf") || (document.body.classList.contains("store-theme") && !!el.closest("[role=dialog],[data-slot=sheet-content],[data-sonner-toaster],[data-slot=popover-content],[data-slot=select-content],[data-slot=dropdown-menu-content]")))
   }
   document.documentElement.lang = "en"
-  document.querySelectorAll(".sf").forEach(translateTree)
+  document.querySelectorAll(".sf").forEach((r) => translateTree(r))
   const mo = new MutationObserver((list) => {
     for (const m of list) {
       if (m.type === "characterData") {
@@ -594,7 +623,7 @@ export function startTranslation(): () => void {
         if (m.target instanceof Element && inStore(m.target)) translateTree(m.target)
       } else {
         m.addedNodes.forEach((a) => inStore(a) && translateTree(a))
-        if (inStore(m.target)) m.addedNodes.forEach(translateTree)
+        if (inStore(m.target)) m.addedNodes.forEach((a) => translateTree(a))
       }
     }
   })
@@ -603,5 +632,24 @@ export function startTranslation(): () => void {
   return () => {
     mo.disconnect()
     document.documentElement.lang = "fr"
+  }
+}
+
+/** Espace commerçant en anglais : tout le document sauf la boutique (.sf) et les SMS. */
+export function startMerchantTranslation(): () => void {
+  const prev = document.documentElement.lang
+  document.documentElement.lang = "en"
+  translateTree(document.body, "merchant")
+  const mo = new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === "childList") m.addedNodes.forEach((a) => translateTree(a, "merchant"))
+      else translateTree(m.target, "merchant")
+    }
+  })
+  mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] })
+  ;(window as unknown as { __missing: () => string[] }).__missing = () => [...missing].sort()
+  return () => {
+    mo.disconnect()
+    document.documentElement.lang = prev === "en" ? "fr" : prev
   }
 }
