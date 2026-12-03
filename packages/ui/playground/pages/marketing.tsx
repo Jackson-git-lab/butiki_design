@@ -19,6 +19,7 @@ import { formatFCFA, parseAmount } from "../../src/lib/utils"
 import { products, type PromoCode } from "../data"
 import { setProto, useProto } from "../store"
 import { ExampleNotice, Thumb } from "./shared"
+import { getCountry } from "../../src/lib/countries"
 
 const NB = " "
 const group = new Intl.NumberFormat("fr-FR")
@@ -186,7 +187,7 @@ function CreatePromo({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
                 <FieldLabel htmlFor="pc-value">Remise</FieldLabel>
                 <InputGroup className="h-11 rounded-lg bg-card md:h-9">
                   <InputGroupInput id="pc-value" inputMode="numeric" className="tabular" value={value == null ? "" : group.format(value)} onChange={(e) => setValue(parseAmount(e.target.value))} aria-invalid={(tried && !!errors.value) || undefined} />
-                  <InputGroupAddon align="inline-end"><InputGroupText>{kind === "pourcentage" ? "%" : "FCFA"}</InputGroupText></InputGroupAddon>
+                  <InputGroupAddon align="inline-end"><InputGroupText>{kind === "pourcentage" ? "%" : getCountry().currencyLabel}</InputGroupText></InputGroupAddon>
                 </InputGroup>
                 {tried && errors.value && <FieldError>{errors.value}</FieldError>}
               </Field>
@@ -196,7 +197,7 @@ function CreatePromo({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
                 <FieldLabel htmlFor="pc-min">Montant minimum</FieldLabel>
                 <InputGroup className="h-11 rounded-lg bg-card md:h-9">
                   <InputGroupInput id="pc-min" inputMode="numeric" className="tabular" value={minimum == null ? "" : group.format(minimum)} onChange={(e) => setMinimum(parseAmount(e.target.value))} />
-                  <InputGroupAddon align="inline-end"><InputGroupText>FCFA</InputGroupText></InputGroupAddon>
+                  <InputGroupAddon align="inline-end"><InputGroupText>{getCountry().currencyLabel}</InputGroupText></InputGroupAddon>
                 </InputGroup>
                 <FieldDescription>Facultatif.</FieldDescription>
               </Field>

@@ -15,6 +15,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "..
 import { OrderStatusBadge, PageHeader, PaymentStatusBadge, Price } from "../../src/components/commerce"
 import { isToHandle, itemCount, orders, type ExampleOrder } from "../data"
 import { ExampleNotice } from "./shared"
+import { getCountry } from "../../src/lib/countries"
 
 const views: Array<{ id: string; label: string; filter: (o: ExampleOrder) => boolean }> = [
   { id: "toutes", label: "Toutes", filter: () => true },
@@ -28,7 +29,7 @@ const METHODS = ["Wave", "Carte Visa", "À la livraison"] as const
 
 /** Export CSV réel des commandes affichées (séparateur « ; » pour Excel en français). */
 function exportCsv(rows: ExampleOrder[]) {
-  const head = ["Commande", "Date", "Client", "Téléphone", "Total (FCFA)", "Moyen de paiement", "Ville"]
+  const head = ["Commande", "Date", "Client", "Téléphone", `Total (${getCountry().currencyLabel})`, "Moyen de paiement", "Ville"]
   const body = rows.map((o) => [o.id, o.date, o.customer, o.phone, String(o.total), o.method, o.city])
   const csv = [head, ...body].map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(";")).join("\r\n")
   const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }))

@@ -6,8 +6,11 @@ import { Button } from "../../src/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../../src/components/ui/sheet"
 import { Switch } from "../../src/components/ui/switch"
-import { cn } from "../../src/lib/utils"
-import { categories, collectionHref, NB, ProductCard, StoreFrame, visibleProducts } from "./frame"
+import { cn, formatFCFA } from "../../src/lib/utils"
+import { categories, collectionHref, NB, StoreFrame, visibleProducts } from "./frame"
+import { ProductCard, QuickView } from "./cards"
+import { SWATCHES, type ExampleProduct } from "../data"
+import { useProto } from "../store"
 
 type Sort = "nouveautes" | "prix-croissant" | "prix-decroissant" | "promotions"
 type PriceBand = "tous" | "petit" | "moyen" | "grand"
@@ -18,11 +21,12 @@ const SORTS: Record<Sort, string> = {
   "prix-decroissant": "Prix décroissant",
   promotions: "Promotions d’abord",
 }
-const BANDS: Record<PriceBand, { label: string; test: (p: number) => boolean }> = {
-  tous: { label: "Tous les prix", test: () => true },
-  petit: { label: `Moins de 5${NB}000${NB}FCFA`, test: (p) => p <= 5000 },
-  moyen: { label: `De 5${NB}000 à 15${NB}000${NB}FCFA`, test: (p) => p > 5000 && p <= 15000 },
-  grand: { label: `Plus de 15${NB}000${NB}FCFA`, test: (p) => p > 15000 },
+// Libellés recalculés à chaque affichage : la monnaie suit le pays choisi.
+const BANDS: Record<PriceBand, { label: () => string; test: (p: number) => boolean }> = {
+  tous: { label: () => "Tous les prix", test: () => true },
+  petit: { label: () => `Moins de ${formatFCFA(5000)}`, test: (p) => p <= 5000 },
+  moyen: { label: () => `De 5${NB}000 à ${formatFCFA(15000)}`, test: (p) => p > 5000 && p <= 15000 },
+  grand: { label: () => `Plus de ${formatFCFA(15000)}`, test: (p) => p > 15000 },
 }
 
 const chip = (active: boolean) =>
@@ -36,21 +40,32 @@ export function CollectionPage({ category, query }: { category: string | null; q
   const [sort, setSort] = useState<Sort>((query.get("tri") as Sort) in SORTS ? (query.get("tri") as Sort) : "nouveautes")
   const [band, setBand] = useState<PriceBand>((query.get("prix") as PriceBand) in BANDS ? (query.get("prix") as PriceBand) : "tous")
   const [inStock, setInStock] = useState(false)
+  const [onSale, setOnSale] = useState(query.get("tri") === "promotions")
+  const [opts, setOpts] = useState<Record<string, string[]>>({})
   const [sheet, setSheet] = useState(false)
+  const [quick, setQuick] = useState<ExampleProduct | null>(null)
+  const { template } = useProto()
 
   const base = visibleProducts.filter((p) => !category || p.category === category)
+  // Filtres par option, construits à partir des produits du rayon (Coloris, Taille…).
+  const optionNames = [...new Set(base.flatMap((p) => p.options.map((o) => o.name)))]
+  const optionValues = (n: string) => [...new Set(base.flatMap((p) => p.options.find((o) => o.name === n)?.values ?? []))]
+  const toggleOpt = (n: string, v: string) => setOpts((o) => ({ ...o, [n]: o[n]?.includes(v) ? o[n]!.filter((x) => x !== v) : [...(o[n] ?? []), v] }))
+  const matchOpts = (p: ExampleProduct) => Object.entries(opts).every(([n, vs]) => !vs.length || vs.some((v) => p.options.find((o) => o.name === n)?.values.includes(v)))
   const shown = base
-    .filter((p) => BANDS[band].test(p.price) && (!inStock || p.stock > 0))
+    .filter((p) => BANDS[band].test(p.price) && (!inStock || p.stock > 0) && (!onSale || (p.compareAt ?? 0) > p.price) && matchOpts(p))
     .sort((a, b) => {
       if (sort === "prix-croissant") return a.price - b.price
       if (sort === "prix-decroissant") return b.price - a.price
       if (sort === "promotions") return Number(!!b.compareAt) - Number(!!a.compareAt) || a.addedDaysAgo - b.addedDaysAgo
       return a.addedDaysAgo - b.addedDaysAgo
     })
-  const active = Number(band !== "tous") + Number(inStock)
+  const active = Number(band !== "tous") + Number(inStock) + Number(onSale) + Object.values(opts).reduce((n, v) => n + v.length, 0)
   const reset = () => {
     setBand("tous")
     setInStock(false)
+    setOnSale(false)
+    setOpts({})
   }
 
   const filters = (idp: string) => (
@@ -60,11 +75,31 @@ export function CollectionPage({ category, query }: { category: string | null; q
         <div className="flex flex-wrap gap-2">
           {(Object.keys(BANDS) as PriceBand[]).map((k) => (
             <button key={k} type="button" aria-pressed={band === k} onClick={() => setBand(k)} className={chip(band === k)}>
-              {BANDS[k].label}
+              {BANDS[k].label()}
             </button>
           ))}
         </div>
       </fieldset>
+      {optionNames.map((n) => (
+        <fieldset key={n} className="flex flex-col gap-2.5">
+          <legend className="mb-2.5 text-sm font-medium">{n}</legend>
+          <div className="flex flex-wrap gap-2">
+            {optionValues(n).map((v) => {
+              const on = !!opts[n]?.includes(v)
+              return (
+                <button key={v} type="button" aria-pressed={on} onClick={() => toggleOpt(n, v)} className={cn(chip(on), "gap-2 px-3.5")}>
+                  {n === "Coloris" && <span aria-hidden className="size-3.5 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]" style={{ background: SWATCHES[v] ?? "#999" }} />}
+                  {v}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <label htmlFor={`${idp}-sale`} className="text-sm font-medium">En promotion</label>
+        <Switch id={`${idp}-sale`} checked={onSale} onCheckedChange={setOnSale} />
+      </div>
       <div className="flex min-h-11 items-center justify-between gap-3">
         <label htmlFor={`${idp}-stock`} className="text-sm font-medium">Disponibles uniquement</label>
         <Switch id={`${idp}-stock`} checked={inStock} onCheckedChange={setInStock} />
@@ -87,18 +122,18 @@ export function CollectionPage({ category, query }: { category: string | null; q
 
   return (
     <StoreFrame>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-6 md:px-8 md:pt-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 pt-6 md:px-10 md:pt-10">
         <div className="flex flex-col gap-1">
           <nav aria-label="Fil d’Ariane" className="text-sm text-muted-foreground">
             <a href="#/boutique" className="inline-flex min-h-8 items-center hover:text-foreground">Accueil</a>
             <span aria-hidden> / </span>
             {category ? <a href={collectionHref()} className="inline-flex min-h-8 items-center hover:text-foreground">Tous les produits</a> : <span>Tous les produits</span>}
           </nav>
-          <h1 className="text-[2rem] font-semibold tracking-tight md:text-[2.5rem]">{category ?? "Tous les produits"}</h1>
+          <h1 className="sf-display text-[2.25rem] leading-tight md:text-[3rem]">{category ?? "Tous les produits"}</h1>
         </div>
 
         {/* Rayons */}
-        <nav aria-label="Rayons" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        <nav aria-label="Choisir un rayon" className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
           <ul className="flex gap-2">
             {[null, ...categories].map((c) => (
               <li key={c ?? "tout"}>
@@ -130,10 +165,10 @@ export function CollectionPage({ category, query }: { category: string | null; q
             <div className="sticky top-24">{filters("d")}</div>
           </aside>
           {shown.length ? (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-3 md:gap-x-5">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-3">
               {shown.map((p) => (
                 <li key={p.id}>
-                  <ProductCard product={p} />
+                  <ProductCard product={p} template={template} onQuickView={setQuick} />
                 </li>
               ))}
             </ul>
@@ -146,6 +181,7 @@ export function CollectionPage({ category, query }: { category: string | null; q
         </div>
       </div>
 
+      <QuickView product={quick} template={template} onClose={() => setQuick(null)} />
       <Sheet open={sheet} onOpenChange={setSheet}>
         <SheetContent side="bottom" showCloseButton={false} className="max-h-[85svh] gap-0 rounded-t-3xl">
           <div className="flex flex-col gap-1 px-5 pt-5 pb-2">

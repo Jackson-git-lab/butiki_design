@@ -10,9 +10,9 @@ import { formatFCFA } from "../../src/lib/utils"
 import { setProto, useProto } from "../store"
 import { NB, StoreFrame, StoreTitle } from "./frame"
 import { optionText, productOf } from "./lib"
+import { formatPhone, getCountry, intlPhone, phoneDigits, phoneError } from "../../src/lib/countries"
 
 const digits = (v: string, n: number) => v.replace(/\D+/g, "").slice(0, n)
-const spaced = (v: string) => v.replace(/(\d{2})(?=\d)/g, "$1 ")
 
 /**
  * Compte client, facultatif (A.5.2 : commande en invité ou avec compte).
@@ -44,8 +44,8 @@ function SignIn({ back }: { back: string | null }) {
   }, [step, resendIn])
 
   const error =
-    step === 1 && phone.length !== 10
-      ? "Le numéro doit avoir 10 chiffres, par exemple 07 12 34 56 78."
+    step === 1 && phoneError(phone)
+      ? phoneError(phone)
       : step === 2 && code.length !== 6
         ? "Saisissez les 6 chiffres reçus par SMS."
         : step === 3 && name.trim().length < 2
@@ -64,13 +64,13 @@ function SignIn({ back }: { back: string | null }) {
       setResendIn(30)
       return
     }
-    setProto({ account: { name: name.trim(), phone: spaced(phone) } })
+    setProto({ account: { name: name.trim(), phone: formatPhone(phone) } })
     if (back === "commande") window.location.hash = "/boutique/commande"
   }
 
   const titles = {
     1: ["Se connecter", `Retrouvez vos commandes et vos adresses. Pas de mot de passe${NB}: un code par SMS suffit.`],
-    2: ["Code de vérification", `Saisissez le code envoyé par SMS au +225${NB}${spaced(phone)}.`],
+    2: ["Code de vérification", `Saisissez le code envoyé par SMS au ${intlPhone(phone)}.`],
     3: ["Votre nom", "Pour que le livreur sache qui demander."],
   } as const
 
@@ -91,9 +91,9 @@ function SignIn({ back }: { back: string | null }) {
             <FieldLabel htmlFor="acc-1">Téléphone</FieldLabel>
             <InputGroup className="h-11 rounded-lg bg-card md:h-9">
               <InputGroupAddon>
-                <InputGroupText>+225</InputGroupText>
+                <InputGroupText>+{getCountry().dial}</InputGroupText>
               </InputGroupAddon>
-              <InputGroupInput id="acc-1" type="tel" inputMode="numeric" autoComplete="tel-national" className="tabular" value={spaced(phone)} onChange={(e) => setPhone(digits(e.target.value, 10))} aria-invalid={(tried && !!error) || undefined} />
+              <InputGroupInput id="acc-1" type="tel" inputMode="numeric" autoComplete="tel-national" className="tabular" value={formatPhone(phone)} onChange={(e) => setPhone(phoneDigits(e.target.value))} aria-invalid={(tried && !!error) || undefined} />
             </InputGroup>
             {tried && error ? <FieldError>{error}</FieldError> : <FieldDescription>Vous recevrez un code par SMS.</FieldDescription>}
           </Field>
@@ -141,7 +141,7 @@ function AccountHome() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <StoreTitle>Bonjour {acc.name.split(" ")[0]}</StoreTitle>
-          <p className="text-muted-foreground tabular">+225 {acc.phone}</p>
+          <p className="text-muted-foreground tabular">{intlPhone(acc.phone)}</p>
         </div>
         <Button variant="ghost" className="h-11 rounded-full" onClick={() => setProto({ account: null })}>Se déconnecter</Button>
       </div>

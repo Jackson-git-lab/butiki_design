@@ -19,6 +19,7 @@ import { cn, formatFCFA, parseAmount } from "../../src/lib/utils"
 import { orders } from "../data"
 import { ExampleNotice } from "../pages/shared"
 import { bannedCategories, logAction, setAdmin, STATUS_LABEL, useAdmin, type AdminShop, type ShopStatus } from "./data"
+import { intlPhone } from "../../src/lib/countries"
 
 const NB = " "
 export type Role = "admin" | "support"
@@ -342,7 +343,7 @@ export function ShopDetailPage({ id, role }: { id: string; role: Role }) {
             <dl className="flex flex-col gap-3 text-sm">
               {[
                 ["Commerçant", shop.owner],
-                ["Téléphone", `+225 ${shop.phone}`],
+                ["Téléphone", intlPhone(shop.phone)],
                 ["Ville", shop.city],
                 ["Catégorie", shop.category],
                 ["Offre", shop.plan ?? "Aucune (essai ou pause)"],
@@ -781,7 +782,7 @@ export function SupportSearchPage() {
                   <a href={`#/support/boutiques/${s.id}`} className="flex items-center gap-3 border-b border-border/70 px-6 py-3 hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none">
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-medium">{s.name}</span>
-                      <span className="text-xs text-muted-foreground tabular">{s.owner}, +225 {s.phone}</span>
+                      <span className="text-xs text-muted-foreground tabular">{s.owner}, {intlPhone(s.phone)}</span>
                     </span>
                     <ShopStatusBadge status={s.status} />
                   </a>

@@ -42,6 +42,7 @@ import { formatFCFA } from "../../src/lib/utils"
 import { itemCount, linesOf, orders, type ExampleOrder } from "../data"
 import { ExampleNotice, Thumb } from "./shared"
 import { NotFoundPage } from "./todo"
+import { intlPhone } from "../../src/lib/countries"
 
 const NB = " "
 
@@ -86,10 +87,10 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
 
   const copyPhone = async () => {
     try {
-      await navigator.clipboard.writeText(`+225 ${o.phone}`)
+      await navigator.clipboard.writeText(intlPhone(o.phone).replace(/\u00a0/g, " "))
       toast.success("Numéro copié")
     } catch {
-      toast.error("Copie impossible", { description: `Notez le numéro${NB}: +225 ${o.phone}` })
+      toast.error("Copie impossible", { description: `Notez le numéro${NB}: ${intlPhone(o.phone)}` })
     }
   }
 
@@ -267,7 +268,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
               <p className="font-medium">{o.customer}</p>
               <div className="flex items-center gap-2">
                 <HugeiconsIcon icon={Call02Icon} strokeWidth={1.9} className="size-4 text-muted-foreground" />
-                <span className="tabular">+225{NB}{o.phone}</span>
+                <span className="tabular">{intlPhone(o.phone)}</span>
                 <Button variant="ghost" size="icon" aria-label="Copier le numéro" className="ml-auto size-9" onClick={copyPhone}>
                   <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} />
                 </Button>

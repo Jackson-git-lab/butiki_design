@@ -291,8 +291,8 @@ function StockPreview() {
   return (
     <div className="flex w-full max-w-xs flex-col gap-2">
       {[
-        { img: "/exemples/bracelet-1.svg", name: "Bracelet en perles", left: 2 },
-        { img: "/exemples/karite-1.svg", name: "Beurre de karité pur", left: 1 },
+        { img: "/exemples/bracelet-1.webp", name: "Bracelet en perles", left: 2 },
+        { img: "/exemples/karite-1.webp", name: "Beurre de karité pur", left: 1 },
       ].map((r) => (
         <div key={r.name} className="flex items-center gap-3 rounded-2xl bg-card p-2.5 shadow-card">
           <img src={r.img} alt="" width={44} height={44} className="size-11 rounded-xl object-cover" />
@@ -381,7 +381,7 @@ export function LandingPage({ section }: { section: string | null }) {
             <ol className="grid gap-8 md:grid-cols-3 md:gap-10">
               {[
                 ["Créez votre boutique", "Votre numéro de téléphone, le nom de la boutique, un modèle. Votre adresse en ligne est réservée tout de suite."],
-                ["Ajoutez vos produits", "Prenez vos photos avec le téléphone, indiquez le prix en FCFA, les tailles et les coloris. Le stock se met à jour à chaque vente."],
+                ["Ajoutez vos produits", "Prenez vos photos avec le téléphone, indiquez le prix dans votre monnaie, les tailles et les coloris. Le stock se met à jour à chaque vente."],
                 ["Partagez votre lien", "Sur WhatsApp, Facebook ou TikTok. Vos clients commandent en trois écrans, et vous êtes prévenu à chaque commande."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex flex-col gap-3">
@@ -455,7 +455,7 @@ export function LandingPage({ section }: { section: string | null }) {
             {[
               { icon: Wifi01Icon, t: "Rapide en 3G", d: "Des boutiques légères, qui s’ouvrent vite même avec une petite connexion." },
               { icon: SmartPhone01Icon, t: "Tout depuis le téléphone", d: "Créer, ajouter un produit, suivre une commande : tout se fait sur mobile." },
-              { icon: Coins01Icon, t: "En FCFA, sans surprise", d: "Un abonnement fixe. Pas de commission de Butiki sur vos ventes." },
+              { icon: Coins01Icon, t: "Dans votre monnaie", d: "FCFA, franc guinéen, dalasi, leone ou shilling\u00a0: vos prix et vos ventes, sans conversion." },
               { icon: LanguageCircleIcon, t: "En français", d: "L’interface, l’aide et l’assistance sont en français." },
             ].map((f) => (
               <li key={f.t} className="flex flex-col gap-2">

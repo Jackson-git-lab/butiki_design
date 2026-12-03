@@ -7,10 +7,11 @@ import { shopExample } from "../data"
 import { useProto } from "../store"
 import { optionText, productOf } from "./cart"
 import { NB, StoreFrame, StoreTitle } from "./frame"
+import { intlPhone, telHref, waHref } from "../../src/lib/countries"
 
 /* Coordonnées d'exemple de la boutique (réglées par le commerçant dans « Boutique »). */
-const SHOP_PHONE = shopExample.phone
-const SHOP_ADDRESS = shopExample.address
+const shopPhone = () => shopExample.phone
+const shopAddress = () => shopExample.address
 
 /* --------------------------------- Suivi --------------------------------- */
 
@@ -94,7 +95,7 @@ export function TrackingPage() {
             <div className="flex items-start gap-2 border-t border-border/70 pt-3 text-sm">
               <HugeiconsIcon icon={order.delivery.mode === "livraison" ? Location01Icon : Store01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <span>
-                {order.delivery.mode === "livraison" ? `${order.delivery.area}, ${order.delivery.city}` : `Retrait à la boutique, ${SHOP_ADDRESS}`}
+                {order.delivery.mode === "livraison" ? `${order.delivery.area}, ${order.delivery.city}` : `Retrait à la boutique, ${shopAddress()}`}
               </span>
             </div>
           </section>
@@ -110,13 +111,13 @@ function ContactButtons() {
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Button asChild variant="outline" size="lg" className="h-12 rounded-full sm:flex-1">
-        <a href={`tel:+225${SHOP_PHONE.replace(/\s/g, "")}`}>
+        <a href={telHref(shopPhone())}>
           <HugeiconsIcon icon={CallIcon} strokeWidth={2} />
           Appeler la boutique
         </a>
       </Button>
       <Button asChild variant="outline" size="lg" className="h-12 rounded-full sm:flex-1">
-        <a href={`https://wa.me/225${SHOP_PHONE.replace(/\s/g, "")}`} target="_blank" rel="noreferrer">
+        <a href={waHref(shopPhone())} target="_blank" rel="noreferrer">
           <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
           Écrire sur WhatsApp
         </a>
@@ -172,8 +173,8 @@ export function ContactPage() {
         <StoreTitle back={{ href: "#/boutique", label: "Retour à la boutique" }}>Contact</StoreTitle>
         <dl className="overflow-hidden rounded-2xl bg-card shadow-card">
           {[
-            ["Téléphone", `+225 ${SHOP_PHONE}`],
-            ["Adresse", SHOP_ADDRESS],
+            ["Téléphone", intlPhone(shopPhone())],
+            ["Adresse", shopAddress()],
             ["Horaires", shopExample.hours],
           ].map(([k, v]) => (
             <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-b border-border/70 px-4 py-3.5 text-sm last:border-0">

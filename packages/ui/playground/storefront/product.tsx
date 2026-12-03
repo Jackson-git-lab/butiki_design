@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDown01Icon,
@@ -7,6 +7,7 @@ import {
   DeliveryTruck01Icon,
   MinusSignIcon,
   PlusSignIcon,
+  RulerIcon,
   Share08Icon,
   ShoppingBag02Icon,
   Wallet01Icon,
@@ -18,8 +19,13 @@ import { Button } from "../../src/components/ui/button"
 import { ProductGallery } from "../../src/components/product-gallery"
 import { formatFCFA } from "../../src/lib/utils"
 import { LOW_STOCK, products, shopExample } from "../data"
-import { addToCart, setProto, useProto } from "../store"
-import { collectionHref, NB, ProductCard, SectionTitle, StoreFrame, visibleProducts } from "./frame"
+import { addToCart, markViewed, setProto, useProto } from "../store"
+import { collectionHref, NB, StoreFrame, visibleProducts } from "./frame"
+import { FavoriteButton, OptionPicker, ProductRail, QuickView, RecentlyViewed, SectionHead } from "./cards"
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "../../src/components/ui/dialog"
+import { cn } from "../../src/lib/utils"
+import type { ExampleProduct } from "../data"
+import { waHref } from "../../src/lib/countries"
 
 /** Page produit vue par un client de la boutique : galerie, options, panier, détails. */
 export function StorefrontProductPage({ id }: { id: string }) {
@@ -27,6 +33,14 @@ export function StorefrontProductPage({ id }: { id: string }) {
   const product = products.find((p) => p.id === id)
   const [choice, setChoice] = useState<Record<string, string>>(() => Object.fromEntries((product?.options ?? []).map((o) => [o.name, o.values[0] ?? ""])))
   const [qty, setQty] = useState(1)
+  const [quick, setQuick] = useState<ExampleProduct | null>(null)
+  // Mémorise la fiche pour « Vus récemment » (sur cet appareil seulement), et remonte en haut.
+  useEffect(() => {
+    if (product && product.status === "actif") markViewed(product.id)
+    window.scrollTo(0, 0)
+    setChoice(Object.fromEntries((product?.options ?? []).map((o) => [o.name, o.values[0] ?? ""])))
+    setQty(1)
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!product) {
     return (
@@ -72,11 +86,13 @@ export function StorefrontProductPage({ id }: { id: string }) {
   const related = [
     ...visibleProducts.filter((p) => p.category === product.category && p.id !== product.id),
     ...visibleProducts.filter((p) => p.category !== product.category),
-  ].slice(0, 4)
+  ].slice(0, 8)
+  const t = proto.template
+  const btn = "sf-btn-r h-12 text-base"
 
   return (
     <StoreFrame>
-      <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-32 md:px-8 md:pt-8 md:pb-16">
+      <div className="mx-auto w-full max-w-7xl px-5 pt-4 pb-32 md:px-10 md:pt-8 md:pb-16">
         <nav aria-label="Fil d’Ariane" className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
           <a href="#/boutique" className="inline-flex min-h-11 items-center gap-1 rounded-lg pr-1 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-8">
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-4" />
@@ -98,7 +114,10 @@ export function StorefrontProductPage({ id }: { id: string }) {
 
           <div className="flex min-w-0 flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance md:text-[2rem]">{product.name}</h1>
+              <div className="flex items-start justify-between gap-3">
+                <h1 className={cn("sf-display text-balance", t === "mode" ? "text-[2.25rem] leading-[1.05] md:text-[3rem]" : "text-[1.75rem] leading-tight md:text-[2.25rem]")}>{product.name}</h1>
+                <FavoriteButton product={product} size="lg" className="mt-1 shrink-0 bg-muted shadow-none hover:bg-accent" />
+              </div>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular">
                 <span className="text-xl font-semibold">{formatFCFA(product.price)}</span>
                 {discount > 0 && (
@@ -115,35 +134,16 @@ export function StorefrontProductPage({ id }: { id: string }) {
             </div>
 
             {product.options.map((o) => (
-              <fieldset key={o.name} className="flex flex-col gap-2.5">
-                <legend className="mb-2.5 text-sm">
-                  <span className="font-medium">{o.name}</span>
-                  <span className="text-muted-foreground">{NB}: {choice[o.name]}</span>
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {o.values.map((v) => (
-                    <label key={v} className="relative">
-                      <input
-                        type="radio"
-                        name={`opt-${o.name}`}
-                        value={v}
-                        checked={choice[o.name] === v}
-                        onChange={() => setChoice((c) => ({ ...c, [o.name]: v }))}
-                        className="peer sr-only"
-                      />
-                      <span className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-card px-4 text-sm shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,background-color] duration-150 hover:shadow-[inset_0_0_0_1px_var(--muted-foreground)] peer-checked:font-medium peer-checked:shadow-[inset_0_0_0_2px_var(--foreground)] peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
-                        {v}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <div key={o.name} className="flex flex-col gap-1">
+                <OptionPicker name={o.name} values={o.values} value={choice[o.name] ?? ""} onChange={(v) => setChoice((c) => ({ ...c, [o.name]: v }))} idPrefix={`p-${product.id}`} />
+                {o.name === "Taille" && <SizeGuide />}
+              </div>
             ))}
 
             {!soldOut && (
               <div className="flex flex-col gap-2.5">
                 <span id="qty-label" className="text-sm font-medium">Quantité</span>
-                <div role="group" aria-labelledby="qty-label" className="inline-flex h-11 items-center self-start rounded-full bg-card shadow-[inset_0_0_0_1px_var(--border)]">
+                <div role="group" aria-labelledby="qty-label" className="sf-btn-r inline-flex h-11 items-center self-start bg-card shadow-[inset_0_0_0_1px_var(--border)]">
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -169,19 +169,19 @@ export function StorefrontProductPage({ id }: { id: string }) {
 
             {/* Ordinateur : boutons dans le flux. Mobile : barre collée en bas (plus bas). */}
             {soldOut ? (
-              <Button asChild size="lg" variant="outline" className="h-12 rounded-full text-base">
-                <a href={`https://wa.me/225${shopExample.phone.replace(/\s/g, "")}`} target="_blank" rel="noreferrer">
+              <Button asChild size="lg" variant="outline" className={btn}>
+                <a href={waHref(shopExample.phone)} target="_blank" rel="noreferrer">
                   <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
                   Demander le retour en stock
                 </a>
               </Button>
             ) : (
               <div className="hidden flex-col gap-2 md:flex">
-                <Button size="lg" className="h-12 rounded-full text-base" onClick={add}>
+                <Button size="lg" className={cn(btn, "transition-transform active:scale-[0.98]")} onClick={add}>
                   <HugeiconsIcon icon={ShoppingBag02Icon} strokeWidth={2} />
                   Ajouter au panier
                 </Button>
-                <Button size="lg" variant="outline" className="h-12 rounded-full bg-card text-base" onClick={buyNow}>
+                <Button size="lg" variant="outline" className={cn(btn, "bg-card")} onClick={buyNow}>
                   Acheter maintenant
                 </Button>
               </div>
@@ -209,7 +209,7 @@ export function StorefrontProductPage({ id }: { id: string }) {
               )}
               <Disclosure title="Livraison et retours" icon={DeliveryTruck01Icon}>
                 <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
-                  <li>Livraison à Abidjan en 24 à 48{NB}h, dès {formatFCFA(Math.min(...proto.zones.map((z) => z.fee)))} selon la commune.{Number.isFinite(proto.freeFrom) && <> Offerte dès {formatFCFA(proto.freeFrom)} d’achats.</>}</li>
+                  <li>Livraison à {shopExample.city} en 24 à 48{NB}h, dès {formatFCFA(Math.min(...proto.zones.map((z) => z.fee)))} selon la commune.{Number.isFinite(proto.freeFrom) && <> Offerte dès {formatFCFA(proto.freeFrom)} d’achats.</>}</li>
                   {proto.pickup && <li>Retrait gratuit à la boutique, {shopExample.address}.</li>}
                   <li>Échange possible sous 7{NB}jours si la taille ne convient pas.</li>
                 </ul>
@@ -236,18 +236,16 @@ export function StorefrontProductPage({ id }: { id: string }) {
         </div>
 
         {related.length > 0 && (
-          <section aria-labelledby="related" className="mt-16 flex flex-col gap-5">
-            <SectionTitle id="related" href={collectionHref(product.category)} linkLabel={`Tout le rayon ${product.category}`}>Vous aimerez aussi</SectionTitle>
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-              {related.map((p) => (
-                <li key={p.id} className="w-[44%] shrink-0 snap-start md:w-auto">
-                  <ProductCard product={p} />
-                </li>
-              ))}
-            </ul>
+          <section aria-labelledby="related" className="mt-20 flex flex-col gap-6">
+            <SectionHead id="related" title="Vous aimerez aussi" href={collectionHref(product.category)} link={`Tout le rayon ${product.category}`} template={t} />
+            <ProductRail items={related} template={t} onQuickView={setQuick} label="Produits similaires" />
           </section>
         )}
+        <div className="mt-20">
+          <RecentlyViewed template={t} onQuickView={setQuick} exclude={product.id} />
+        </div>
       </div>
+      <QuickView product={quick} template={t} onClose={() => setQuick(null)} />
 
       {/* Barre d'achat mobile */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/85 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
@@ -256,7 +254,7 @@ export function StorefrontProductPage({ id }: { id: string }) {
             <span className="truncate text-xs text-muted-foreground">{product.name}</span>
             <span className="font-semibold tabular">{formatFCFA(product.price * (soldOut ? 1 : qty))}</span>
           </div>
-          <Button size="lg" className="ml-auto h-12 flex-1 rounded-full text-base" disabled={soldOut} onClick={add}>
+          <Button size="lg" className={cn(btn, "ml-auto flex-1")} disabled={soldOut} onClick={add}>
             {soldOut ? "Épuisé" : "Ajouter au panier"}
           </Button>
         </div>
@@ -296,3 +294,49 @@ function Disclosure({ title, icon, open, children }: { title: string; icon?: typ
   )
 }
 
+
+/** Guide des tailles de la boutique (mesures du corps, en centimètres). */
+const SIZES = [
+  ["S", "84–88", "66–70", "90–94"],
+  ["M", "88–94", "70–76", "94–100"],
+  ["L", "94–100", "76–82", "100–106"],
+  ["XL", "100–108", "82–90", "106–114"],
+]
+function SizeGuide() {
+  return (
+    <Dialog>
+      <DialogTrigger className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium underline underline-offset-4">
+        <HugeiconsIcon icon={RulerIcon} strokeWidth={1.8} className="size-4" />
+        Guide des tailles
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogTitle>Guide des tailles</DialogTitle>
+        <DialogDescription>Mesurez-vous près du corps, sans serrer. Entre deux tailles, prenez la plus grande.</DialogDescription>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular">
+            <caption className="sr-only">Mesures du corps en centimètres pour chaque taille</caption>
+            <thead>
+              <tr className="border-b border-border text-left text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-medium">Taille</th>
+                <th scope="col" className="py-2 pr-3 font-medium">Tour de poitrine</th>
+                <th scope="col" className="py-2 pr-3 font-medium">Tour de taille</th>
+                <th scope="col" className="py-2 font-medium">Tour de hanches</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SIZES.map(([s, ...v]) => (
+                <tr key={s} className="border-b border-border/50 last:border-0">
+                  <th scope="row" className="py-2.5 pr-3 text-left font-semibold">{s}</th>
+                  {v.map((x, i) => (
+                    <td key={i} className="py-2.5 pr-3">{x}{NB}cm</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm text-muted-foreground">Un doute{"\u202f"}? Écrivez-nous sur WhatsApp avec vos mesures, nous vous conseillons.</p>
+      </DialogContent>
+    </Dialog>
+  )
+}

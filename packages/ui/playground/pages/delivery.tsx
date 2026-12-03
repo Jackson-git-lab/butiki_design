@@ -15,6 +15,7 @@ import { formatFCFA, parseAmount } from "../../src/lib/utils"
 import { shopExample, type DeliveryZone } from "../data"
 import { setProto, useProto } from "../store"
 import { ExampleNotice } from "./shared"
+import { getCountry } from "../../src/lib/countries"
 
 const NB = " "
 const group = new Intl.NumberFormat("fr-FR")
@@ -81,7 +82,7 @@ export function DeliveryPage() {
               <FieldLabel htmlFor="free-from">À partir de</FieldLabel>
               <InputGroup className="h-11 rounded-lg bg-card md:h-9">
                 <InputGroupInput id="free-from" inputMode="numeric" className="tabular" value={freeFrom == null ? "" : group.format(freeFrom)} onChange={(e) => setFreeFrom(parseAmount(e.target.value))} />
-                <InputGroupAddon align="inline-end"><InputGroupText>FCFA</InputGroupText></InputGroupAddon>
+                <InputGroupAddon align="inline-end"><InputGroupText>{getCountry().currencyLabel}</InputGroupText></InputGroupAddon>
               </InputGroup>
               <FieldDescription>Vide{NB}: jamais offerte. Affiché en haut de votre boutique.</FieldDescription>
             </Field>
@@ -188,7 +189,7 @@ function ZoneDialog({ zone, onClose }: { zone: DeliveryZone | "new" | null; onCl
                 <FieldLabel htmlFor="z-fee">Prix</FieldLabel>
                 <InputGroup className="h-11 rounded-lg bg-card md:h-9">
                   <InputGroupInput id="z-fee" inputMode="numeric" className="tabular" value={fee == null ? "" : group.format(fee)} onChange={(e) => setFee(parseAmount(e.target.value))} aria-invalid={(tried && !!errors.fee) || undefined} />
-                  <InputGroupAddon align="inline-end"><InputGroupText>FCFA</InputGroupText></InputGroupAddon>
+                  <InputGroupAddon align="inline-end"><InputGroupText>{getCountry().currencyLabel}</InputGroupText></InputGroupAddon>
                 </InputGroup>
                 {tried && errors.fee && <FieldError>{errors.fee}</FieldError>}
               </Field>

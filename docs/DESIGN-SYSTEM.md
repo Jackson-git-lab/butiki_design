@@ -99,17 +99,18 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Clients | `#/clients` | Liste (un client = un numéro), recherche, fiche avec historique d'achat, appel et WhatsApp |
 | Statistiques | `#/statistiques` | Ventes encaissées, commandes, panier moyen, visites ; ventes par jour (graphique avec valeur au survol ou au clavier, et vue tableau) ; produits les plus vendus ; moyens de paiement |
 | Marketing | `#/marketing` | Codes promo (pourcentage, montant, livraison offerte, minimum, limite), partage de la boutique et des produits, référencement (titre, description, aperçu Google, plan du site) |
-| Apparence | `#/apparence` | Publication et dépublication, modèle, logo, couleur, bannière, phrase d'accueil, pages « À propos » et « Contact », adresse Butiki et domaine personnalisé (Pro) |
+| Apparence | `#/apparence` | Publication et dépublication, choix du modèle (Élégance, Marché, Galerie), logo, couleur, phrase d'accueil, **publicités de la boutique** (bannières défilantes avec date de fin, emplacements promo, bandeau défilant, vente flash avec date de fin : ajouter, modifier, masquer, ordonner, supprimer), pages « À propos » et « Contact », adresse Butiki et domaine personnalisé (Pro) |
 | Livraison | `#/livraison` | Zones et frais par commune, livraison offerte dès un montant, retrait à la boutique, paiement à la livraison |
 | Paramètres | `#/parametres` | Boutique, notifications, équipe (employés, offres Pro et Business), compte |
 | Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec vues (en vente, brouillons, stock bas, épuisés), recherche, catégories, import CSV (Pro). Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
-| Boutique : cadre | toutes les pages `#/boutique/…` | Bandeau d'annonce (livraison offerte dès 30 000 FCFA, appliquée au calcul), menu (latéral sur mobile), recherche instantanée, mini-panier latéral avec progression vers la livraison offerte, pied de page (rayons, aide, réseaux sociaux, moyens de paiement connectés) |
-| Boutique : accueil | `#/boutique` | Sections comme un thème Shopify : bannière, engagements, rayons, nouveautés, image et texte, petits prix, question sur WhatsApp. Les brouillons n'y apparaissent pas |
-| Boutique : rayon | `#/boutique/collection`, `#/boutique/collection/Bijoux` | Tri (nouveautés, prix, promotions), filtres (prix, disponibles), panneau « Filtrer et trier » sur mobile, badges Nouveau, réduction, épuisé, deuxième photo au survol |
-| Boutique : page produit | `#/boutique/produit/p1` | Galerie de photos, prix et réduction, état du stock, options, quantité, « Ajouter au panier » (ouvre le mini-panier) et « Acheter maintenant », blocs dépliables (caractéristiques, livraison et retours, paiement), partage, « Vous aimerez aussi ». Épuisé : demande de retour en stock sur WhatsApp |
+| Boutique : cadre | toutes les pages `#/boutique/…` | Bandeau défilant (messages du commerçant et livraison offerte, en pause au survol), en-tête propre à chaque modèle (Élégance : nom centré, transparent sur la bannière ; Marché : grande recherche, ville de livraison, panier avec montant, rangée de rayons ; Galerie : méga-menu « Boutique » avec rayons et emplacements promo), favoris avec pastille, panier qui rebondit à l'ajout, menu latéral avec vignettes, recherche sans accents avec suggestions et rayons, mini-panier avec progression vers la livraison offerte et « Complétez votre panier », pied de page avec inscription aux nouveautés par SMS (accord explicite, STOP pour arrêter) |
+| Boutique : accueil | `#/boutique` | Trois mises en page distinctes, toutes avec des espaces publicitaires. **Élégance** : bannière plein écran en fondu avec zoom lent, nouvelle collection en rangée, bloc éditorial, rayons en grandes images, emplacement promo pleine largeur, vente flash, incontournables. **Marché** : carrousel arrondi et 2 emplacements promo, rayons en pastilles, vente flash, arrivages avec ajout en un geste et sélecteur de quantité, 2 emplacements promo, petits prix. **Galerie** : panneau de bannières avec compteur, mosaïque des rayons, onglets Nouveautés / Promotions, 2 emplacements promo, vente flash, histoire. Partout : vus récemment, engagements, question sur WhatsApp, aperçu rapide. Les brouillons n'y apparaissent pas |
+| Boutique : rayon | `#/boutique/collection`, `#/boutique/collection/Bijoux` | Tri (nouveautés, prix, promotions), filtres (prix, coloris avec pastilles, taille, en promotion, disponibles), panneau « Filtrer et trier » sur mobile, cartes du modèle choisi, badges Nouveau, réduction, épuisé, deuxième photo et ajout rapide au survol, aperçu rapide |
+| Boutique : page produit | `#/boutique/produit/p1` | Galerie de photos, titre dans la police du modèle, favori, prix et réduction, état du stock, coloris en pastilles de vraie couleur, tailles avec guide des tailles, quantité, « Ajouter au panier » (ouvre le mini-panier) et « Acheter maintenant », blocs dépliables (caractéristiques, livraison et retours, paiement), partage, « Vous aimerez aussi » en rangée, vus récemment. Épuisé : demande de retour en stock sur WhatsApp |
 | Boutique : panier | `#/boutique/panier` | Quantités limitées au stock, retrait d'un article, sous-total, panier vide |
-| Boutique : achat en 3 écrans | `#/boutique/commande`, `#/boutique/commande/paiement`, `#/boutique/paiement?etat=…` | 1. Livraison (nom, téléphone +225, livraison ou retrait, commune, quartier, repère). 2. Paiement (seulement les moyens connectés ; Wave masqué s'il est indisponible). 3. Résultat : ouverture de Wave, attente avec compte à rebours de 15 min et QR code sur ordinateur, carte, réussi, échoué (panier conservé), délai dépassé |
+| Boutique : achat en 3 écrans | `#/boutique/commande`, `#/boutique/commande/paiement`, `#/boutique/paiement?etat=…` | 1. Livraison (nom, téléphone avec l’indicatif du pays, livraison ou retrait, commune, quartier, repère). 2. Paiement (seulement les moyens connectés ; Wave masqué s'il est indisponible). 3. Résultat : ouverture de Wave, attente avec compte à rebours de 15 min et QR code sur ordinateur, carte, réussi, échoué (panier conservé), délai dépassé |
 | Boutique : suivi | `#/boutique/suivi/exemple` | Étapes de la commande, articles, adresse, appeler ou écrire sur WhatsApp |
+| Boutique : favoris | `#/boutique/favoris` | Produits gardés sur l'appareil, sans compte obligatoire, état vide avec lien vers la boutique |
 | Boutique : compte client | `#/boutique/compte` | Facultatif : connexion par téléphone et code SMS, commandes, adresse enregistrée. On peut toujours commander en invité |
 | Boutique : autres pages | `#/boutique/bientot`, `#/boutique/a-propos`, `#/boutique/contact`, `#/boutique/livraison-retours` | « Ouvre bientôt » (ce que voient les clients pendant l'essai), À propos, Contact, Livraison et retours |
 
@@ -120,6 +121,24 @@ Dans la boutique, une barre « Aperçu » rappelle au commerçant qu'il regarde 
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
 Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.
+
+## Boutique côté client : trois modèles premium
+
+Chaque modèle a sa typographie, ses angles et sa mise en page ; la couleur du commerçant reste la seule couleur d'action.
+
+| Modèle | Pour | Titres | Angles | Signature |
+|---|---|---|---|---|
+| Élégance | Mode, beauté, bijoux | Bodoni Moda (sérif de magazine) | Nets (0 à 2 px) | Bannière plein écran, en-tête transparent qui devient plein au défilement, cartes portrait 4:5 |
+| Marché | Alimentation, épicerie | Bricolage Grotesque | Très arrondis | Recherche en avant, panier avec montant, ajout en un geste puis sélecteur de quantité |
+| Galerie | Maison, artisanat, tout produit | Manrope | Arrondis | Panneau clair, mosaïque des rayons, onglets de sélection |
+
+Les polices sont livrées avec la boutique (fontsource), sans appel à un service externe. Les panneaux (panier, recherche, aperçu rapide) reprennent le modèle.
+
+**Animations légères et utiles** (toutes coupées avec « réduire les animations ») : fondu des bannières et zoom lent, barre de progression de la bannière, apparition des sections au défilement, image qui s'agrandit au survol, deuxième photo au survol, cœur qui pulse au favori, pastille du panier qui rebondit, reflet pendant le chargement des images. Les carrousels s'arrêtent au survol, au focus, quand l'onglet est caché, et ont un bouton pause.
+
+**Publicités :** ce sont les promotions du commerçant lui-même (pas de régie, pas de publicité de tiers). Une bannière avec une date de fin disparaît d'elle-même ; la vente flash n'apparaît que si elle est programmée, et son compte à rebours suit la date choisie dans Apparence.
+
+**Pays :** Butiki suit les 10 pays où Wave fonctionne (Sénégal, Côte d'Ivoire, Ouganda, Gambie, Mali, Burkina Faso, Sierra Leone, Guinée, Niger, Cameroun). Le pays choisi à la création de la boutique règle l'indicatif (+221, +225…), le format des numéros, la monnaie, la ville et les zones de livraison d'exemple. Le menu « Simuler » de l'aperçu permet aussi de changer de modèle.
 
 ## Administration de la plateforme et support
 
@@ -135,7 +154,7 @@ Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de 
 
 ## Vérifications faites
 
-**Audit du 3 décembre 2026** sur 66 adresses (site, création de boutique, espace commerçant, boutique côté client, administration, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
+**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 74 adresses (site, création de boutique, espace commerçant, boutique côté client dans ses 3 modèles, favoris, administration, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
 
 Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 
@@ -149,6 +168,10 @@ Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : acc
 | Titre d'onglet propre à chaque page | Toutes les adresses | Oui |
 
 **Parcours vérifiés :**
+- les 3 modèles de boutique, sur ordinateur et sur mobile ;
+- favoris, vus récemment, aperçu rapide, guide des tailles, recherche sans accents (« epicerie » trouve l'épicerie) ;
+- une bannière modifiée dans Apparence apparaît aussitôt sur l'accueil ;
+- changement de pays (Sénégal : +221 partout) ;
 - export CSV réel des commandes ;
 - filtre par moyen de paiement et vues « À traiter » ;
 - passage de « À préparer » à « Expédiée » puis « Livrée » ;

@@ -10,6 +10,7 @@ import { OrderStatusBadge, PageHeader, Price } from "../../src/components/commer
 import { formatFCFA } from "../../src/lib/utils"
 import { customers, type ExampleCustomer } from "../data"
 import { ExampleNotice } from "./shared"
+import { intlPhone, telHref, waHref } from "../../src/lib/countries"
 
 const NB = " "
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()
@@ -128,18 +129,18 @@ export function ClientsPage() {
                   <span aria-hidden className="grid size-12 place-items-center rounded-full bg-secondary font-semibold">{initials(open.name)}</span>
                   <div className="flex flex-col">
                     <SheetTitle className="text-lg">{open.name}</SheetTitle>
-                    <SheetDescription className="tabular">+225 {open.phone}, {open.city}</SheetDescription>
+                    <SheetDescription className="tabular">{intlPhone(open.phone)}, {open.city}</SheetDescription>
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <Button asChild variant="outline" className="flex-1">
-                    <a href={`tel:+225${open.phone.replace(/\s/g, "")}`}>
+                    <a href={telHref(open.phone)}>
                       <HugeiconsIcon icon={CallIcon} strokeWidth={2} />
                       Appeler
                     </a>
                   </Button>
                   <Button asChild variant="outline" className="flex-1">
-                    <a href={`https://wa.me/225${open.phone.replace(/\s/g, "")}`} target="_blank" rel="noreferrer">
+                    <a href={waHref(open.phone)} target="_blank" rel="noreferrer">
                       <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
                       WhatsApp
                     </a>

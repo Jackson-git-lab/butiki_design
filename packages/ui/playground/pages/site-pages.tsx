@@ -522,7 +522,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           <p role="note" className="flex gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
             <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} className="mt-0.5 size-5 shrink-0" />
             <span>
-              <span className="font-semibold">Projet de texte, pas encore valable.</span> Rédigé pour servir de base, il doit être relu et validé par un juriste avant toute publication. Les passages entre crochets restent à compléter.
+              <span className="font-semibold">Projet de texte, pas encore valable.</span> Rédigé pour servir de base, il doit être relu et validé par un juriste avant toute publication. Les passages entre crochets restent à compléter. Ce projet vise la Côte d’Ivoire{NB}: chaque pays où Butiki ouvre a sa propre loi sur les données et le commerce en ligne, à adapter.
             </span>
           </p>
           <nav aria-label="Autres textes légaux" className="flex flex-wrap gap-x-4 text-sm">
@@ -565,7 +565,7 @@ function Cgu() {
       <LegalSection title="6. Obligations du Commerçant">
         <ul>
           <li>Respecter la réglementation applicable à son activité, notamment la loi n°{NB}2013-546 du 30 juillet 2013 relative aux transactions électroniques, et ses obligations fiscales et commerciales.</li>
-          <li>Afficher des informations exactes sur ses produits, ses prix en FCFA et ses conditions de livraison et de retour.</li>
+          <li>Afficher des informations exactes sur ses produits, ses prix dans la monnaie de son pays et ses conditions de livraison et de retour.</li>
           <li>Ne pas proposer de produits interdits par la loi ou par la liste publiée par Butiki (médicaments sans autorisation, contrefaçons, armes, etc.).</li>
         </ul>
       </LegalSection>

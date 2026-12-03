@@ -22,7 +22,9 @@ import { Switch } from "../../src/components/ui/switch"
 import { Logo } from "../../src/components/logo"
 import { cn, formatFCFA, parseAmount } from "../../src/lib/utils"
 import { TRIAL_DAYS } from "../data"
-import { setProto } from "../store"
+import { setProto, useProto } from "../store"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/components/ui/select"
+import { COUNTRIES, examplePhone, formatPhone, getCountry, intlPhone, phoneDigits, phoneError } from "../../src/lib/countries"
 
 const NB = " "
 const TOTAL = 8
@@ -30,9 +32,9 @@ const group = new Intl.NumberFormat("fr-FR")
 
 const CATEGORIES = ["Mode et beauté", "Alimentation", "Artisanat", "Électronique et téléphonie", "Maison et décoration", "Autre"]
 export const TEMPLATES = [
-  { id: "mode", name: "Mode et beauté", desc: "Grandes photos, idéal pour les vêtements et accessoires." },
-  { id: "alimentation", name: "Alimentation", desc: "Liste claire avec prix bien visibles, pour commander vite." },
-  { id: "general", name: "Artisanat et général", desc: "Équilibré, s’adapte à tous les produits." },
+  { id: "mode", name: "Élégance", desc: "Mode, beauté, bijoux. Grandes photos, typographie de magazine." },
+  { id: "alimentation", name: "Marché", desc: "Alimentation, épicerie. Recherche en avant, ajout au panier en un geste." },
+  { id: "general", name: "Galerie", desc: "Maison, artisanat, tout produit. Lumineux, en mosaïque." },
 ]
 export const COLORS = ["#3a2fa8", "#0f766e", "#b45309", "#be123c", "#1d1d1f", "#7c3aed"]
 export const COLOR_NAMES = ["Indigo", "Vert canard", "Ambre", "Rouge grenat", "Noir", "Violet"]
@@ -83,6 +85,7 @@ export function TemplatePreview({ id, color }: { id: string; color: string }) {
 }
 
 export function OnboardingPage() {
+  const proto = useProto()
   const [step, setStep] = useState(1)
   const [tried, setTried] = useState(false)
   const [phone, setPhone] = useState("")
@@ -101,13 +104,12 @@ export function OnboardingPage() {
   const [cod, setCod] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  const phoneDigits = phone.replace(/\D/g, "")
   const finalSlug = slugEdited ? slugify(slug) : slugify(name)
   const slugTaken = TAKEN.has(finalSlug)
 
   const errors: Record<number, string | null> = useMemo(
     () => ({
-      1: phoneDigits.length !== 10 ? "Le numéro doit compter 10 chiffres (ex. 07 00 00 00 00)." : null,
+      1: phoneError(phone),
       2: code.replace(/\D/g, "").length !== 6 ? "Saisissez les 6 chiffres reçus par SMS." : null,
       3: name.trim().length < 2 ? "Donnez un nom à votre boutique." : finalSlug.length < 3 ? "L’adresse doit compter au moins 3 lettres ou chiffres." : slugTaken ? "Cette adresse est déjà prise : modifiez-la." : null,
       4: !category ? "Choisissez la catégorie qui vous correspond le mieux." : null,
@@ -116,7 +118,7 @@ export function OnboardingPage() {
       7: productName.trim().length < 2 ? "Donnez un nom à votre produit." : productPrice == null ? "Indiquez le prix du produit." : null,
       8: null,
     }),
-    [phoneDigits, code, name, finalSlug, slugTaken, category, productName, productPrice],
+    [phone, proto.country, code, name, finalSlug, slugTaken, category, productName, productPrice],
   )
   const error = tried ? errors[step] : null
 
@@ -140,7 +142,7 @@ export function OnboardingPage() {
     }
     setTried(false)
     if (step === 8) {
-      setProto({ shopName: name.trim(), shopColor: color, cod })
+      setProto({ shopName: name.trim(), shopColor: color, cod, template: template as "mode" | "alimentation" | "general" })
     }
     setStep(step + 1)
   }
@@ -152,7 +154,7 @@ export function OnboardingPage() {
 
   const titles: Record<number, [string, string]> = {
     1: ["Créez votre boutique", "Commençons par votre numéro de téléphone. Il servira à vous connecter, sans mot de passe."],
-    2: ["Code de vérification", `Saisissez le code envoyé par SMS au +225${NB}${phone}.`],
+    2: ["Code de vérification", `Saisissez le code envoyé par SMS au ${intlPhone(phone)}.`],
     3: ["Le nom de votre boutique", "C’est le nom que verront vos clients. Vous pourrez le changer plus tard."],
     4: [`Que vendez-vous\u202f?`, "Nous adaptons les suggestions et les exemples à votre activité."],
     5: ["Choisissez un modèle", "La présentation de votre boutique. Vous pourrez en changer à tout moment."],
@@ -198,14 +200,30 @@ export function OnboardingPage() {
           className="flex flex-col gap-5"
         >
           {step === 1 && (
-            <Field data-invalid={!!error || undefined}>
-              <FieldLabel htmlFor="ob-phone">Numéro de téléphone</FieldLabel>
-              <div className="flex gap-2">
-                <span className="inline-flex h-12 items-center rounded-lg bg-secondary px-3 text-base tabular">+225</span>
-                <Input id="ob-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="07 00 00 00 00" className="h-12 text-base" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!error || undefined} />
-              </div>
-              {error ? <FieldError>{error}</FieldError> : <FieldDescription>Vous recevrez un code par SMS.</FieldDescription>}
-            </Field>
+            <>
+              <Field>
+                <FieldLabel htmlFor="ob-country">Pays de la boutique</FieldLabel>
+                <Select value={proto.country} onValueChange={(v: string) => { setProto({ country: v }); setPhone("") }}>
+                  <SelectTrigger id="ob-country" className="h-12 w-full text-base"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {COUNTRIES.map((c) => (
+                      <SelectItem key={c.code} value={c.code}>
+                        {c.name} <span className="text-muted-foreground tabular">+{c.dial}, {c.currencyLabel}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>Les pays où Wave fonctionne. Il fixe l’indicatif, la devise et les villes de livraison.</FieldDescription>
+              </Field>
+              <Field data-invalid={!!error || undefined}>
+                <FieldLabel htmlFor="ob-phone">Numéro de téléphone</FieldLabel>
+                <div className="flex gap-2">
+                  <span className="inline-flex h-12 items-center rounded-lg bg-secondary px-3 text-base tabular">+{getCountry().dial}</span>
+                  <Input id="ob-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={formatPhone(examplePhone())} className="h-12 text-base tabular" value={formatPhone(phone)} onChange={(e) => setPhone(phoneDigits(e.target.value))} aria-invalid={!!error || undefined} />
+                </div>
+                {error ? <FieldError>{error}</FieldError> : <FieldDescription>Vous recevrez un code par SMS.</FieldDescription>}
+              </Field>
+            </>
           )}
 
           {step === 2 && (
@@ -355,7 +373,7 @@ export function OnboardingPage() {
                     aria-invalid={!!(error && productName.trim().length >= 2) || undefined}
                   />
                   <InputGroupAddon align="inline-end">
-                    <InputGroupText>FCFA</InputGroupText>
+                    <InputGroupText>{getCountry().currencyLabel}</InputGroupText>
                   </InputGroupAddon>
                 </InputGroup>
               </Field>

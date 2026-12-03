@@ -47,6 +47,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/components/u
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../src/components/ui/tooltip"
 import { MetricCard, OrderStatusBadge, PageHeader, PaymentStatusBadge, Price } from "../../src/components/commerce"
 import { Logo, LogoMark } from "../../src/components/logo"
+import { getCountry } from "../../src/lib/countries"
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -114,7 +115,7 @@ export function ComponentsPage() {
           <div className="flex flex-col gap-2">
             <Label htmlFor="c-phone">Téléphone</Label>
             <div className="flex gap-2">
-              <span className="inline-flex h-11 items-center rounded-lg bg-secondary px-3 text-sm tabular md:h-9">+225</span>
+              <span className="inline-flex h-11 items-center rounded-lg bg-secondary px-3 text-sm tabular md:h-9">+{getCountry().dial}</span>
               <Input id="c-phone" type="tel" inputMode="tel" placeholder="07 00 00 00 00" />
             </div>
           </div>

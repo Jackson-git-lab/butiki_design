@@ -18,6 +18,7 @@ import { cn, parseAmount } from "../../src/lib/utils"
 import { products, type ProductOption } from "../data"
 import { ExampleNotice } from "./shared"
 import { NotFoundPage } from "./todo"
+import { getCountry } from "../../src/lib/countries"
 
 const NB = " "
 const group = new Intl.NumberFormat("fr-FR")
@@ -38,7 +39,7 @@ function MoneyInput({ id, value, onChange, invalid, label }: { id: string; value
         onChange={(e) => onChange(parseAmount(e.target.value))}
       />
       <InputGroupAddon align="inline-end">
-        <InputGroupText>FCFA</InputGroupText>
+        <InputGroupText>{getCountry().currencyLabel}</InputGroupText>
       </InputGroupAddon>
     </InputGroup>
   )

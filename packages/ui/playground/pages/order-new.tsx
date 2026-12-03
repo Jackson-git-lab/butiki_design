@@ -16,6 +16,7 @@ import { cn, formatFCFA } from "../../src/lib/utils"
 import { products, shippingFor } from "../data"
 import { useProto } from "../store"
 import { ExampleNotice, Thumb } from "./shared"
+import { formatPhone, getCountry, phoneDigits, phoneError } from "../../src/lib/countries"
 
 const NB = " "
 const sellable = products.filter((p) => p.status === "actif" && p.stock > 0)
@@ -42,7 +43,7 @@ export function OrderNewPage() {
   const digits = phone.replace(/\D/g, "")
   const errors = {
     name: name.trim().length < 2 ? "Indiquez le nom du client." : null,
-    phone: digits.length !== 10 ? "Le numéro doit avoir 10 chiffres." : null,
+    phone: phoneError(digits),
     lines: lines.length === 0 ? "Ajoutez au moins un produit." : null,
     city: mode === "livraison" && !city ? "Choisissez la commune de livraison." : null,
   }
@@ -147,8 +148,8 @@ export function OrderNewPage() {
                 <Field data-invalid={(tried && !!errors.phone) || undefined}>
                   <FieldLabel htmlFor="on-phone">Téléphone</FieldLabel>
                   <InputGroup className="h-11 rounded-lg bg-card md:h-9">
-                    <InputGroupAddon><InputGroupText>+225</InputGroupText></InputGroupAddon>
-                    <InputGroupInput id="on-phone" type="tel" inputMode="numeric" className="tabular" value={digits.replace(/(\d{2})(?=\d)/g, "$1 ")} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} aria-invalid={(tried && !!errors.phone) || undefined} />
+                    <InputGroupAddon><InputGroupText>+{getCountry().dial}</InputGroupText></InputGroupAddon>
+                    <InputGroupInput id="on-phone" type="tel" inputMode="numeric" className="tabular" value={formatPhone(digits)} onChange={(e) => setPhone(phoneDigits(e.target.value))} aria-invalid={(tried && !!errors.phone) || undefined} />
                   </InputGroup>
                   {tried && errors.phone && <FieldError>{errors.phone}</FieldError>}
                 </Field>

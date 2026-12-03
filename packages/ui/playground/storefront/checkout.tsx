@@ -15,6 +15,7 @@ import { setProto, useProto, type Delivery, type PayMethod } from "../store"
 import { cartSubtotal, optionText, productOf } from "./cart"
 import { useTotals } from "./lib"
 import { NB, StoreFrame, StoreTitle, useOnline } from "./frame"
+import { formatPhone, getCountry, intlPhone, phoneDigits, phoneError } from "../../src/lib/countries"
 
 
 /** Étapes de l'achat : 3 écrans au plus (A.7). */
@@ -111,8 +112,7 @@ export function Summary({ delivery, children }: { delivery: Delivery | null; chi
 
 /* ------------------------------ Étape 1 : livraison ------------------------------ */
 
-const digits = (v: string) => v.replace(/\D+/g, "").slice(0, 10)
-const formatPhone = (v: string) => v.replace(/(\d{2})(?=\d)/g, "$1 ")
+const digits = (v: string) => phoneDigits(v)
 
 export function CheckoutDeliveryPage() {
   const proto = useProto()
@@ -124,7 +124,7 @@ export function CheckoutDeliveryPage() {
 
   const errors = {
     name: d.name.trim().length < 2 ? "Indiquez votre nom, pour que le livreur vous trouve." : null,
-    phone: d.phone.length !== 10 ? "Le numéro doit avoir 10 chiffres, par exemple 07 12 34 56 78." : null,
+    phone: phoneError(d.phone),
     city: d.mode === "livraison" && !d.city ? "Choisissez votre commune." : null,
     area: d.mode === "livraison" && !d.area.trim() ? "Indiquez votre quartier." : null,
   }
@@ -182,7 +182,7 @@ export function CheckoutDeliveryPage() {
                     <FieldLabel htmlFor="co-phone">Téléphone</FieldLabel>
                     <InputGroup className="h-11 rounded-lg bg-card md:h-9">
                       <InputGroupAddon>
-                        <InputGroupText>+225</InputGroupText>
+                        <InputGroupText>+{getCountry().dial}</InputGroupText>
                       </InputGroupAddon>
                       <InputGroupInput
                         id="co-phone"
@@ -339,7 +339,7 @@ export function CheckoutPaymentPage() {
               <section aria-labelledby="pay-delivery" className="flex items-start justify-between gap-4 rounded-2xl bg-card p-5 shadow-card">
                 <div className="flex min-w-0 flex-col gap-1 text-sm">
                   <h2 id="pay-delivery" className="text-base font-semibold">{d.mode === "livraison" ? "Livraison" : "Retrait à la boutique"}</h2>
-                  <p>{d.name}, +225 {formatPhone(d.phone)}</p>
+                  <p>{d.name}, {intlPhone(d.phone)}</p>
                   {d.mode === "livraison" && (
                     <p className="text-muted-foreground">
                       {d.area}, {d.city}

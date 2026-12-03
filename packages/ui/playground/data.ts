@@ -1,3 +1,4 @@
+import { COUNTRIES, formatPhone, getCountry, setCountryCode, type Country } from "../src/lib/countries"
 /*
  * DONNÉES D'EXEMPLE : uniquement pour le prototype du design system.
  * Aucune n'est une vraie boutique, une vraie commande ou un vrai client.
@@ -47,7 +48,16 @@ export interface ExampleProduct {
   addedDaysAgo: number
 }
 
-const img = (file: string, alt: string): ProductImage => ({ src: `/exemples/${file}.svg`, alt })
+const img = (file: string, alt: string): ProductImage => ({ src: `/exemples/${file}.webp`, alt })
+
+/** Couleur réelle de chaque coloris, pour les pastilles de la boutique. */
+export const SWATCHES: Record<string, string> = {
+  "Vert et jaune": "#0e7a6d",
+  "Bleu nuit": "#1f3c5a",
+  Bordeaux: "#8b1e3f",
+  "Bleu canard": "#1f5a6b",
+  Vert: "#0e7a6d",
+}
 
 export const products: ExampleProduct[] = [
   {
@@ -241,6 +251,97 @@ export const products: ExampleProduct[] = [
     details: [{ label: "Contenance", value: "250 ml" }],
     options: [],
   },
+  {
+    id: "p12",
+    addedDaysAgo: 5,
+    name: "Panier tressé",
+    price: 9000,
+    stock: 8,
+    status: "actif",
+    category: "Maison",
+    images: [img("panier-1", "Panier en fibres tressées avec une bande bordeaux et deux anses")],
+    description: "Panier tressé à la main en fibres de rônier, solide et léger. Pour le marché, le linge ou comme rangement.",
+    details: [
+      { label: "Matière", value: "Fibres de rônier" },
+      { label: "Dimensions", value: "40 × 30 cm" },
+    ],
+    options: [],
+  },
+  {
+    id: "p13",
+    addedDaysAgo: 9,
+    name: "Coussin en bogolan",
+    price: 12000,
+    compareAt: 14000,
+    stock: 6,
+    status: "actif",
+    category: "Maison",
+    images: [img("coussin-1", "Coussin carré en bogolan brun à motifs blancs")],
+    description: "Housse en bogolan teinte à la boue, motifs peints à la main. Garnissage inclus.",
+    details: [
+      { label: "Dimensions", value: "45 × 45 cm" },
+      { label: "Entretien", value: "Housse lavable à la main" },
+    ],
+    options: [],
+  },
+  {
+    id: "p14",
+    addedDaysAgo: 2,
+    name: "Bougie parfumée vétiver",
+    price: 7000,
+    stock: 15,
+    status: "actif",
+    category: "Maison",
+    images: [img("bougie-1", "Bougie dans un verre vert sombre, étiquette Vétiver, flamme allumée")],
+    description: "Cire végétale et racines de vétiver. Environ 40 heures de combustion.",
+    details: [
+      { label: "Poids", value: "200 g" },
+      { label: "Combustion", value: `Environ 40$ h` },
+    ],
+    options: [],
+  },
+  {
+    id: "p15",
+    addedDaysAgo: 3,
+    name: "Bissap séché",
+    price: 2500,
+    stock: 30,
+    status: "actif",
+    category: "Épicerie",
+    images: [img("bissap-1", "Sachet kraft de fleurs de bissap séchées, quelques fleurs posées à côté")],
+    description: "Fleurs d’hibiscus séchées au soleil, pour le jus de bissap ou l’infusion.",
+    details: [
+      { label: "Poids", value: "250 g" },
+      { label: "Conservation", value: "À l’abri de l’humidité" },
+    ],
+    options: [],
+  },
+  {
+    id: "p16",
+    addedDaysAgo: 14,
+    name: "Miel de karité",
+    price: 6000,
+    stock: 2,
+    status: "actif",
+    category: "Épicerie",
+    images: [img("miel-1", "Pot de miel ambré avec couvercle sombre")],
+    description: "Miel récolté dans les parcs à karité, non chauffé, non filtré.",
+    details: [{ label: "Contenance", value: "500 g" }],
+    options: [],
+  },
+  {
+    id: "p17",
+    addedDaysAgo: 1,
+    name: "Café Touba",
+    price: 3000,
+    stock: 22,
+    status: "actif",
+    category: "Épicerie",
+    images: [img("cafe-1", "Sachet noir de café Touba moulu, grains posés à côté")],
+    description: "Café torréfié au djar (poivre de Guinée) et clou de girofle, moulu.",
+    details: [{ label: "Poids", value: "250 g" }],
+    options: [],
+  },
 ]
 /** Seuil d'alerte de stock (exemple). */
 export const LOW_STOCK = 3
@@ -294,10 +395,11 @@ export const PLANS: Plan[] = [
 export const shopExample = {
   /** Livraison offerte à partir de ce montant d'articles (réglage de Livraison). */
   freeShippingFrom: 30000,
-  phone: "07 00 00 00 00",
+  phone: "0700000000",
   address: "Cocody, Riviera 2, Abidjan",
   hours: `Du lundi au samedi, de 9 h à 19 h`,
   tagline: "Sacs, bijoux et soins faits main à Abidjan.",
+  city: "Abidjan",
   socials: [
     { label: "Facebook", href: "https://www.facebook.com/" },
     { label: "Instagram", href: "https://www.instagram.com/" },
@@ -316,12 +418,10 @@ export interface DeliveryZone {
   delay: string
 }
 
-/** Zones et frais par commune (réglage « Livraison » du commerçant, exemple). */
-export const zonesExample: DeliveryZone[] = [
-  { id: "z1", name: "Abidjan centre", areas: ["Cocody", "Plateau", "Marcory", "Treichville", "Adjamé"], fee: SHIPPING, delay: "24 h" },
-  { id: "z2", name: "Abidjan nord et ouest", areas: ["Yopougon", "Abobo", "Attécoubé", "Koumassi", "Port-Bouët"], fee: 2000, delay: "24 à 48 h" },
-  { id: "z3", name: "Bingerville", areas: ["Bingerville"], fee: 2500, delay: "48 h" },
-]
+/** Zones et frais par commune (réglage « Livraison » du commerçant, exemple), selon le pays. */
+const zonesFor = (c: Country): DeliveryZone[] =>
+  c.areas.map((z, i) => ({ id: `z${i + 1}`, name: z.name, areas: z.areas, fee: [SHIPPING, 2000, 2500][i] ?? 2500, delay: [`24 h`, `24 à 48 h`, `48 h`][i] ?? `48 h` }))
+export let zonesExample: DeliveryZone[] = zonesFor(getCountry())
 
 export const zoneOf = (city: string, zones: DeliveryZone[] = zonesExample) => zones.find((z) => z.areas.includes(city))
 
@@ -350,37 +450,50 @@ export interface ExampleOrder {
   city: string
 }
 
-type Draft = Omit<ExampleOrder, "lines" | "subtotal" | "shipping" | "total"> & { items: Array<[productId: string, qty: number, variant?: string]> }
+type Draft = Omit<ExampleOrder, "lines" | "subtotal" | "shipping" | "total" | "city" | "phone"> & {
+  items: Array<[productId: string, qty: number, variant?: string]>
+  /** Commune : [zone, commune] dans les zones du pays. */
+  at: [number, number]
+  /** Numéro du client d’exemple. */
+  client: number
+}
 
-function build(d: Draft): ExampleOrder {
-  const { items, ...rest } = d
+/** Numéro d’exemple du client n, au format du pays : « 07 00 00 01 01 », « 77 000 01 01 »… */
+const clientPhone = (n: number, c: Country) => formatPhone((c.mobilePrefix + "0".repeat(12)).slice(0, c.digits - 4) + String(n).padStart(2, "0").repeat(2), c)
+
+function build(d: Draft, c: Country): ExampleOrder {
+  const { items, at, client, ...draft } = d
+  const zone = c.areas[Math.min(at[0], c.areas.length - 1)]!
+  const rest = { ...draft, city: zone.areas[Math.min(at[1], zone.areas.length - 1)]!, phone: clientPhone(client, c) }
   const lines = items.map(([id, qty, variant]) => {
     const p = products.find((x) => x.id === id)!
     return { productId: id, name: p.name, variant: variant ?? "", qty, price: p.price, image: p.images[0]!.src }
   })
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0)
-  const shipping = shippingFor(subtotal, rest.city)
+  const shipping = shippingFor(subtotal, rest.city, zonesFor(c))
   return { ...rest, lines, subtotal, shipping, total: subtotal + shipping }
 }
 
-export const orders: ExampleOrder[] = ([
-  { id: "1048", date: "Aujourd’hui, 14:32", today: true, time: "14:32", customer: "Client exemple 1", phone: "07 00 00 01 01", payment: "reussi", method: "Wave", status: "payee", city: "Cocody",
+const DRAFTS: Draft[] = [
+  { id: "1048", date: "Aujourd’hui, 14:32", today: true, time: "14:32", customer: "Client exemple 1", client: 1, payment: "reussi", method: "Wave", status: "payee", at: [0, 0],
     items: [["p4", 1, "Taille M, Bordeaux"], ["p2", 1]] },
-  { id: "1047", date: "Aujourd’hui, 11:05", today: true, time: "11:05", customer: "Client exemple 2", phone: "05 00 00 02 02", payment: "a_la_livraison", method: "À la livraison", status: "nouvelle", city: "Yopougon",
+  { id: "1047", date: "Aujourd’hui, 11:05", today: true, time: "11:05", customer: "Client exemple 2", client: 2, payment: "a_la_livraison", method: "À la livraison", status: "nouvelle", at: [1, 0],
     items: [["p6", 1]] },
-  { id: "1046", date: "Aujourd’hui, 09:47", today: true, time: "09:47", customer: "Client exemple 3", phone: "01 00 00 03 03", payment: "en_attente", method: "Wave", status: "nouvelle", city: "Marcory",
+  { id: "1046", date: "Aujourd’hui, 09:47", today: true, time: "09:47", customer: "Client exemple 3", client: 3, payment: "en_attente", method: "Wave", status: "nouvelle", at: [0, 2],
     items: [["p4", 1, "Taille L, Bleu canard"], ["p1", 1, "Vert et jaune"]] },
-  { id: "1045", date: "Hier, 18:20", today: false, time: "18:20", customer: "Client exemple 4", phone: "07 00 00 04 04", payment: "reussi", method: "Carte Visa", status: "en_preparation", city: "Plateau",
+  { id: "1045", date: "Hier, 18:20", today: false, time: "18:20", customer: "Client exemple 4", client: 4, payment: "reussi", method: "Carte Visa", status: "en_preparation", at: [0, 1],
     items: [["p1", 1, "Bleu nuit"]] },
-  { id: "1044", date: "Hier, 16:02", today: false, time: "16:02", customer: "Client exemple 5", phone: "05 00 00 05 05", payment: "reussi", method: "Wave", status: "expediee", city: "Bingerville",
+  { id: "1044", date: "Hier, 16:02", today: false, time: "16:02", customer: "Client exemple 5", client: 5, payment: "reussi", method: "Wave", status: "expediee", at: [2, 0],
     items: [["p10", 1, "Taille L, Bleu nuit"], ["p7", 1], ["p2", 2]] },
-  { id: "1043", date: "Hier, 10:14", today: false, time: "10:14", customer: "Client exemple 6", phone: "01 00 00 06 06", payment: "echoue", method: "Wave", status: "annulee", city: "Abobo",
+  { id: "1043", date: "Hier, 10:14", today: false, time: "10:14", customer: "Client exemple 6", client: 6, payment: "echoue", method: "Wave", status: "annulee", at: [1, 1],
     items: [["p9", 1], ["p8", 1]] },
-  { id: "1042", date: "29 nov., 15:40", today: false, time: "15:40", customer: "Client exemple 7", phone: "07 00 00 07 07", payment: "reussi", method: "Wave", status: "livree", city: "Treichville",
+  { id: "1042", date: "29 nov., 15:40", today: false, time: "15:40", customer: "Client exemple 7", client: 7, payment: "reussi", method: "Wave", status: "livree", at: [0, 3],
     items: [["p3", 1], ["p8", 2]] },
-  { id: "1041", date: "28 nov., 12:09", today: false, time: "12:09", customer: "Client exemple 1", phone: "07 00 00 01 01", payment: "rembourse", method: "Carte Visa", status: "remboursee", city: "Cocody",
+  { id: "1041", date: "28 nov., 12:09", today: false, time: "12:09", customer: "Client exemple 1", client: 1, payment: "rembourse", method: "Carte Visa", status: "remboursee", at: [0, 0],
     items: [["p4", 2, "Taille S, Bordeaux"], ["p6", 1]] },
-] satisfies Draft[]).map(build)
+] satisfies Draft[]
+
+export let orders: ExampleOrder[] = DRAFTS.map((d) => build(d, getCountry()))
 
 export const linesOf = (o: ExampleOrder) => o.lines
 export const itemCount = (o: ExampleOrder) => o.lines.reduce((n, l) => n + l.qty, 0)
@@ -391,14 +504,15 @@ export const isToHandle = (o: ExampleOrder) => o.status === "nouvelle" || o.stat
 export const isToPrepare = (o: ExampleOrder) =>
   (o.status === "payee" || o.status === "en_preparation") || (o.status === "nouvelle" && o.payment === "a_la_livraison")
 
-export const stats = {
+const statsOf = (orders: ExampleOrder[]) => ({
   toHandle: orders.filter(isToHandle).length,
   toPrepare: orders.filter(isToPrepare).length,
   failedPayments: orders.filter((o) => o.payment === "echoue").length,
   todayOrders: orders.filter((o) => o.today).length,
   /** Ventes du jour : uniquement l'argent réellement encaissé. */
   todaySales: orders.filter((o) => o.today && o.payment === "reussi").reduce((s, o) => s + o.total, 0),
-}
+})
+export let stats = statsOf(orders)
 
 /* ------------------------------- Clients d'exemple ------------------------------- */
 
@@ -413,7 +527,7 @@ export interface ExampleCustomer {
 }
 
 /** Clients déduits des commandes : un client = un numéro de téléphone. */
-export const customers: ExampleCustomer[] = Object.values(
+const customersOf = (orders: ExampleOrder[]): ExampleCustomer[] => Object.values(
   orders.reduce<Record<string, ExampleOrder[]>>((acc, o) => ((acc[o.phone] ??= []).push(o), acc), {}),
 ).map((os) => ({
   phone: os[0]!.phone,
@@ -423,6 +537,7 @@ export const customers: ExampleCustomer[] = Object.values(
   spent: os.filter((o) => o.payment === "reussi").reduce((s, o) => s + o.total, 0),
   lastDate: os[0]!.date,
 }))
+export let customers = customersOf(orders)
 
 /* ------------------------------- Codes promo d'exemple ------------------------------- */
 
@@ -461,9 +576,94 @@ export interface TeamMember {
   status: "actif" | "invité"
 }
 
-export const teamExample: TeamMember[] = [{ name: "Commerçant exemple", phone: "07 00 00 00 00", role: "Propriétaire", status: "actif" }]
+export let teamExample: TeamMember[] = [{ name: "Commerçant exemple", phone: formatPhone(shopExample.phone), role: "Propriétaire", status: "actif" }]
 
 /* ------------------------------- Visites d'exemple ------------------------------- */
 
 /** Visites des 7 derniers jours (exemple : dans le vrai produit, mesurées par la vitrine). */
 export const visitsWeek = [96, 120, 88, 140, 165, 150, 182]
+
+/* ------------------------------- Pays de la boutique ------------------------------- */
+
+/**
+ * Change le pays de la boutique d’exemple : indicatif, format des numéros, devise,
+ * villes et zones de livraison. Les modules qui importent ces données voient les nouvelles valeurs.
+ */
+export function applyCountry(code: string) {
+  setCountryCode(code)
+  const c = getCountry()
+  zonesExample = zonesFor(c)
+  orders = DRAFTS.map((d) => build(d, c))
+  stats = statsOf(orders)
+  customers = customersOf(orders)
+  shopExample.phone = (c.mobilePrefix + "0".repeat(12)).slice(0, c.digits)
+  shopExample.city = c.city
+  shopExample.address = `${c.areas[0]!.areas[0]}, ${c.city}`
+  shopExample.tagline = `Sacs, bijoux et soins faits main à ${c.city}.`
+  teamExample = [{ name: "Commerçant exemple", phone: formatPhone(shopExample.phone), role: "Propriétaire", status: "actif" }]
+}
+
+export { COUNTRIES }
+
+/* ------------------------------ Publicités de la boutique ------------------------------ */
+
+export type TemplateId = "mode" | "alimentation" | "general"
+
+/** Une bannière du carrousel d'accueil, créée par le commerçant (ses propres promotions). */
+export interface AdSlide {
+  id: string
+  /** Chemin de l'image ; « @1 », « @2 », « @3 » = visuel d'exemple du modèle. */
+  image: string
+  title: string
+  text: string
+  cta: string
+  href: string
+  /** Texte clair sur image sombre, ou l'inverse. */
+  tone: "sombre" | "clair"
+  active: boolean
+  /** Fin de la diffusion (facultatif), date au format AAAA-MM-JJ. */
+  until: string | null
+}
+
+/** Emplacement publicitaire au milieu de l'accueil. */
+export interface AdTile {
+  id: string
+  image: string
+  title: string
+  text: string
+  href: string
+  tone: "sombre" | "clair"
+  active: boolean
+}
+
+const IMG_KEY: Record<TemplateId, string> = { mode: "elegance", alimentation: "marche", general: "galerie" }
+export const adImage = (image: string, template: TemplateId) =>
+  image.startsWith("@") ? `/exemples/hero-${IMG_KEY[template]}-${image.slice(1)}.webp` : image
+
+export const DEMO_SLIDES: Record<TemplateId, AdSlide[]> = {
+  mode: [
+    { id: "s1", image: "@1", title: "Collection Harmattan", text: "Des pagnes choisis un à un, cousus à la main en petites séries.", cta: "Découvrir", href: "#/boutique/collection/Mode", tone: "sombre", active: true, until: null },
+    { id: "s2", image: "@2", title: "Les robes de la saison", text: "Coupes longues, wax 100 % coton, du S au XL.", cta: "Voir les robes", href: "#/boutique/produit/p4", tone: "clair", active: true, until: null },
+    { id: "s3", image: "@3", title: "−10 % sur votre première commande", text: "Avec le code BIENVENUE10, sur tous les bijoux et accessoires.", cta: "Voir les bijoux", href: "#/boutique/collection/Bijoux", tone: "clair", active: true, until: "2026-12-31" },
+  ],
+  alimentation: [
+    { id: "s1", image: "@1", title: "Le marché, livré chez vous", text: "Karité, miel, bissap\u00a0: des produits choisis chez les producteurs.", cta: "Faire mes courses", href: "#/boutique/collection/Épicerie", tone: "clair", active: true, until: null },
+    { id: "s2", image: "@2", title: "Café Touba fraîchement moulu", text: "Torréfié au djar, livré en 24 h.", cta: "Commander", href: "#/boutique/produit/p17", tone: "clair", active: true, until: null },
+    { id: "s3", image: "@3", title: "−10 % sur la première commande", text: "Avec le code BIENVENUE10.", cta: "J’en profite", href: "#/boutique/collection", tone: "clair", active: true, until: "2026-12-31" },
+  ],
+  general: [
+    { id: "s1", image: "@1", title: "Fait main, pour la maison", text: "Paniers, bougies et coussins de nos ateliers.", cta: "Découvrir", href: "#/boutique/collection/Maison", tone: "clair", active: true, until: null },
+    { id: "s2", image: "@2", title: "Le bogolan revient", text: "Coussins teints à la boue, motifs peints à la main.", cta: "Voir les coussins", href: "#/boutique/produit/p13", tone: "clair", active: true, until: null },
+    { id: "s3", image: "@3", title: "−10 % sur la première commande", text: "Avec le code BIENVENUE10, sur toute la boutique.", cta: "Voir la boutique", href: "#/boutique/collection", tone: "clair", active: true, until: "2026-12-31" },
+  ],
+}
+
+export const DEMO_TILES: AdTile[] = [
+  { id: "t1", image: "/exemples/promo-mode.webp", title: "La mode en wax", text: "Robes, chemises et pochettes", href: "#/boutique/collection/Mode", tone: "sombre", active: true },
+  { id: "t2", image: "/exemples/promo-bijoux.webp", title: "Bijoux en perles", text: "Dès 3 500 FCFA", href: "#/boutique/collection/Bijoux", tone: "sombre", active: true },
+  { id: "t3", image: "/exemples/promo-maison.webp", title: "Maison", text: "Bogolan, paniers, bougies", href: "#/boutique/collection/Maison", tone: "clair", active: true },
+  { id: "t4", image: "/exemples/promo-epicerie.webp", title: "Épicerie", text: "Bissap, miel, café Touba", href: "#/boutique/collection/Épicerie", tone: "clair", active: true },
+]
+
+/** Messages du bandeau défilant, écrits par le commerçant. */
+export const DEMO_TICKER = ["Nouveautés chaque vendredi", "Code BIENVENUE10 : −10 % sur la première commande", "Échange sous 7 jours"]

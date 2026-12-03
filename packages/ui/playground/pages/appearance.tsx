@@ -14,23 +14,24 @@ import { Label } from "../../src/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "../../src/components/ui/radio-group"
 import { Textarea } from "../../src/components/ui/textarea"
 import { ImageUploader, type UploadedImage } from "../../src/components/image-uploader"
+import { AdsEditor } from "./ads-editor"
 import { PageHeader } from "../../src/components/commerce"
 import { cn } from "../../src/lib/utils"
 import { shopExample } from "../data"
 import { setProto, useProto } from "../store"
 import { COLOR_NAMES, COLORS, TEMPLATES, TemplatePreview } from "./onboarding"
 import { ExampleNotice } from "./shared"
+import { formatPhone, getCountry } from "../../src/lib/countries"
 
 const NB = " "
 
 /** Boutique : modèle, logo, couleur, bannière, pages, adresse, publication (A.5.1). */
 export function AppearancePage() {
   const proto = useProto()
-  const [banner, setBanner] = useState<UploadedImage[]>([{ id: "b", src: "/exemples/banniere.svg", name: "Bannière d’exemple" }])
   const [logo, setLogo] = useState<UploadedImage[]>([])
   const [tagline, setTagline] = useState(proto.tagline)
-  const [about, setAbout] = useState(`${proto.shopName} fabrique à Abidjan des sacs, bijoux et accessoires en pagne, cousus à la main en petites séries.`)
-  const [phone, setPhone] = useState(shopExample.phone)
+  const [about, setAbout] = useState(`${proto.shopName} fabrique à ${shopExample.city} des sacs, bijoux et accessoires en pagne, cousus à la main en petites séries.`)
+  const [phone, setPhone] = useState(formatPhone(shopExample.phone))
   const [address, setAddress] = useState(shopExample.address)
   const [hours, setHours] = useState(shopExample.hours)
   const [unpublish, setUnpublish] = useState(false)
@@ -140,25 +141,28 @@ export function AppearancePage() {
         </Card>
       </div>
 
-      {/* Accueil de la boutique */}
+      {/* Accueil : phrase et publicités */}
       <Card>
         <CardHeader>
-          <CardTitle>Accueil de la boutique</CardTitle>
-          <CardDescription>La grande image et la phrase que vos clients voient en arrivant.</CardDescription>
+          <CardTitle>Phrase d’accueil</CardTitle>
+          <CardDescription>Affichée en bas de chaque page et dans les résultats de recherche.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5 lg:grid-cols-2">
+        <CardContent>
           <Field>
-            <FieldLabel htmlFor="ap-banner">Bannière</FieldLabel>
-            <ImageUploader value={banner} onChange={setBanner} max={1} inputId="ap-banner" />
-            <FieldDescription>Format paysage, 1600 × 900 pixels de préférence.</FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="ap-tagline">Phrase d’accueil</FieldLabel>
-            <Textarea id="ap-tagline" rows={3} maxLength={120} value={tagline} onChange={(e) => setTagline(e.target.value)} />
+            <FieldLabel htmlFor="ap-tagline" className="sr-only">Phrase d’accueil</FieldLabel>
+            <Textarea id="ap-tagline" rows={2} maxLength={120} value={tagline} onChange={(e) => setTagline(e.target.value)} />
             <FieldDescription className="flex justify-between"><span>Ce que vous vendez, en une phrase.</span><span className="tabular">{tagline.length} / 120</span></FieldDescription>
           </Field>
         </CardContent>
       </Card>
+
+      <section aria-labelledby="ads-title" className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1 pt-2">
+          <h2 id="ads-title" className="text-lg font-semibold tracking-tight">Publicités de la boutique</h2>
+          <p className="text-sm text-muted-foreground">Vos propres promotions, sur chaque modèle. Les changements sont visibles tout de suite dans l’aperçu.</p>
+        </div>
+        <AdsEditor />
+      </section>
 
       {/* Pages */}
       <div className="grid gap-5 lg:grid-cols-2">
@@ -183,7 +187,7 @@ export function AppearancePage() {
             <Field>
               <FieldLabel htmlFor="ap-phone">Téléphone et WhatsApp</FieldLabel>
               <InputGroup className="h-11 rounded-lg bg-card md:h-9">
-                <InputGroupAddon><InputGroupText>+225</InputGroupText></InputGroupAddon>
+                <InputGroupAddon><InputGroupText>+{getCountry().dial}</InputGroupText></InputGroupAddon>
                 <InputGroupInput id="ap-phone" type="tel" className="tabular" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </InputGroup>
             </Field>

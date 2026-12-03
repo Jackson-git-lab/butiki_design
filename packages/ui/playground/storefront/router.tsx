@@ -5,6 +5,7 @@ import { AccountPage } from "./account"
 import { CartPage } from "./cart"
 import { CheckoutDeliveryPage, CheckoutPaymentPage } from "./checkout"
 import { CollectionPage } from "./collection"
+import { FavoritesPage } from "./favorites"
 import { StoreHomePage } from "./home"
 import { AboutPage, ComingSoonPage, ContactPage, PolicyPage, TrackingPage } from "./pages"
 import { PaymentPage, type PayState } from "./payment"
@@ -35,6 +36,8 @@ export function storefrontRoute(path: string, query: string, shopName: string): 
       const cat = id ? decodeURIComponent(id) : null
       return { title: cat ?? "Tous les produits", page: <CollectionPage key={`${cat}?${query}`} category={cat} query={params} /> }
     }
+    case "favoris":
+      return { title: "Mes favoris", page: <FavoritesPage /> }
     case "compte":
       return { title: "Mon compte", page: <AccountPage back={params.get("retour")} /> }
     case "livraison-retours":

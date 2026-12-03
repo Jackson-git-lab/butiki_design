@@ -13,11 +13,12 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "..
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/components/ui/select"
 import { Switch } from "../../src/components/ui/switch"
 import { PageHeader } from "../../src/components/commerce"
+import { shopExample } from "../data"
 import { setProto, useProto } from "../store"
 import { ExampleNotice } from "./shared"
+import { formatPhone, getCountry, intlPhone, phoneError } from "../../src/lib/countries"
 
-const NB = " "
-const spaced = (v: string) => v.replace(/\D+/g, "").slice(0, 10).replace(/(\d{2})(?=\d)/g, "$1 ")
+const spaced = (v: string) => formatPhone(v)
 
 /** Paramètres : boutique, notifications, équipe (offres Pro et Business), compte. */
 export function SettingsPage() {
@@ -72,9 +73,9 @@ export function SettingsPage() {
               </Select>
             </Field>
             <Field>
-              <FieldLabel htmlFor="st-currency">Monnaie</FieldLabel>
-              <Input id="st-currency" value="Franc CFA (FCFA)" readOnly aria-readonly className="text-muted-foreground" />
-              <FieldDescription>Prix sans décimales, comme sur le marché.</FieldDescription>
+              <FieldLabel htmlFor="st-currency">Pays et monnaie</FieldLabel>
+              <Input id="st-currency" value={`${getCountry().name}, ${getCountry().currencyLabel}`} readOnly aria-readonly className="text-muted-foreground" />
+              <FieldDescription>Choisi à la création. Pour changer de pays, contactez l’assistance.</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="st-email">E-mail pour les factures</FieldLabel>
@@ -136,7 +137,7 @@ export function SettingsPage() {
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-medium">{m.name}</span>
-                <span className="text-sm text-muted-foreground tabular">+225 {m.phone}</span>
+                <span className="text-sm text-muted-foreground tabular">{intlPhone(m.phone)}</span>
               </span>
               {m.status === "invité" ? <Badge variant="info">Invitation envoyée</Badge> : <Badge variant="neutral">{m.role}</Badge>}
               {m.role === "Employé" && (
@@ -171,7 +172,7 @@ export function SettingsPage() {
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col text-sm">
             <span className="font-medium">Commerçant exemple, propriétaire</span>
-            <span className="text-muted-foreground tabular">+225 07 00 00 00 00</span>
+            <span className="text-muted-foreground tabular">{intlPhone(shopExample.phone)}</span>
           </div>
           <Button asChild variant="outline">
             <a href="#/site">Se déconnecter</a>
@@ -192,7 +193,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
   const digits = phone.replace(/\D/g, "")
   const errors = {
     name: name.trim().length < 2 ? "Indiquez le nom de l’employé." : null,
-    phone: digits.length !== 10 ? "Le numéro doit avoir 10 chiffres." : proto.team.some((m) => m.phone.replace(/\D/g, "") === digits) ? "Ce numéro fait déjà partie de l’équipe." : null,
+    phone: phoneError(digits) ? phoneError(digits) : proto.team.some((m) => m.phone.replace(/\D/g, "") === digits) ? "Ce numéro fait déjà partie de l’équipe." : null,
   }
   return (
     <Dialog
@@ -219,7 +220,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             setTried(true)
             if (errors.name || errors.phone) return
             setProto({ team: [...proto.team, { name: name.trim(), phone: spaced(digits), role: "Employé", status: "invité" }] })
-            toast.success("Invitation envoyée", { description: `SMS envoyé au +225${NB}${spaced(digits)}.` })
+            toast.success("Invitation envoyée", { description: `SMS envoyé au ${intlPhone(digits)}.` })
             onOpenChange(false)
             setName("")
             setPhone("")
@@ -235,7 +236,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             <Field data-invalid={(tried && !!errors.phone) || undefined}>
               <FieldLabel htmlFor="inv-phone">Téléphone</FieldLabel>
               <InputGroup className="h-11 rounded-lg bg-card md:h-9">
-                <InputGroupAddon><InputGroupText>+225</InputGroupText></InputGroupAddon>
+                <InputGroupAddon><InputGroupText>+{getCountry().dial}</InputGroupText></InputGroupAddon>
                 <InputGroupInput id="inv-phone" type="tel" inputMode="numeric" className="tabular" value={spaced(phone)} onChange={(e) => setPhone(e.target.value)} aria-invalid={(tried && !!errors.phone) || undefined} />
               </InputGroup>
               {tried && errors.phone && <FieldError>{errors.phone}</FieldError>}

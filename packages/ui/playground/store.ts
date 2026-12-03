@@ -3,7 +3,7 @@
  * Rien n'est envoyé à un serveur : tout revient à zéro au rechargement de la page.
  */
 import { useSyncExternalStore } from "react"
-import { promosExample, shopExample, teamExample, zonesExample, type DeliveryZone, type PromoCode, type TeamMember } from "./data"
+import { applyCountry, DEMO_SLIDES, DEMO_TICKER, DEMO_TILES, promosExample, shopExample, teamExample, zonesExample, type AdSlide, type AdTile, type DeliveryZone, type PromoCode, type TeamMember, type TemplateId } from "./data"
 
 export type PlanId = "essentiel" | "pro" | "business"
 /** Connexion d'un compte marchand du commerçant (Butiki ne détient jamais l'argent). */
@@ -44,6 +44,8 @@ export interface PlacedOrder {
 }
 
 export interface ProtoState {
+  /** Pays de la boutique (code ISO) : indicatif, numéros, devise, villes. */
+  country: string
   shopName: string
   /** Couleur des boutons de la boutique, choisie à la création. */
   shopColor: string
@@ -67,16 +69,25 @@ export interface ProtoState {
   deliverySet: boolean
   promos: PromoCode[]
   team: TeamMember[]
-  template: "mode" | "alimentation" | "general"
+  template: TemplateId
+  /** Publicités de l'accueil : carrousel, emplacements, bandeau défilant. */
+  ads: { slides: AdSlide[]; tiles: AdTile[]; ticker: string[]; edited: boolean }
+  /** Vente flash : fin du compte à rebours (horodatage) ; null = pas de vente flash. */
+  flashEndsAt: number | null
   tagline: string
   /* Côté client de la boutique */
   /** Code promo saisi dans le panier. */
   promo: string | null
   /** Client connecté à son compte (facultatif : on peut commander en invité). */
   account: { name: string; phone: string } | null
+  /** Produits mis en favori par le client (sur son téléphone). */
+  favorites: string[]
+  /** Produits vus récemment, du plus récent au plus ancien. */
+  viewed: string[]
 }
 
 let state: ProtoState = {
+  country: "CI",
   shopName: "Boutique exemple",
   shopColor: "#3a2fa8",
   plan: null,
@@ -96,13 +107,26 @@ let state: ProtoState = {
   promos: promosExample,
   team: teamExample,
   template: "mode",
+  ads: { slides: DEMO_SLIDES.mode, tiles: DEMO_TILES, ticker: DEMO_TICKER, edited: false },
+  flashEndsAt: Date.now() + (2 * 24 + 14) * 3600 * 1000,
   tagline: shopExample.tagline,
   promo: null,
   account: null,
+  favorites: [],
+  viewed: [],
 }
 const listeners = new Set<() => void>()
 
 export function setProto(patch: Partial<ProtoState>) {
+  // Changer de pays change aussi les zones de livraison d'exemple et vide le panier.
+  if (patch.country && patch.country !== state.country) {
+    applyCountry(patch.country)
+    patch = { zones: zonesExample, team: teamExample, cart: [], delivery: null, order: null, promo: null, ...patch }
+  }
+  // Changer de modèle remplace les bannières d'exemple, tant que le commerçant ne les a pas modifiées.
+  if (patch.template && patch.template !== state.template && !state.ads.edited && !patch.ads) {
+    patch = { ...patch, ads: { ...state.ads, slides: DEMO_SLIDES[patch.template] } }
+  }
   state = { ...state, ...patch }
   listeners.forEach((l) => l())
 }
@@ -140,3 +164,15 @@ export function setLineQty(key: string, qty: number) {
 }
 
 export const cartCount = (cart: CartLine[]) => cart.reduce((n, l) => n + l.qty, 0)
+
+export function toggleFavorite(id: string) {
+  setProto({ favorites: state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : [id, ...state.favorites] })
+}
+
+export function markViewed(id: string) {
+  if (state.viewed[0] === id) return
+  setProto({ viewed: [id, ...state.viewed.filter((x) => x !== id)].slice(0, 12) })
+}
+
+// Raccourci pour les tests automatisés du prototype (jamais dans le produit).
+if ((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV) (window as unknown as { __butiki: unknown }).__butiki = { setProto }
