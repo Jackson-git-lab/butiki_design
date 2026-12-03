@@ -26,7 +26,7 @@ const NB = " "
 const NNB = " "
 const focusRing = "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
 
-function SitePage({ children }: { children: ReactNode }) {
+export function SitePage({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip bg-background">
       <Header />
@@ -549,8 +549,13 @@ function Cgu() {
       <LegalSection title="2. Le service">
         <p>Butiki fournit l’outil{NB}: la boutique, le catalogue, la gestion des commandes et la connexion aux moyens de paiement. Butiki n’est pas le vendeur des produits proposés dans les boutiques. Chaque Commerçant vend en son nom et reste seul responsable de ses produits, de ses prix, de ses livraisons et de ses relations avec ses clients.</p>
       </LegalSection>
-      <LegalSection title="3. Compte">
-        <p>Le compte est créé avec un numéro de téléphone vérifié par un code envoyé par SMS. Le Commerçant garde ce code confidentiel et reste responsable des actions faites depuis son compte, y compris par les employés qu’il invite.</p>
+      <LegalSection title="3. Compte et signature électronique">
+        <ul>
+          <li>Le compte se crée avec Google, avec une adresse e-mail ou avec un numéro de téléphone, chacun confirmé par un code à usage unique. Le numéro de téléphone du Commerçant est toujours vérifié par SMS. Un numéro ne peut ouvrir qu’un seul essai gratuit.</li>
+          <li>Le Commerçant garde ses codes confidentiels et reste responsable des actions faites depuis son compte, y compris par les employés qu’il invite. La validation en deux étapes est obligatoire pour encaisser en ligne.</li>
+          <li>En acceptant ces conditions depuis son compte vérifié, le Commerçant les signe électroniquement. Ce procédé l’identifie et reste lié à la version acceptée, dont la date et la version sont conservées (loi n°{NB}2013-546 du 30 juillet 2013, article{NB}36).</li>
+          <li>Personne n’est obligé de signer électroniquement (article{NB}39){NB}: le Commerçant peut demander une version papier à signer en écrivant à <Todo>adresse de contact</Todo>.</li>
+        </ul>
       </LegalSection>
       <LegalSection title="4. Essai, offres et paiement de l’abonnement">
         <ul>
@@ -564,11 +569,20 @@ function Cgu() {
         <p>Les paiements des clients sont encaissés directement sur les comptes que le Commerçant ouvre lui-même auprès de Wave ou d’un prestataire de paiement par carte. Butiki ne reçoit, ne détient et ne reverse aucun fonds. Les frais de ces prestataires sont fixés par leurs propres conditions. Les remboursements sont faits depuis le compte du Commerçant.</p>
       </LegalSection>
       <LegalSection title="6. Obligations du Commerçant">
+        <p>Le Commerçant vend en son nom. Il respecte la loi n°{NB}2013-546 du 30 juillet 2013 relative aux transactions électroniques, ainsi que ses obligations fiscales et commerciales. Butiki lui fournit les outils correspondants{NB}:</p>
         <ul>
-          <li>Respecter la réglementation applicable à son activité, notamment la loi n°{NB}2013-546 du 30 juillet 2013 relative aux transactions électroniques, et ses obligations fiscales et commerciales.</li>
-          <li>Afficher des informations exactes sur ses produits, ses prix dans la monnaie de son pays et ses conditions de livraison et de retour.</li>
+          <li><span className="font-medium">Son identité (article{NB}5)</span>{NB}: nom ou raison sociale, adresse, e-mail et téléphone, et s’il y a lieu RCCM, capital et compte contribuable. Il les renseigne dans «{NB}Informations légales{NB}»{NB}; ils s’affichent dans la page «{NB}Conditions de vente{NB}» de sa boutique. La boutique ne peut pas être publiée sans eux.</li>
+          <li><span className="font-medium">Des prix clairs (article{NB}6)</span>{NB}: dans la monnaie de son pays, en indiquant si les taxes sont comprises. Les frais de livraison s’affichent avant la confirmation.</li>
+          <li><span className="font-medium">La bonne exécution des commandes (article{NB}7)</span>{NB}: le Commerçant en est responsable envers son client, y compris lorsqu’il confie la livraison à un tiers.</li>
+          <li><span className="font-medium">Des publicités identifiables (articles{NB}10 et{NB}11)</span>{NB}: bannières et offres au nom de la boutique, avec les conditions des promotions affichées clairement.</li>
+          <li><span className="font-medium">Des messages consentis (articles{NB}14 et{NB}15)</span>{NB}: pas d’offre par SMS, WhatsApp ou e-mail sans l’accord préalable du client, et toujours un moyen gratuit d’arrêter (STOP).</li>
+          <li><span className="font-medium">Une commande en étapes (articles{NB}21 et{NB}22)</span>{NB}: le client voit le récapitulatif et le total, peut corriger avant de confirmer, puis reçoit un accusé de réception par SMS.</li>
           <li>Ne pas proposer de produits interdits par la loi ou par la liste publiée par Butiki (médicaments sans autorisation, contrefaçons, armes, etc.).</li>
         </ul>
+        <p className="text-sm text-muted-foreground">Pour information, la loi punit le non-respect de ses articles{NB}5 à{NB}11 et{NB}14 d’un emprisonnement d’un à cinq ans et d’une amende de 1{NB}000{NB}000 à 10{NB}000{NB}000{NB}FCFA, ou de l’une de ces peines (articles{NB}13 et{NB}14).</p>
+      </LegalSection>
+      <LegalSection title="6 bis. Vérification et lutte contre la fraude">
+        <p>Pour encaisser en ligne, le Commerçant fait vérifier son identité (pièce officielle et photo du visage). Butiki analyse les signaux de risque, peut demander des justificatifs, suspendre le paiement en ligne ou la boutique, et traite les signalements des clients. «{NB}Vendeur vérifié par Butiki{NB}» n’est affiché qu’après une vérification réussie.</p>
       </LegalSection>
       <LegalSection title="7. Modération et suspension">
         <p>Butiki peut retirer un produit interdit ou suspendre une boutique en cas de manquement grave ou répété. Le Commerçant est prévenu, avec le motif. Les données ne sont pas supprimées du fait d’une suspension.</p>
@@ -579,11 +593,22 @@ function Cgu() {
       <LegalSection title="9. Données personnelles">
         <p>Le traitement des données personnelles est décrit dans la <a href="#/site/confidentialite" className="font-medium text-primary-ink underline-offset-2 hover:underline">politique de confidentialité</a>.</p>
       </LegalSection>
-      <LegalSection title="10. Résiliation">
-        <p>Le Commerçant peut arrêter son abonnement à tout moment. Il peut exporter ses produits et ses commandes avant la fermeture de son compte. <Todo>durée de conservation après résiliation</Todo></p>
+      <LegalSection title="10. Conservation des commandes">
+        <p>Les commandes, leurs accusés de réception et les factures d’abonnement sont conservés dix ans sous une forme qui ne peut pas être modifiée, avec leur date et leur origine, et restent consultables (loi n°{NB}2013-546, article{NB}40).</p>
       </LegalSection>
-      <LegalSection title="11. Droit applicable">
-        <p>Ces conditions sont soumises au droit ivoirien. <Todo>juridiction compétente et procédure de règlement amiable</Todo></p>
+      <LegalSection title="11. Résiliation">
+        <p>Le Commerçant peut arrêter son abonnement à tout moment. Il peut exporter ses produits et ses commandes avant la fermeture de son compte. Les documents soumis à l’article{NB}40 restent conservés pendant leur durée légale. <Todo>durée de conservation des autres données après résiliation</Todo></p>
+      </LegalSection>
+      <LegalSection title="12. Droit applicable">
+        <p>Ces conditions sont soumises au droit ivoirien. Les ventes faites dans les boutiques relèvent du droit ivoirien dès que le vendeur ou l’acheteur est établi ou réside en Côte d’Ivoire (articles{NB}8 et{NB}9). Dans les autres pays, la loi locale s’applique{NB}: <Todo>adaptation pays par pays (par exemple, loi sénégalaise n°{NB}2008-08 sur les transactions électroniques)</Todo>. <Todo>juridiction compétente et procédure de règlement amiable</Todo></p>
+      </LegalSection>
+      <LegalSection title="Textes de référence">
+        <ul>
+          <li>Loi n°{NB}2013-546 du 30 juillet 2013 relative aux transactions électroniques, en particulier les chapitres{NB}III (commerce électronique), IV (publicité), V (contrat), VII (sécurisation et signature électronique, articles{NB}36 à{NB}39) et VIII (archivage).</li>
+          <li>Décret n°{NB}2014-106 du 12 mars 2014 sur l’écrit et la signature sous forme électronique.</li>
+          <li>Loi n°{NB}2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel.</li>
+        </ul>
+        <p className="text-sm text-muted-foreground">Textes consultés sur loidici.biz et sur la copie de la loi publiée par l’ONUDC. À vérifier avec le Journal officiel.</p>
       </LegalSection>
       <p className="text-sm text-muted-foreground">Version projet du 3 décembre 2026.</p>
     </>
@@ -612,6 +637,7 @@ function Privacy() {
           <li>Fournir le service{NB}: créer la boutique, prendre et suivre les commandes, envoyer les SMS de confirmation et de suivi.</li>
           <li>Facturer l’abonnement et respecter les obligations comptables et fiscales.</li>
           <li>Assurer la sécurité du service et lutter contre la fraude.</li>
+          <li>Envoyer des offres par SMS, WhatsApp ou e-mail seulement avec votre accord préalable, avec un moyen gratuit d’arrêter (loi n°{NB}2013-546, articles{NB}14 et{NB}15).</li>
         </ul>
         <p>Les données ne sont ni vendues ni louées.</p>
       </LegalSection>
@@ -619,7 +645,12 @@ function Privacy() {
         <p>Le Commerçant pour les commandes de sa boutique, les prestataires techniques strictement nécessaires (hébergement, envoi de SMS, paiements), et les autorités lorsque la loi l’exige. <Todo>liste des sous-traitants et pays d’hébergement{NB}; encadrement des transferts hors de Côte d’Ivoire</Todo></p>
       </LegalSection>
       <LegalSection title="5. Durée de conservation">
-        <p><Todo>durées par catégorie de données, notamment les factures selon la réglementation fiscale</Todo></p>
+        <ul>
+          <li>Commandes, accusés de réception et factures{NB}: dix ans, sans modification possible (loi n°{NB}2013-546, article{NB}40).</li>
+          <li>Compte du Commerçant{NB}: tant qu’il est ouvert, puis <Todo>durée après fermeture</Todo>.</li>
+          <li>Documents de vérification d’identité{NB}: <Todo>durée, à fixer avec le juriste et l’ARTCI</Todo>.</li>
+          <li>Journaux de connexion et de sécurité{NB}: <Todo>durée</Todo>.</li>
+        </ul>
       </LegalSection>
       <LegalSection title="6. Vos droits">
         <p>Vous pouvez demander l’accès à vos données, leur rectification, leur suppression, et vous opposer à leur traitement pour un motif légitime. Écrivez à <Todo>adresse de contact pour les données personnelles</Todo>. Vous pouvez aussi saisir l’ARTCI.</p>
@@ -653,7 +684,7 @@ function Mentions() {
         <p>Butiki et son logo sont des marques de <Todo>société</Todo> <Todo>numéro de dépôt OAPI</Todo>. Wave et Visa sont des marques de leurs propriétaires respectifs. Butiki n’est ni partenaire ni affilié à ces sociétés{NB}; il se connecte aux comptes que les Commerçants ouvrent eux-mêmes.</p>
       </LegalSection>
       <LegalSection title="Boutiques">
-        <p>Chaque boutique est éditée par son Commerçant, qui en est responsable et doit y afficher ses propres informations légales.</p>
+        <p>Chaque boutique est éditée par son Commerçant, qui en est responsable. Ses informations légales (nom ou raison sociale, adresse, e-mail, téléphone, et s’il y a lieu RCCM) figurent dans la page «{NB}Conditions de vente{NB}» de sa boutique, comme le demande l’article{NB}5 de la loi n°{NB}2013-546.</p>
       </LegalSection>
       <p className="text-sm text-muted-foreground">Version projet du 3 décembre 2026.</p>
     </>

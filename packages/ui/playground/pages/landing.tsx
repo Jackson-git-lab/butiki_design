@@ -60,6 +60,7 @@ const NAV: Array<{ to: string; label: string; href?: string; mobileOnly?: boolea
   { to: "modeles", label: "Modèles" },
   { to: "paiements", label: "Paiements" },
   { to: "securite", label: "Sécurité" },
+  { to: "exemples", label: "Exemples", href: "#/site/exemples" },
   { to: "tarifs", label: "Tarifs", href: "#/site/tarifs" },
   { to: "aide", label: "Aide", href: "#/site/aide" },
 ]
@@ -129,7 +130,6 @@ export function Header() {
                 </SectionLink>
               ),
             )}
-            <a href="#/boutique" className={cn("flex min-h-12 items-center rounded-xl px-3 text-lg hover:bg-accent", focusRing)}>Boutique d’exemple</a>
             <div className="my-2 h-px bg-border/70" />
             <a href="#/connexion" className={cn("flex min-h-12 items-center rounded-xl px-3 text-base text-muted-foreground hover:bg-accent", focusRing)}>Se connecter</a>
             <div className="flex items-center justify-between px-3 py-2 text-base text-muted-foreground">
@@ -272,7 +272,7 @@ export function LandingPage({ section }: { section: string | null }) {
                 <a href="#/bienvenue">Créer ma boutique</a>
               </Button>
               <Button asChild size="lg" variant="ghost" className="h-13 rounded-full px-6 text-base">
-                <a href="#/boutique">Voir une boutique d’exemple</a>
+                <a href="#/site/exemples">Voir les boutiques d’exemple</a>
               </Button>
             </div>
             <p className="hero-sub text-sm text-foreground/70">
@@ -497,7 +497,7 @@ export function SiteFooter() {
         <p className="mb-1 font-medium">Produit</p>
         <SectionLink to="fonctionnement" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Comment ça marche</SectionLink>
         <a href="#/site/tarifs" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Tarifs</a>
-        <a href="#/boutique" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
+        <a href="#/site/exemples" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutiques d’exemple</a>
       </nav>
       <nav aria-label="Aide" className="flex flex-col gap-0.5">
         <p className="mb-1 font-medium">Aide</p>

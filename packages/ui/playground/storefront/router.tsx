@@ -11,6 +11,7 @@ import { AboutPage, ComingSoonPage, ContactPage, PolicyPage, TrackingPage } from
 import { PaymentPage, type PayState } from "./payment"
 import { StorefrontProductPage } from "./product"
 import { ReportPage } from "./report"
+import { ConditionsPage } from "./conditions"
 
 const PAY_STATES: PayState[] = ["redirection", "attente", "carte", "reussi", "echoue", "expire"]
 const PAY_TITLES: Record<PayState, string> = {
@@ -37,6 +38,8 @@ export function storefrontRoute(path: string, query: string, shopName: string): 
       const cat = id ? decodeURIComponent(id) : null
       return { title: cat ?? "Tous les produits", page: <CollectionPage key={`${cat}?${query}`} category={cat} query={params} /> }
     }
+    case "conditions":
+      return { title: "Conditions de vente", page: <ConditionsPage /> }
     case "signaler":
       return { title: "Signaler cette boutique", page: <ReportPage /> }
     case "favoris":

@@ -55,7 +55,7 @@ export function Appear({ children, className, delay = 0, as: Tag = "div" }: { ch
 /* --------------------------------- Écrans recomposés --------------------------------- */
 
 /** Fenêtre de navigateur sobre, à la manière d'un Mac. */
-function Browser({ url, children, className }: { url: string; children: ReactNode; className?: string }) {
+export function Browser({ url, children, className }: { url: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn("overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_40px_100px_-30px_rgb(0_0_0/0.45)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_40px_100px_-30px_rgb(0_0_0/0.9)]", className)}>
       <div className="flex h-8 items-center gap-1.5 border-b border-black/5 bg-[#f6f6f6] px-3">
@@ -95,7 +95,7 @@ export function StoreScreen({ template, compact }: { template: TemplateId; compa
         <img src={cfg.img} alt="" className="absolute inset-0 size-full object-cover object-[70%_50%]" />
         <div className={cn("absolute inset-0", cfg.dark ? "bg-gradient-to-r from-black/60 to-transparent" : "bg-gradient-to-r from-white/80 to-transparent")} />
         <div className={cn("absolute bottom-0 left-0 flex flex-col gap-2", compact ? "max-w-[78%] p-3" : "max-w-[65%] p-4", cfg.dark ? "text-white" : "text-[#1d1d1f]")}>
-          <span className={cn("sf-display leading-[1.05]", compact ? "text-[12px] md:text-[14px]" : "text-[22px] md:text-[28px]")}>{cfg.title}</span>
+          <span className={cn("sf-display leading-[1.05]", compact ? "text-[11px] md:text-[13px]" : "text-[22px] md:text-[28px]")}>{cfg.title}</span>
           <span className={cn("sf-btn-r self-start px-3 py-1.5 text-[10px] font-semibold", cfg.dark ? "bg-white text-[#1d1d1f]" : "bg-[#1d1d1f] text-white")}>Découvrir</span>
         </div>
       </div>

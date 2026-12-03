@@ -90,6 +90,7 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Écran | Adresse | Contenu |
 |---|---|---|
 | Site public | `#/site` | Page d'accueil de Butiki pour les commerçants : ouverture en scène (titre, puis la même boutique d'exemple sur ordinateur et téléphone, une seule animation au chargement), les 10 pays Wave, 3 étapes, galerie des 3 modèles sur fond sombre, écran de paiement réel, grille de fonctions, « La confiance au cœur de chaque vente » (Google, vendeurs vérifiés, fausses commandes, signalements), encaissement direct sur le compte du commerçant, fonctions, « Pensé pour ici », 3 offres, questions fréquentes, dernier appel. Aucun témoignage ni chiffre inventé. Les pages Aide et légales (`#/site/cgu`…) sont signalées « à rédiger » |
+| Site : exemples | `#/site/exemples` | Les 3 boutiques de démonstration, marquées « Exemple », sur ordinateur et téléphone, avec « Visiter l'exemple » qui ouvre la boutique dans le bon modèle |
 | Site : tarifs | `#/site/tarifs` | Les 3 offres, tableau comparatif (une offre à la fois sur mobile), questions de facturation |
 | Site : centre d'aide | `#/site/aide`, `#/site/aide/connecter-wave` | Recherche, 6 rubriques, 10 articles pas à pas, contact de l'assistance |
 | Site : textes légaux | `#/site/cgu`, `#/site/confidentialite`, `#/site/mentions` | Projets de textes (loi n° 2013-450 sur les données personnelles, ARTCI, loi n° 2013-546 sur les transactions électroniques), marqués « Projet, pas encore valable » avec les informations à compléter surlignées |
@@ -102,7 +103,8 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Marketing | `#/marketing` | Codes promo (pourcentage, montant, livraison offerte, minimum, limite), partage de la boutique et des produits, référencement (titre, description, aperçu Google, plan du site) |
 | Apparence | `#/apparence` | Publication et dépublication, choix du modèle (Élégance, Marché, Galerie), logo, couleur, phrase d'accueil, **publicités de la boutique** (bannières défilantes avec date de fin, emplacements promo, bandeau défilant, vente flash avec date de fin : ajouter, modifier, masquer, ordonner, supprimer), pages « À propos » et « Contact », adresse Butiki et domaine personnalisé (Pro) |
 | Livraison | `#/livraison` | Zones et frais par commune, livraison offerte dès un montant, retrait à la boutique, paiement à la livraison |
-| Paramètres | `#/parametres` | Boutique, notifications, équipe (employés, offres Pro et Business), **sécurité du compte** : moyens de connexion (Google, e-mail, téléphone vérifié), validation en deux étapes, vérification d'identité (pièce et photo du visage), appareils connectés, activité de connexion avec tentatives refusées, mise en garde contre l'hameçonnage |
+| Messages | `#/messages` | Tous les SMS, WhatsApp et e-mails : à vos clients (accusé de réception obligatoire, paiement, expédition, livraison, code), à vous (nouvelle commande, stock, code, nouvel appareil, identité, fin d'essai, facture d'abonnement en e-mail), offres (seulement avec l'accord du client, STOP). Aperçu, nombre de caractères et de SMS, texte limité à l'alphabet des SMS pour ne pas tripler le coût |
+| Paramètres | `#/parametres` | Boutique, **informations légales du vendeur** (obligatoires pour publier), conditions acceptées (signature électronique), notifications, équipe (employés, offres Pro et Business), **sécurité du compte** : moyens de connexion (Google, e-mail, téléphone vérifié), validation en deux étapes, vérification d'identité (pièce et photo du visage), appareils connectés, activité de connexion avec tentatives refusées, mise en garde contre l'hameçonnage |
 | Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec vues (en vente, brouillons, stock bas, épuisés), recherche, catégories, import CSV (Pro). Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
 | Boutique : cadre | toutes les pages `#/boutique/…` | Bandeau défilant (messages du commerçant et livraison offerte, en pause au survol), en-tête propre à chaque modèle (Élégance : nom centré, transparent sur la bannière ; Marché : grande recherche, ville de livraison, panier avec montant, rangée de rayons ; Galerie : méga-menu « Boutique » avec rayons et emplacements promo), favoris avec pastille, panier qui rebondit à l'ajout, menu latéral avec vignettes, recherche sans accents avec suggestions et rayons, mini-panier avec progression vers la livraison offerte et « Complétez votre panier », pied de page avec inscription aux nouveautés par SMS (accord explicite, STOP pour arrêter) |
 | Boutique : accueil | `#/boutique` | Trois mises en page distinctes, toutes avec des espaces publicitaires. **Élégance** : bannière plein écran en fondu avec zoom lent, nouvelle collection en rangée, bloc éditorial, rayons en grandes images, emplacement promo pleine largeur, vente flash, incontournables. **Marché** : carrousel arrondi et 2 emplacements promo, rayons en pastilles, vente flash, arrivages avec ajout en un geste et sélecteur de quantité, 2 emplacements promo, petits prix. **Galerie** : panneau de bannières avec compteur, mosaïque des rayons, onglets Nouveautés / Promotions, 2 emplacements promo, vente flash, histoire. Partout : vus récemment, engagements, question sur WhatsApp, aperçu rapide. Les brouillons n'y apparaissent pas |
@@ -111,6 +113,7 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Boutique : panier | `#/boutique/panier` | Quantités limitées au stock, retrait d'un article, sous-total, panier vide |
 | Boutique : achat en 3 écrans | `#/boutique/commande`, `#/boutique/commande/paiement`, `#/boutique/paiement?etat=…` | 1. Livraison (nom, téléphone avec l’indicatif du pays, livraison ou retrait, commune, quartier, repère). 2. Paiement (seulement les moyens connectés ; Wave masqué s'il est indisponible). 3. Résultat : ouverture de Wave, attente avec compte à rebours de 15 min et QR code sur ordinateur, carte, réussi, échoué (panier conservé), délai dépassé |
 | Boutique : suivi | `#/boutique/suivi/exemple` | Étapes de la commande, articles, adresse, appeler ou écrire sur WhatsApp |
+| Boutique : conditions de vente | `#/boutique/conditions` | Construites à partir des réglages : le vendeur (art. 5), les prix et la livraison (art. 6), les étapes de commande et l'accusé de réception (art. 21 et 22), le paiement, la responsabilité du vendeur (art. 7), les codes promo et leurs conditions (art. 11), les données et les SMS (art. 14, 15 et 40), le litige (art. 8) |
 | Boutique : signaler | `#/boutique/signaler` | Formulaire envoyé à Butiki (pas à la boutique) : rien reçu, produit différent ou contrefait, usurpation, produit interdit. Rappelle que l'argent va au vendeur et oriente vers Wave ou la banque |
 | Boutique : favoris | `#/boutique/favoris` | Produits gardés sur l'appareil, sans compte obligatoire, état vide avec lien vers la boutique |
 | Boutique : compte client | `#/boutique/compte` | Facultatif : connexion par téléphone et code SMS, commandes, adresse enregistrée. On peut toujours commander en invité |
@@ -123,6 +126,21 @@ Dans la boutique, une barre « Aperçu » rappelle au commerçant qu'il regarde 
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
 Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.
+
+## Conformité juridique (Côte d'Ivoire)
+
+Référence : loi n° 2013-546 du 30 juillet 2013 relative aux transactions électroniques (chapitre VII, articles 36 à 39, sur loidici.biz ; texte complet publié par l'ONUDC). À faire valider par un juriste, et à adapter dans chaque pays.
+
+| Article | Ce que dit la loi | Dans la maquette |
+|---|---|---|
+| 5 | Identité du vendeur accessible en permanence | Paramètres, Informations légales ; page « Conditions de vente » de la boutique ; publication bloquée sans ces informations |
+| 6 | Prix clairs, taxes et livraison précisées | « Taxes comprises, livraison en plus » sur chaque fiche ; frais par commune dans les conditions |
+| 7 | Vendeur responsable de plein droit, même avec un livreur | Conditions de vente et CGU |
+| 10, 11 | Publicité identifiable, conditions des promotions accessibles | Champ « Conditions de l'offre » des bannières, affiché sous la bannière ; codes promo dans les conditions |
+| 14, 15 | Pas d'offre par SMS sans accord préalable, STOP gratuit | Case décochée au paiement, inscription aux nouveautés, onglet Offres des Messages |
+| 21, 22 | Étapes de la commande, correction possible, accusé de réception | Récapitulatif et « Modifier » avant de payer, phrase d'acceptation des conditions, SMS « Commande enregistrée » obligatoire |
+| 36 à 39 | Signature électronique : procédé fiable d'identification ; personne n'est obligé de signer électroniquement | Acceptation des CGU depuis un compte vérifié, version et date conservées (Paramètres) ; version papier sur demande |
+| 40 | Conservation dix ans, sans modification | CGU, confidentialité, conditions de vente, facture |
 
 ## Comptes et lutte contre la fraude
 

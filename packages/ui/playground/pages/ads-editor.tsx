@@ -265,6 +265,13 @@ function DraftForm({ draft, onCancel, onSave }: { draft: Draft; onCancel: () => 
         </fieldset>
         {slide && (
           <Field>
+            <FieldLabel htmlFor="ad-terms">Conditions de l’offre (si c’est une promotion)</FieldLabel>
+            <Input id="ad-terms" value={v.terms ?? ""} maxLength={140} onChange={(e) => set({ terms: e.target.value || undefined })} placeholder="Ex. : dès 10 000 FCFA d’achat, un code par commande" />
+            <FieldDescription>La loi demande que les conditions d’une promotion soient claires et faciles à trouver (n°{NB}2013-546, article{NB}11).</FieldDescription>
+          </Field>
+        )}
+        {slide && (
+          <Field>
             <FieldLabel htmlFor="ad-until">Fin de la diffusion (facultatif)</FieldLabel>
             <Input id="ad-until" type="date" min={today()} value={v.until ?? ""} onChange={(e) => set({ until: e.target.value || null })} />
             <FieldDescription>Après cette date, la bannière disparaît d’elle-même.</FieldDescription>

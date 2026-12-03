@@ -17,6 +17,7 @@ import { shopExample } from "../data"
 import { setProto, useProto } from "../store"
 import { ExampleNotice } from "./shared"
 import { SecuritySection } from "./security"
+import { LegalInfoCard, TermsCard } from "./legal-info"
 import { formatPhone, getCountry, intlPhone, phoneError } from "../../src/lib/countries"
 
 const spaced = (v: string) => formatPhone(v)
@@ -28,8 +29,10 @@ export function SettingsPage() {
   const [invite, setInvite] = useState(false)
   // « Sécurité du compte » depuis le menu du compte : on fait défiler jusqu'à la section.
   useEffect(() => {
-    if (!window.location.hash.includes("onglet=securite")) return
-    const t = window.setTimeout(() => document.getElementById("securite")?.scrollIntoView({ block: "start" }), 60)
+    const tab = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("onglet")
+    const id = tab === "securite" ? "securite" : tab === "legal" ? "informations-legales" : null
+    if (!id) return
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 60)
     return () => window.clearTimeout(t)
   }, [])
   const teamAllowed = proto.plan === "pro" || proto.plan === "business" || proto.plan === null
@@ -95,10 +98,14 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      <LegalInfoCard />
+
       <Card className="gap-0 pb-0">
         <CardHeader className="pb-4">
           <CardTitle>Notifications</CardTitle>
-          <CardDescription>Ce que Butiki vous envoie sur votre téléphone.</CardDescription>
+          <CardDescription>
+            Ce que Butiki vous envoie sur votre téléphone. <a href="#/messages" className="inline-flex min-h-6 items-center font-medium text-primary-ink underline-offset-2 hover:underline">Voir tous les messages</a>
+          </CardDescription>
         </CardHeader>
         <ul className="border-t border-border/70">
           {notif.map((n) => (
@@ -170,6 +177,8 @@ export function SettingsPage() {
           </p>
         )}
       </Card>
+
+      <TermsCard />
 
       <SecuritySection />
 

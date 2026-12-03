@@ -13,6 +13,7 @@ import { Spinner } from "../../src/components/ui/spinner"
 import { PageHeader } from "../../src/components/commerce"
 import { cn, formatFCFA } from "../../src/lib/utils"
 import { PLANS, TRIAL_DAYS_LEFT, type Plan } from "../data"
+import { legalComplete } from "./legal-info"
 import { setProto, useProto } from "../store"
 
 const NB = " "
@@ -115,7 +116,21 @@ function SubscribeDialog({ plan, onClose }: { plan: Plan; onClose: () => void })
   return (
     <Dialog open onOpenChange={(o) => !o && step !== "waiting" && onClose()}>
       <DialogContent className="sm:max-w-md" showCloseButton={step !== "waiting"}>
-        {step === "choose" && (
+        {step === "choose" && firstTime && !legalComplete(proto.legal) && (
+          <>
+            <DialogHeader>
+              <DialogTitle>Avant d’ouvrir votre boutique</DialogTitle>
+              <DialogDescription>
+                La loi sur les transactions électroniques (n°{"\u00a0"}2013-546, article{"\u00a0"}5) oblige à afficher l’identité du vendeur{"\u00a0"}: nom ou raison sociale, adresse, e-mail et téléphone. Complétez-les, puis revenez choisir votre offre.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={onClose}>Plus tard</Button>
+              <Button asChild><a href="#/parametres?onglet=legal" onClick={onClose}>Compléter mes informations</a></Button>
+            </DialogFooter>
+          </>
+        )}
+        {step === "choose" && (!firstTime || legalComplete(proto.legal)) && (
           <>
             <DialogHeader>
               <DialogTitle>Offre {plan.name}</DialogTitle>

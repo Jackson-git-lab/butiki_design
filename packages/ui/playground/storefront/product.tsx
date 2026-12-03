@@ -24,12 +24,14 @@ import { collectionHref, NB, StoreFrame, visibleProducts } from "./frame"
 import { FavoriteButton, OptionPicker, ProductRail, QuickView, RecentlyViewed, SectionHead } from "./cards"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "../../src/components/ui/dialog"
 import { cn } from "../../src/lib/utils"
+import { useTaxLabel } from "./conditions"
 import type { ExampleProduct } from "../data"
 import { waHref } from "../../src/lib/countries"
 
 /** Page produit vue par un client de la boutique : galerie, options, panier, détails. */
 export function StorefrontProductPage({ id }: { id: string }) {
   const proto = useProto()
+  const taxLabel = useTaxLabel()
   const product = products.find((p) => p.id === id)
   const [choice, setChoice] = useState<Record<string, string>>(() => Object.fromEntries((product?.options ?? []).map((o) => [o.name, o.values[0] ?? ""])))
   const [qty, setQty] = useState(1)
@@ -130,6 +132,9 @@ export function StorefrontProductPage({ id }: { id: string }) {
                   </>
                 )}
               </div>
+              <p className="text-xs text-muted-foreground">
+                {taxLabel}, livraison en plus. <a href="#/boutique/conditions" className="underline underline-offset-2">Conditions de vente</a>
+              </p>
               <StockLine soldOut={soldOut} few={few} stock={product.stock} />
             </div>
 

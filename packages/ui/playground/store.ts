@@ -56,7 +56,28 @@ export interface Session {
 /** Vérification d'identité du commerçant, demandée avant d'encaisser en ligne. */
 export type KycState = "aucune" | "examen" | "verifiee" | "refusee"
 
+/** Informations que la loi oblige le vendeur à afficher (loi ivoirienne n° 2013-546, art. 5 et 6). */
+export interface SellerLegal {
+  /** Nom du commerçant ou raison sociale. */
+  name: string
+  address: string
+  email: string
+  phone: string
+  /** Facultatifs : seulement pour une entreprise immatriculée ou assujettie à la TVA. */
+  rccm: string
+  ncc: string
+  capital: string
+  /** Les prix affichés incluent les taxes. */
+  taxesIncluded: boolean
+}
+
 export interface ProtoState {
+  /** Notifications déjà lues par le commerçant. */
+  notifRead: string[]
+  /** Informations légales du vendeur ; null tant qu'elles ne sont pas remplies. */
+  legal: SellerLegal | null
+  /** Acceptation des conditions d'utilisation (signature électronique simple, art. 36) : version et date. */
+  termsAccepted: { version: string; at: string; via: string } | null
   /** Commerçant connecté. */
   session: Session | null
   /** Validation en deux étapes : par application d'authentification, par SMS, ou désactivée. */
@@ -107,6 +128,9 @@ export interface ProtoState {
 }
 
 let state: ProtoState = {
+  notifRead: [],
+  legal: null,
+  termsAccepted: { version: "projet du 3 décembre 2026", at: "20 nov. 2026 à 10\u00a0h\u00a014", via: "compte Google vérifié" },
   session: { provider: "google", name: "Commerçant exemple", email: "commercant.exemple@gmail.com", phone: shopExample.phone, phoneVerified: true },
   twoStep: null,
   kyc: "aucune",

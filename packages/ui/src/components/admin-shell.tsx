@@ -48,6 +48,8 @@ export interface AdminShellProps {
   current: string
   shop: { name: string; url?: string; color?: string; href?: string; live?: boolean }
   user: { name: string; initials: string; email?: string | null; via?: string }
+  /** Centre de notifications (cloche de la barre du haut). */
+  notifications?: { items: ShellNotification[]; onOpen?: (id: string) => void; onReadAll: () => void }
   /** Lien vers la sécurité du compte et action de déconnexion. */
   account?: { securityHref: string; onSignOut: () => void }
   onSearch?: () => void
@@ -65,7 +67,18 @@ export interface AdminShellProps {
  *   barre du haut translucide avec la recherche au centre (⌘K).
  * - Mobile : barre d'onglets en bas (pouces), « Plus » ouvre le menu complet en feuille.
  */
-export function AdminShell({ nav, current, shop, user, account, onSearch, footer, banner, navLabel = "Menu de la boutique", children }: AdminShellProps) {
+export interface ShellNotification {
+  id: string
+  icon: IconSvgElement
+  tone?: string
+  title: string
+  text: string
+  when: string
+  href: string
+  unread: boolean
+}
+
+export function AdminShell({ nav, current, shop, user, account, notifications, onSearch, footer, banner, navLabel = "Menu de la boutique", children }: AdminShellProps) {
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0 print:hidden">
@@ -122,7 +135,7 @@ export function AdminShell({ nav, current, shop, user, account, onSearch, footer
       </Sidebar>
 
       <SidebarInset className="min-w-0 bg-background">
-        <TopBar user={user} account={account} onSearch={onSearch} />
+        <TopBar user={user} account={account} notifications={notifications} onSearch={onSearch} />
         {banner}
         <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-12">{children}</main>
         <BottomTabs nav={nav} current={current} />
@@ -144,7 +157,8 @@ function NavLink({ item, active }: { item: ShellNavItem; active: boolean }) {
   )
 }
 
-function TopBar({ user, account, onSearch }: Pick<AdminShellProps, "user" | "account" | "onSearch">) {
+function TopBar({ user, account, notifications, onSearch }: Pick<AdminShellProps, "user" | "account" | "notifications" | "onSearch">) {
+  const unread = notifications?.items.filter((n) => n.unread).length ?? 0
   return (
     <header className="sticky top-0 z-20 border-b print:hidden border-border/60 bg-background/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-background">
       <div className="mx-auto flex h-14 w-full max-w-[1100px] items-center gap-3 px-4 md:px-8">
@@ -162,13 +176,51 @@ function TopBar({ user, account, onSearch }: Pick<AdminShellProps, "user" | "acc
           <ThemeToggle />
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Notifications" className="size-10 rounded-full">
+              <Button variant="ghost" size="icon" aria-label={unread ? `Notifications\u00a0: ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications"} className="relative size-10 rounded-full">
                 <HugeiconsIcon icon={Notification01Icon} strokeWidth={1.8} className="size-5" />
+                {unread > 0 && (
+                  <span aria-hidden className="absolute top-1.5 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white tabular ring-2 ring-background">
+                    {unread}
+                  </span>
+                )}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-72 p-0">
-              <p className="border-b border-border/70 px-4 py-3 text-sm font-semibold">Notifications</p>
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aucune nouvelle notification.</p>
+            <PopoverContent align="end" className="w-[min(380px,calc(100vw-1.5rem))] p-0">
+              <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
+                <p className="text-sm font-semibold">Notifications</p>
+                {notifications && unread > 0 && (
+                  <button type="button" onClick={notifications.onReadAll} className="min-h-8 rounded-md px-1 text-xs font-medium text-primary-ink hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+                    Tout marquer comme lu
+                  </button>
+                )}
+              </div>
+              {notifications && notifications.items.length ? (
+                <ul className="max-h-[min(440px,70svh)] overflow-y-auto">
+                  {notifications.items.map((n) => (
+                    <li key={n.id} className="border-b border-border/60 last:border-0">
+                      <a
+                        href={n.href}
+                        onClick={() => notifications.onOpen?.(n.id)}
+                        className={cn("flex gap-3 px-4 py-3 transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none", n.unread && "bg-primary/[0.04]")}
+                      >
+                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted">
+                          <HugeiconsIcon icon={n.icon} strokeWidth={1.8} className={cn("size-[18px]", n.tone)} />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="flex items-start justify-between gap-2">
+                            <span className={cn("text-sm", n.unread ? "font-semibold" : "font-medium")}>{n.title}</span>
+                            <span className="shrink-0 text-[11px] text-muted-foreground">{n.when}</span>
+                          </span>
+                          <span className="text-[13px] text-pretty text-muted-foreground">{n.text}</span>
+                        </span>
+                        {n.unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-label="Non lue" />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aucune nouvelle notification.</p>
+              )}
             </PopoverContent>
           </Popover>
           {account ? (

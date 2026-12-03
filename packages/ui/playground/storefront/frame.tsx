@@ -765,7 +765,7 @@ export function StoreFrame({ children, minimal = false, overlay = false }: { chi
             </nav>
             <nav aria-label="Aide" className="flex flex-col gap-0.5 text-sm">
               <p className="mb-2 font-semibold">Aide</p>
-              {[["#/boutique/livraison-retours", "Livraison et retours"], ["#/boutique/suivi/exemple", "Suivre une commande"], ["#/boutique/compte", "Mon compte"], ["#/boutique/contact", "Contact"], ["#/boutique/a-propos", "À propos"], ["#/boutique/signaler", "Signaler cette boutique"]].map(([h, l]) => (
+              {[["#/boutique/conditions", "Conditions de vente"], ["#/boutique/livraison-retours", "Livraison et retours"], ["#/boutique/suivi/exemple", "Suivre une commande"], ["#/boutique/compte", "Mon compte"], ["#/boutique/contact", "Contact"], ["#/boutique/a-propos", "À propos"], ["#/boutique/signaler", "Signaler cette boutique"]].map(([h, l]) => (
                 <a key={h} href={h} className={cn("inline-flex min-h-8 items-center", t === "mode" ? "text-white/70 hover:text-white" : "text-muted-foreground hover:text-foreground")}>{l}</a>
               ))}
             </nav>

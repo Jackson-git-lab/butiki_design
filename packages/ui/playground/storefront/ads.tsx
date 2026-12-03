@@ -160,6 +160,11 @@ function SlideText({ s, size, center }: { s: AdSlide; size: "xl" | "lg" | "md"; 
         </a>
         {s.until && <span className={cn("text-sm", sub)}>Jusqu’au {untilLabel(s.until)}</span>}
       </div>
+      {s.terms && (
+        <p className={cn("max-w-md text-xs", sub)}>
+          {s.terms} <a href="#/boutique/conditions" className="underline underline-offset-2">Conditions</a>
+        </p>
+      )}
     </div>
   )
 }

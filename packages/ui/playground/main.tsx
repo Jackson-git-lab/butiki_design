@@ -18,11 +18,13 @@ import {
   Settings02Icon,
   Globe02Icon,
   ShoppingBasket01Icon,
+  Message01Icon,
   Clock01Icon,
 } from "@hugeicons/core-free-icons"
 
 import "../src/styles/globals.css"
-import { AdminShell, type ShellNavGroup } from "../src/components/admin-shell"
+import { AdminShell, type ShellNavGroup, type ShellNotification } from "../src/components/admin-shell"
+import { formatFCFA } from "../src/lib/utils"
 import { Toaster } from "../src/components/ui/sonner"
 import { TooltipProvider } from "../src/components/ui/tooltip"
 import { SearchDialog } from "./pages/search"
@@ -42,6 +44,8 @@ import { OrderNewPage } from "./pages/order-new"
 import { LandingPage } from "./pages/landing"
 import { HelpArticlePage, HelpCenterPage, helpTitle, LegalPage, PricingPage } from "./pages/site-pages"
 import { ComponentsPage } from "./pages/components"
+import { ExamplesPage } from "./pages/examples"
+import { MessagesPage } from "./pages/messages"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage } from "./pages/todo"
 import { PlansPage } from "./pages/plans"
@@ -52,7 +56,7 @@ import { NoticeBar } from "../src/components/notice-bar"
 import { Button } from "../src/components/ui/button"
 import { setProto, useProto } from "./store"
 import { TRIAL_DAYS_LEFT } from "./data"
-import { orders, products, stats } from "./data"
+import { LOW_STOCK, orders, products, stats } from "./data"
 
 const nav: ShellNavGroup[] = [
   {
@@ -71,6 +75,7 @@ const nav: ShellNavGroup[] = [
       { id: "apparence", label: "Apparence", href: "#/apparence", icon: PaintBoardIcon },
       { id: "livraison", label: "Livraison", href: "#/livraison", icon: DeliveryTruck01Icon },
       { id: "paiements", label: "Paiements", href: "#/paiements", icon: Wallet01Icon },
+      { id: "messages", label: "Messages", href: "#/messages", icon: Message01Icon },
       { id: "offres", label: "Offre et facturation", href: "#/offres", icon: Invoice01Icon },
       { id: "parametres", label: "Paramètres", href: "#/parametres", icon: Settings02Icon },
     ],
@@ -90,6 +95,7 @@ const nav: ShellNavGroup[] = [
 /** Pages annexes du site public. */
 function sitePage(path: string): { title: string; page: React.ReactElement } {
   if (path === "/site/tarifs") return { title: "Tarifs", page: <PricingPage /> }
+  if (path === "/site/exemples") return { title: "Boutiques d’exemple", page: <ExamplesPage /> }
   if (path === "/site/aide") return { title: "Centre d’aide", page: <HelpCenterPage /> }
   if (path.startsWith("/site/aide/")) return { title: helpTitle(path.split("/")[3] ?? "") ?? "Page introuvable", page: <HelpArticlePage key={path} slug={path.split("/")[3] ?? ""} /> }
   if (path === "/site/cgu") return { title: "Conditions d’utilisation", page: <LegalPage kind="cgu" /> }
@@ -111,10 +117,35 @@ function useHashRoute() {
   return route
 }
 
+/** Notifications du commerçant, déduites des données (jamais des textes figés sans fondement). */
+function useNotifications(proto: ReturnType<typeof useProto>): ShellNotification[] {
+  const fresh = orders.filter((o) => o.today)
+  const low = products.filter((p) => p.status === "actif" && p.stock > 0 && p.stock <= LOW_STOCK)
+  const list: Array<Omit<ShellNotification, "unread">> = [
+    ...fresh.map((o) => ({
+      id: `o-${o.id}`,
+      icon: o.payment === "reussi" ? Wallet01Icon : o.payment === "en_attente" ? Clock01Icon : ShoppingBag01Icon,
+      tone: o.payment === "reussi" ? "text-success" : undefined,
+      title: o.payment === "reussi" ? `Paiement reçu, commande n°\u00a0${o.id}` : o.payment === "en_attente" ? `Paiement en attente, n°\u00a0${o.id}` : `Nouvelle commande n°\u00a0${o.id}`,
+      text: `${o.customer}, ${formatFCFA(o.total)}, ${o.method === "À la livraison" ? "à la livraison" : o.method}.`,
+      when: o.time,
+      href: `#/commandes/${o.id}`,
+    })),
+    ...(low.length ? [{ id: "stock", icon: PackageIcon, tone: "text-warning", title: "Stock bas", text: `${low.length} produit${low.length > 1 ? "s" : ""} presque épuisé${low.length > 1 ? "s" : ""}, dont ${low[0]!.name}.`, when: "Aujourd’hui", href: "#/produits" }] : []),
+    ...(proto.kyc === "verifiee" ? [{ id: "kyc-ok", icon: ShieldUserIcon, tone: "text-success", title: "Identité vérifiée", text: "Vous pouvez encaisser en ligne. Vos clients voient « Vendeur vérifié par Butiki ».", when: "Aujourd’hui", href: "#/parametres?onglet=securite" }] : []),
+    ...(proto.kyc === "refusee" ? [{ id: "kyc-ko", icon: ShieldUserIcon, tone: "text-danger", title: "Identité refusée", text: "Envoyez de nouveaux documents pour réactiver le paiement en ligne.", when: "Aujourd’hui", href: "#/parametres?onglet=securite" }] : []),
+    ...(!proto.legal ? [{ id: "legal", icon: Settings02Icon, title: "Informations légales à compléter", text: "Obligatoires pour publier votre boutique (loi n°\u00a02013-546, art.\u00a05).", when: "Hier", href: "#/parametres?onglet=legal" }] : []),
+    { id: "device", icon: ShieldUserIcon, title: "Nouvelle connexion", text: "Chrome sur Windows. Si ce n’est pas vous, déconnectez cet appareil.", when: "Hier", href: "#/parametres?onglet=securite" },
+    ...(!proto.published ? [{ id: "trial", icon: Clock01Icon, title: `Essai\u00a0: ${TRIAL_DAYS_LEFT}\u00a0jours restants`, text: "Choisissez une offre pour ouvrir votre boutique au public.", when: "Lundi", href: "#/offres" }] : []),
+  ]
+  return list.map((n) => ({ ...n, unread: !proto.notifRead.includes(n.id) }))
+}
+
 function App() {
   const route = useHashRoute()
   const proto = useProto()
   const [search, setSearch] = useState(false)
+  const notifs = useNotifications(proto)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -135,6 +166,7 @@ function App() {
     "/apparence": ["apparence", "Apparence", () => <AppearancePage />],
     "/livraison": ["livraison", "Livraison", () => <DeliveryPage />],
     "/parametres": ["parametres", "Paramètres", () => <SettingsPage />],
+    "/messages": ["messages", "Messages", () => <MessagesPage />],
     "/commandes/nouvelle": ["commandes", "Créer une commande", () => <OrderNewPage />],
   }
   let store: ReturnType<typeof storefrontRoute> | null = null
@@ -258,6 +290,11 @@ function App() {
           initials: (proto.session?.name || "Commerçant exemple").split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase(),
           email: proto.session?.email ?? null,
           via: proto.session ? providerLabel(proto.session) : undefined,
+        }}
+        notifications={{
+          items: notifs,
+          onOpen: (id) => setProto({ notifRead: [...new Set([...proto.notifRead, id])] }),
+          onReadAll: () => setProto({ notifRead: notifs.map((n) => n.id) }),
         }}
         account={{ securityHref: "#/parametres?onglet=securite", onSignOut: () => { setProto({ session: null }); window.location.hash = "/connexion" } }}
         onSearch={() => setSearch(true)}

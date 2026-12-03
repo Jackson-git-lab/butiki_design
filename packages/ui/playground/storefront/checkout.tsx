@@ -3,6 +3,8 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Alert02Icon, CreditCardIcon, Money03Icon, Wallet01Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "../../src/components/ui/button"
+import { Label } from "../../src/components/ui/label"
+import { Checkbox } from "../../src/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "../../src/components/ui/field"
 import { Input } from "../../src/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../../src/components/ui/input-group"
@@ -394,6 +396,14 @@ export function CheckoutPaymentPage() {
                   <p className="text-sm text-muted-foreground">Le paiement à la livraison n’est pas proposé pour ce numéro. Contactez la boutique si vous pensez que c’est une erreur.</p>
                 )}
               </section>
+              {/* Consentement préalable aux offres par SMS (loi n° 2013-546, art. 14) : décoché par défaut. */}
+              <div className="flex items-start gap-3 rounded-2xl bg-card p-5 shadow-card">
+                <Checkbox id="sms-optin" className="mt-0.5" />
+                <Label htmlFor="sms-optin" className="flex flex-col items-start gap-0.5 font-normal">
+                  <span className="text-sm font-medium">Recevoir les nouveautés et les offres de {proto.shopName} par SMS</span>
+                  <span className="text-xs text-muted-foreground">Facultatif. Deux messages par mois au plus. Répondez STOP pour arrêter.</span>
+                </Label>
+              </div>
               {!online && (
                 <p role="status" className="rounded-xl bg-warning-soft px-4 py-3 text-sm font-medium text-warning">Pas de connexion. Reconnectez-vous pour payer{NB}: votre panier est conservé.</p>
               )}
@@ -405,6 +415,9 @@ export function CheckoutPaymentPage() {
               </Summary>
               <p className="px-1 text-xs text-muted-foreground">
                 Le paiement va directement à {proto.shopName}. Vos articles sont réservés 15{NB}minutes pendant le paiement.
+              </p>
+              <p className="px-1 text-xs text-muted-foreground">
+                En confirmant, vous acceptez les <a href="#/boutique/conditions" className="underline underline-offset-2">conditions de vente</a> de {proto.shopName}. Un accusé de réception vous est envoyé par SMS.
               </p>
               <p className="flex items-start gap-2 px-1 text-xs text-muted-foreground">
                 <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="mt-px size-3.5 shrink-0" />

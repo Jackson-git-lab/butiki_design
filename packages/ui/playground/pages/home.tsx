@@ -21,6 +21,7 @@ import { lowStock, orders, products, stats, visitsWeek } from "../data"
 import { DAYS, dayOf, paid, SalesChart } from "./stats"
 import { Phone, StoreScreen } from "./landing-parts"
 import { TEMPLATE_NAMES } from "../storefront/frame"
+import { legalComplete } from "./legal-info"
 import { useState } from "react"
 import { cn, formatFCFA } from "../../src/lib/utils"
 
@@ -49,6 +50,7 @@ export function HomePage() {
     { label: "Ajouter 5 produits", done: products.length >= 5, detail: `${Math.min(products.length, 5)} sur 5` },
     { label: "Connecter votre compte Wave", done: proto.wave.connected, detail: "L’argent des ventes arrive directement chez vous", href: "#/paiements" },
     { label: "Définir vos zones de livraison", done: proto.deliverySet, href: "#/livraison" },
+    { label: "Compléter vos informations légales", done: legalComplete(proto.legal), detail: "Nom, adresse, e-mail et téléphone, obligatoires pour vendre en ligne", href: "#/parametres?onglet=legal" },
     { label: "Choisir une offre et publier", done: proto.published, detail: "Pour ouvrir votre boutique au public", href: "#/offres" },
   ]
   const done = setup.filter((s) => s.done).length
