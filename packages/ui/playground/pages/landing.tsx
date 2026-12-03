@@ -6,11 +6,12 @@ import {
   CheckmarkCircle02Icon,
   Coins01Icon,
   LanguageCircleIcon,
-  Link01Icon,
   Menu01Icon,
   SmartPhone01Icon,
   Wifi01Icon,
 } from "@hugeicons/core-free-icons"
+import "./site.css"
+import { AdsPreview, Appear, Bento, TeamPreview, CheckoutCard, CountriesStrip, HeroStage, RiskPreview, Tile, TemplatesShowcase, TrustSection, WhatsAppPreview } from "./landing-parts"
 
 import { Button } from "../../src/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "../../src/components/ui/sheet"
@@ -18,7 +19,7 @@ import { Logo } from "../../src/components/logo"
 import { OrderStatusBadge, PaymentStatusBadge } from "../../src/components/commerce"
 import { ThemeToggle } from "../../src/components/theme-toggle"
 import { cn, formatFCFA } from "../../src/lib/utils"
-import { PLANS, TRIAL_DAYS, products } from "../data"
+import { PLANS, TRIAL_DAYS } from "../data"
 
 const NB = " "
 const NNB = " "
@@ -54,9 +55,11 @@ function SectionLink({ to, children, className, onNavigate }: { to: string; chil
 /* --------------------------------- En-tête --------------------------------- */
 
 /** Sections de l'accueil (to) ou pages du site (href). */
-const NAV: Array<{ to: string; label: string; href?: string }> = [
-  { to: "fonctionnement", label: "Comment ça marche" },
+const NAV: Array<{ to: string; label: string; href?: string; mobileOnly?: boolean }> = [
+  { to: "fonctionnement", label: "Comment ça marche", mobileOnly: true },
+  { to: "modeles", label: "Modèles" },
   { to: "paiements", label: "Paiements" },
+  { to: "securite", label: "Sécurité" },
   { to: "tarifs", label: "Tarifs", href: "#/site/tarifs" },
   { to: "aide", label: "Aide", href: "#/site/aide" },
 ]
@@ -74,8 +77,8 @@ export function Header() {
           <Logo className="h-6 sm:h-7" title="Butiki" />
         </a>
         <nav aria-label="Menu principal" className="hidden lg:block">
-          <ul className="flex gap-6 text-sm">
-            {NAV.map((n) => (
+          <ul className="flex gap-6 text-sm whitespace-nowrap">
+            {NAV.filter((n) => !n.mobileOnly).map((n) => (
               <li key={n.to}>
                 {n.href ? (
                   <a href={n.href} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">{n.label}</a>
@@ -84,9 +87,6 @@ export function Header() {
                 )}
               </li>
             ))}
-            <li>
-              <a href="#/boutique" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
-            </li>
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
@@ -143,83 +143,7 @@ export function Header() {
   )
 }
 
-/* ------------------------- Téléphone de démonstration ------------------------- */
-
-/**
- * Le moment fort de la page : une vraie boutique d'exemple dans un téléphone,
- * et la confirmation de paiement qui apparaît une seule fois au chargement.
- */
-function PhonePreview() {
-  const p = products.find((x) => x.id === "p1")!
-  const [paid, setPaid] = useState(false)
-  useEffect(() => {
-    const t = window.setTimeout(() => setPaid(true), 900)
-    return () => window.clearTimeout(t)
-  }, [])
-  return (
-    <figure className="relative mx-auto w-[min(300px,78vw)]">
-      <div className="relative overflow-hidden rounded-[2.6rem] border-[10px] border-[#1d1d1f] bg-[#f2f2f7] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.35)] dark:border-[#3a3a3c]">
-        <div aria-hidden className="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#1d1d1f]" />
-        {/* Écran : boutique d'exemple, en couleurs fixes, comme une capture */}
-        <div className="flex flex-col text-[#1d1d1f]" aria-hidden>
-          <div className="flex items-center justify-between bg-white px-4 pt-9 pb-3">
-            <span className="text-[13px] font-semibold">Boutique exemple</span>
-            <span className="relative grid size-6 place-items-center">
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 8h12l-1 12H7L6 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
-              <span className="absolute -top-1 -right-1 grid size-3.5 place-items-center rounded-full bg-[#3a2fa8] text-[8px] font-semibold text-white">1</span>
-            </span>
-          </div>
-          <img src={p.images[0]!.src} alt="" width={400} height={400} className="aspect-square w-full object-cover" />
-          <div className="flex flex-col gap-1.5 bg-white px-4 pt-3 pb-5">
-            <span className="text-[15px] font-semibold">{p.name}</span>
-            <span className="flex items-baseline gap-2 text-[13px] tabular">
-              <span className="font-semibold">{formatFCFA(p.price)}</span>
-              <s className="text-[#6e6e73]">{formatFCFA(p.compareAt!)}</s>
-            </span>
-            <span className="mt-1 flex gap-1.5">
-              <span className="rounded-full px-2.5 py-1 text-[11px] shadow-[inset_0_0_0_1.5px_#1d1d1f]">Vert et jaune</span>
-              <span className="rounded-full px-2.5 py-1 text-[11px] shadow-[inset_0_0_0_1px_#d2d2d7]">Bleu nuit</span>
-            </span>
-            <span className="mt-2 grid h-9 place-items-center rounded-full bg-[#3a2fa8] text-[12px] font-medium text-white">Payer avec Wave</span>
-          </div>
-        </div>
-      </div>
-      {/* Confirmation qui glisse depuis le haut */}
-      <div
-        aria-hidden
-        className={cn(
-          "absolute top-[46%] -left-3 right-6 flex items-center gap-2.5 rounded-2xl bg-white/95 p-3 text-[#1d1d1f] shadow-[0_12px_40px_-8px_rgb(0_0_0/0.3)] backdrop-blur transition-all duration-700 ease-[var(--ease-apple)] motion-reduce:transition-none sm:-left-14 sm:right-10",
-          paid ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0",
-        )}
-      >
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e8f5ec] text-[#1a7f37]">
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} className="size-5" />
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="text-[13px] font-semibold">Commande n°{NB}1049 payée</span>
-          <span className="truncate text-[12px] text-[#6e6e73]">{formatFCFA(p.price)} sur votre compte Wave</span>
-        </span>
-      </div>
-      <figcaption className="mt-4 text-center text-xs text-muted-foreground">Boutique d’exemple, créée avec Butiki</figcaption>
-    </figure>
-  )
-}
-
 /* ------------------------------ Aperçus d'interface ------------------------------ */
-
-function Feature({ title, text, children }: { title: string; text: string; children: ReactNode }) {
-  return (
-    <li className="flex flex-col overflow-hidden rounded-3xl bg-card shadow-card">
-      <div className="flex min-h-48 items-center justify-center bg-muted/60 p-5" aria-hidden>
-        {children}
-      </div>
-      <div className="flex flex-col gap-1.5 p-6">
-        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-        <p className="text-pretty text-muted-foreground">{text}</p>
-      </div>
-    </li>
-  )
-}
 
 function OrdersPreview() {
   const rows = [
@@ -239,21 +163,6 @@ function OrdersPreview() {
         </li>
       ))}
     </ul>
-  )
-}
-
-function SharePreview() {
-  return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <div className="self-end rounded-2xl rounded-br-md bg-[#d9fdd3] px-3.5 py-2.5 text-sm text-[#1d1d1f] shadow-sm">
-        Nouveaux sacs en pagne{NB}! Commandez ici{NB}:
-        <span className="mt-1 block font-medium text-[#0b6bcb] underline">exemple.butiki.ci</span>
-      </div>
-      <div className="flex items-center gap-2 self-start rounded-full bg-card px-3 py-2 text-xs shadow-card">
-        <HugeiconsIcon icon={Link01Icon} strokeWidth={2} className="size-4 text-muted-foreground" />
-        Lien copié, prêt à partager
-      </div>
-    </div>
   )
 }
 
@@ -348,107 +257,131 @@ export function LandingPage({ section }: { section: string | null }) {
       <Header />
 
       <main id="contenu" tabIndex={-1} className="outline-none">
-        {/* Promesse */}
-        <section aria-labelledby="hero" className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:px-8 md:pt-20 md:pb-24">
-          <div className="flex flex-col gap-6">
-            <h1 id="hero" className="text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance md:text-[4.25rem]">
-              Votre boutique en ligne, prête ce soir<span aria-hidden className="ml-[0.05em] inline-block size-[0.17em] rounded-full bg-safran" />
+        {/* Promesse : un seul moment orchestré au chargement (titre, puis la scène) */}
+        <section aria-labelledby="hero" className="relative overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px] bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_70%)]" />
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 pt-16 text-center md:px-8 md:pt-24">
+            <h1 id="hero" className="hero-title max-w-4xl text-[2.9rem] leading-[1] font-semibold tracking-[-0.045em] text-balance md:text-[5.5rem]">
+              Votre boutique en ligne, prête ce soir<span aria-hidden className="ml-[0.04em] inline-block size-[0.16em] rounded-full bg-safran" />
             </h1>
-            <p className="max-w-lg text-lg text-pretty text-muted-foreground md:text-xl">
-              Ajoutez vos produits depuis votre téléphone, partagez votre lien sur WhatsApp et encaissez par Wave, par carte ou à la livraison.
+            <p className="hero-sub max-w-2xl text-lg text-pretty text-foreground/75 md:text-[1.375rem] md:leading-[1.45]">
+              Une boutique élégante, des paiements Wave, carte ou à la livraison, et tout se gère depuis votre téléphone.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button asChild size="lg" className="h-13 rounded-full px-7 text-base">
+            <div className="hero-sub flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button asChild size="lg" className="h-13 rounded-full px-8 text-base shadow-[0_10px_30px_-10px_color-mix(in_oklab,var(--primary)_70%,transparent)]">
                 <a href="#/bienvenue">Créer ma boutique</a>
               </Button>
               <Button asChild size="lg" variant="ghost" className="h-13 rounded-full px-6 text-base">
                 <a href="#/boutique">Voir une boutique d’exemple</a>
               </Button>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {TRIAL_DAYS}{NB}jours pour préparer votre boutique, puis dès {formatFCFA(PLANS[0]!.price)} par mois. Aucune commission de Butiki sur vos ventes.
+            <p className="hero-sub text-sm text-foreground/70">
+              {TRIAL_DAYS}{NB}jours pour préparer votre boutique, puis dès {formatFCFA(PLANS[0]!.price)} par mois. Aucune commission sur vos ventes.
             </p>
           </div>
-          <PhonePreview />
+          <div className="mx-auto mt-14 max-w-6xl px-4 pb-20 md:mt-20 md:px-8 md:pb-28">
+            <HeroStage />
+          </div>
         </section>
 
+        <CountriesStrip />
+
         {/* Comment ça marche : une vraie suite d'étapes, donc numérotée */}
-        <section id="fonctionnement" tabIndex={-1} aria-labelledby="how" className="scroll-mt-20 border-y border-border/60 bg-card outline-none">
-          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 md:px-8 md:py-24">
-            <h2 id="how" className="max-w-xl text-3xl font-semibold tracking-tight text-balance md:text-[2.75rem] md:leading-[1.08]">
-              Trois étapes, sans rien installer
-            </h2>
-            <ol className="grid gap-8 md:grid-cols-3 md:gap-10">
+        <section id="fonctionnement" tabIndex={-1} aria-labelledby="how" className="scroll-mt-20 outline-none">
+          <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-20 md:px-8 md:py-28">
+            <Appear>
+              <h2 id="how" className="max-w-2xl text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance md:text-[3.5rem]">
+                Trois étapes, sans rien installer
+              </h2>
+            </Appear>
+            <ol className="grid gap-4 md:grid-cols-3">
               {[
-                ["Créez votre boutique", "Votre numéro de téléphone, le nom de la boutique, un modèle. Votre adresse en ligne est réservée tout de suite."],
-                ["Ajoutez vos produits", "Prenez vos photos avec le téléphone, indiquez le prix dans votre monnaie, les tailles et les coloris. Le stock se met à jour à chaque vente."],
+                ["Créez votre compte", "Avec Google, un e-mail ou votre numéro. Choisissez un nom et un modèle\u00a0: votre adresse en ligne est réservée tout de suite."],
+                ["Ajoutez vos produits", "Prenez vos photos avec le téléphone, indiquez le prix dans votre monnaie, les tailles et les coloris. Le stock suit vos ventes."],
                 ["Partagez votre lien", "Sur WhatsApp, Facebook ou TikTok. Vos clients commandent en trois écrans, et vous êtes prévenu à chaque commande."],
               ].map(([t, d], i) => (
-                <li key={t} className="flex flex-col gap-3">
+                <Appear as="li" key={t} delay={i * 90} className="relative flex flex-col gap-3 overflow-hidden rounded-[1.75rem] bg-card p-7 shadow-card">
+                  <span aria-hidden className="pointer-events-none absolute -top-6 -right-2 text-[8rem] leading-none font-semibold tracking-tighter text-foreground/[0.05] tabular">{i + 1}</span>
                   <span className="grid size-10 place-items-center rounded-full bg-foreground text-sm font-semibold text-background tabular">{i + 1}</span>
-                  <h3 className="text-xl font-semibold tracking-tight">{t}</h3>
+                  <h3 className="mt-2 text-xl font-semibold tracking-tight">{t}</h3>
                   <p className="text-pretty text-muted-foreground">{d}</p>
-                </li>
+                </Appear>
               ))}
             </ol>
           </div>
         </section>
 
+        <TemplatesShowcase />
+
         {/* Encaisser */}
-        <section id="paiements" tabIndex={-1} aria-labelledby="pay" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 outline-none md:px-8 md:py-24">
-          <div className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-16">
-            <div className="flex flex-col gap-4">
-              <h2 id="pay" className="text-3xl font-semibold tracking-tight text-balance md:text-[2.75rem] md:leading-[1.08]">
+        <section id="paiements" tabIndex={-1} aria-labelledby="pay" className="scroll-mt-20 outline-none">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:px-8 md:py-28">
+            <Appear className="flex flex-col gap-5">
+              <h2 id="pay" className="text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance md:text-[3.5rem]">
                 L’argent va directement sur votre compte
               </h2>
               <p className="text-lg text-pretty text-muted-foreground">
                 Vous connectez votre propre compte Wave Business et votre compte marchand pour la carte. Vos clients paient, vous recevez. Butiki ne touche jamais l’argent de vos ventes.
               </p>
-            </div>
-            <ul className="flex flex-col gap-3">
-              {[
-                { t: "Wave", d: "Le client confirme dans son application Wave. Sur ordinateur, il scanne un QR code.", note: "Compte Wave Business nécessaire" },
-                { t: "Carte Visa", d: "Paiement sur la page sécurisée de la banque du client.", note: "Compte marchand carte nécessaire" },
-                { t: "À la livraison", d: "Le client paie en espèces ou par Wave quand il reçoit sa commande.", note: "Aucun compte nécessaire" },
-              ].map((m) => (
-                <li key={m.t} className="flex flex-col gap-1 rounded-2xl bg-card p-5 shadow-card">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 className="text-lg font-semibold">{m.t}</h3>
+              <ul className="mt-2 flex flex-col divide-y divide-border/70 border-y border-border/70">
+                {[
+                  { t: "Wave", d: "Confirmation dans l’application, QR code sur ordinateur.", note: "Compte Wave Business" },
+                  { t: "Carte Visa", d: "Page sécurisée de la banque du client.", note: "Compte marchand carte" },
+                  { t: "À la livraison", d: "En espèces ou par Wave, à la réception.", note: "Aucun compte" },
+                ].map((m) => (
+                  <li key={m.t} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-3.5">
+                    <h3 className="font-semibold">{m.t}</h3>
                     <span className="text-xs text-muted-foreground">{m.note}</span>
-                  </div>
-                  <p className="text-pretty text-muted-foreground">{m.d}</p>
-                </li>
-              ))}
-            </ul>
+                    <p className="w-full text-sm text-pretty text-muted-foreground">{m.d}</p>
+                  </li>
+                ))}
+              </ul>
+            </Appear>
+            <Appear delay={120}>
+              <CheckoutCard />
+            </Appear>
           </div>
         </section>
 
         {/* Fonctions */}
-        <section aria-labelledby="features" className="bg-card">
-          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 md:px-8 md:py-24">
-            <h2 id="features" className="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-[2.75rem] md:leading-[1.08]">
-              Tout pour vendre, au même endroit
-            </h2>
-            <ul className="grid gap-5 md:grid-cols-2">
-              <Feature title="Les commandes en un coup d’œil" text="Chaque commande avec son paiement et sa livraison. Vous passez de « À préparer » à « Expédiée » en un geste.">
+        <section aria-labelledby="features" className="bg-card/60">
+          <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-20 md:px-8 md:py-28">
+            <Appear>
+              <h2 id="features" className="max-w-2xl text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance md:text-[3.5rem]">
+                Tout pour vendre, au même endroit
+              </h2>
+            </Appear>
+            <Bento>
+              <Tile className="md:col-span-4" title="Les commandes en un coup d’œil" text={"Chaque commande avec son paiement et sa livraison. Vous passez de «\u00a0À préparer\u00a0» à «\u00a0Expédiée\u00a0» en un geste."}>
                 <OrdersPreview />
-              </Feature>
-              <Feature title="Le stock suit vos ventes" text="Le stock baisse à chaque vente. Vous êtes prévenu avant d’être en rupture.">
+              </Tile>
+              <Tile className="md:col-span-2" title="Le stock suit vos ventes" text="Prévenu avant la rupture.">
                 <StockPreview />
-              </Feature>
-              <Feature title="Un lien à partager partout" text="Votre boutique a sa propre adresse. Partagez-la ou partagez un produit précis, avec sa photo.">
-                <SharePreview />
-              </Feature>
-              <Feature title="Vos chiffres, simplement" text="Ventes du jour et de la semaine, produits les plus vendus, moyens de paiement utilisés.">
+              </Tile>
+              <Tile className="md:col-span-2" title="Vos propres publicités" text="Bannières, emplacements promo, vente flash avec compte à rebours.">
+                <AdsPreview />
+              </Tile>
+              <Tile className="md:col-span-2" title="Un lien à partager partout" text="Votre boutique ou un produit précis, avec sa photo.">
+                <WhatsAppPreview />
+              </Tile>
+              <Tile className="md:col-span-2" title="Vos chiffres, simplement" text="Ventes, produits les plus vendus, moyens de paiement.">
                 <StatsPreview />
-              </Feature>
-            </ul>
+              </Tile>
+              <Tile className="md:col-span-3" title="Les fausses commandes repérées" text="Une analyse du risque sur chaque commande payée à la livraison.">
+                <RiskPreview />
+              </Tile>
+              <Tile className="md:col-span-3" title="Votre équipe, avec ses accès" text="Vos employés gèrent les produits et les commandes avec leur propre compte. Vous gardez la main sur les réglages et les paiements.">
+                <TeamPreview />
+              </Tile>
+            </Bento>
           </div>
         </section>
 
+        <TrustSection />
+
         {/* Pensé pour ici */}
-        <section aria-labelledby="local" className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 md:px-8 md:py-24">
-          <h2 id="local" className="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-[2.75rem] md:leading-[1.08]">
+        <section aria-labelledby="local" className="mx-auto flex max-w-6xl flex-col gap-12 border-t border-border/60 px-4 py-20 md:px-8 md:py-28">
+          <h2 id="local" className="max-w-2xl text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance md:text-[3.5rem]">
             Pensé pour les commerçants d’ici
           </h2>
           <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -469,22 +402,22 @@ export function LandingPage({ section }: { section: string | null }) {
 
         {/* Offres */}
         <section id="tarifs" tabIndex={-1} aria-labelledby="plans" className="scroll-mt-20 border-y border-border/60 bg-card outline-none">
-          <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 md:px-8 md:py-24">
-            <div className="flex flex-col gap-3">
-              <h2 id="plans" className="text-3xl font-semibold tracking-tight md:text-[2.75rem] md:leading-[1.08]">Un prix fixe chaque mois</h2>
+          <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-20 md:px-8 md:py-28">
+            <div className="flex flex-col gap-4">
+              <h2 id="plans" className="text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[3.5rem]">Un prix fixe chaque mois</h2>
               <p className="max-w-xl text-lg text-pretty text-muted-foreground">
                 {TRIAL_DAYS}{NB}jours pour préparer votre boutique sans payer. Vous choisissez une offre au moment de la mettre en ligne.
               </p>
             </div>
             <ul className="grid gap-5 md:grid-cols-3">
               {PLANS.map((p) => (
-                <li key={p.id} className="flex flex-col gap-5 rounded-3xl bg-background p-6 md:p-7">
+                <li key={p.id} className="flex flex-col gap-5 rounded-[1.75rem] bg-background p-7 ring-1 ring-border/60 transition-shadow hover:shadow-pop md:p-8">
                   <div className="flex flex-col gap-1">
                     <h3 className="text-xl font-semibold">{p.name}</h3>
                     <p className="text-muted-foreground">{p.summary}</p>
                   </div>
-                  <p className="flex items-baseline gap-1.5">
-                    <span className="text-4xl font-semibold tracking-tight tabular">{formatFCFA(p.price)}</span>
+                  <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+                    <span className="text-[2.5rem] leading-none font-semibold tracking-[-0.03em] tabular">{formatFCFA(p.price)}</span>
                     <span className="text-muted-foreground">par mois</span>
                   </p>
                   {p.indicative && <p className="-mt-3 text-xs text-muted-foreground">Prix indicatif, confirmé au lancement.</p>}
@@ -507,8 +440,11 @@ export function LandingPage({ section }: { section: string | null }) {
         </section>
 
         {/* Questions */}
-        <section id="questions" tabIndex={-1} aria-labelledby="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-16 outline-none md:px-8 md:py-24">
-          <h2 id="faq" className="mb-8 text-3xl font-semibold tracking-tight md:text-[2.75rem]">Questions fréquentes</h2>
+        <section id="questions" tabIndex={-1} aria-labelledby="faq" className="mx-auto grid max-w-6xl scroll-mt-20 gap-10 px-4 py-20 outline-none md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:px-8 md:py-28">
+          <div className="flex flex-col gap-4">
+            <h2 id="faq" className="text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[3.5rem]">Questions fréquentes</h2>
+            <p className="text-muted-foreground">Une autre question{NNB}? <a href="#/site/aide" className="font-medium text-primary-ink underline-offset-2 hover:underline">Centre d’aide</a></p>
+          </div>
           <div className="flex flex-col border-t border-border/70">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group border-b border-border/70">
@@ -524,14 +460,19 @@ export function LandingPage({ section }: { section: string | null }) {
 
         {/* Dernier appel */}
         <section aria-labelledby="cta" className="px-4 pb-16 md:px-8 md:pb-24">
-          <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-[2rem] bg-[#1d1d1f] px-6 py-12 text-white md:items-center md:px-12 md:py-20 md:text-center dark:bg-card">
-            <h2 id="cta" className="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-5xl md:leading-[1.05]">
+          <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-6 overflow-hidden rounded-[2.25rem] bg-[#1d1d1f] px-6 py-14 text-white md:items-center md:px-12 md:py-24 md:text-center dark:bg-card">
+            <div aria-hidden className="pointer-events-none absolute inset-0 hidden opacity-25 md:block">
+              {["/exemples/sac-1.webp", "/exemples/robe-1.webp", "/exemples/bougie-1.webp", "/exemples/karite-1.webp"].map((src, i) => (
+                <img key={src} src={src} alt="" loading="lazy" className={cn("absolute size-44 rounded-3xl object-cover", ["-top-8 -left-6 rotate-[-8deg]", "-bottom-10 left-24 rotate-[6deg]", "-top-10 right-16 rotate-[7deg]", "-right-6 -bottom-8 rotate-[-5deg]"][i])} />
+              ))}
+            </div>
+            <h2 id="cta" className="relative max-w-2xl text-[2.25rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance md:text-[4rem]">
               Ouvrez votre boutique aujourd’hui<span aria-hidden className="ml-[0.05em] inline-block size-[0.17em] rounded-full bg-safran" />
             </h2>
-            <p className="max-w-lg text-lg text-pretty text-white/70 dark:text-muted-foreground">
+            <p className="relative max-w-lg text-lg text-pretty text-white/70 dark:text-muted-foreground">
               {TRIAL_DAYS}{NB}jours pour tout préparer. Vous ne payez qu’au moment de mettre la boutique en ligne.
             </p>
-            <Button asChild size="lg" className="h-13 rounded-full bg-white px-7 text-base text-[#1d1d1f] hover:bg-white/90 dark:bg-primary dark:text-primary-foreground">
+            <Button asChild size="lg" className="relative h-13 rounded-full bg-white px-8 text-base text-[#1d1d1f] hover:bg-white/90 dark:bg-primary dark:text-primary-foreground">
               <a href="#/bienvenue">Créer ma boutique</a>
             </Button>
           </div>

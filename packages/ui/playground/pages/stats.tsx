@@ -9,19 +9,19 @@ import { ExampleNotice } from "./shared"
 
 const NB = " "
 /* Les 7 derniers jours de l'exemple : aujourd'hui = 2 décembre 2026. */
-const DAYS = ["26 nov.", "27 nov.", "28 nov.", "29 nov.", "30 nov.", "1 déc.", "2 déc."]
-const SHORT = ["jeu.", "ven.", "sam.", "dim.", "lun.", "mar.", "mer."]
-const dayOf = (o: ExampleOrder) => (o.today ? "2 déc." : o.date.startsWith("Hier") ? "1 déc." : o.date.split(",")[0]!)
-const paid = (o: ExampleOrder) => o.payment === "reussi"
+export const DAYS = ["26 nov.", "27 nov.", "28 nov.", "29 nov.", "30 nov.", "1 déc.", "2 déc."]
+export const SHORT = ["jeu.", "ven.", "sam.", "dim.", "lun.", "mar.", "mer."]
+export const dayOf = (o: ExampleOrder) => (o.today ? "2 déc." : o.date.startsWith("Hier") ? "1 déc." : o.date.split(",")[0]!)
+export const paid = (o: ExampleOrder) => o.payment === "reussi"
 const counted = (o: ExampleOrder) => o.status !== "annulee" && o.status !== "remboursee"
 
 /** Barres verticales, une seule série : pas de légende, le titre la nomme ; valeur au survol ou au clavier. */
-function SalesChart({ values }: { values: number[] }) {
+export function SalesChart({ values, className }: { values: number[]; className?: string }) {
   const [hover, setHover] = useState<number | null>(null)
   const max = Math.max(...values, 1)
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative flex h-48 items-end gap-1.5 border-b border-border md:gap-3" role="list" aria-label="Ventes encaissées par jour">
+      <div className={cn("relative flex h-48 items-end gap-1.5 border-b border-border md:gap-3", className)} role="list" aria-label="Ventes encaissées par jour">
         {values.map((v, i) => (
           <div key={DAYS[i]} role="listitem" className="relative flex h-full flex-1 items-end">
             <button

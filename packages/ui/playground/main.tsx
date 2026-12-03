@@ -252,7 +252,7 @@ function App() {
         }
         nav={nav}
         current={current}
-        shop={{ name: proto.shopName, url: proto.published ? "exemple.butiki.ci" : "Pas encore en ligne" }}
+        shop={{ name: proto.shopName, url: proto.published ? "exemple.butiki.ci" : "Pas encore en ligne", color: proto.shopColor, href: "#/boutique", live: proto.published }}
         user={{
           name: proto.session?.name || "Commerçant exemple",
           initials: (proto.session?.name || "Commerçant exemple").split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase(),

@@ -89,13 +89,13 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 
 | Écran | Adresse | Contenu |
 |---|---|---|
-| Site public | `#/site` | Page d'accueil de Butiki pour les commerçants : promesse et téléphone avec une boutique d'exemple, 3 étapes, encaissement direct sur le compte du commerçant, fonctions, « Pensé pour ici », 3 offres, questions fréquentes, dernier appel. Aucun témoignage ni chiffre inventé. Les pages Aide et légales (`#/site/cgu`…) sont signalées « à rédiger » |
+| Site public | `#/site` | Page d'accueil de Butiki pour les commerçants : ouverture en scène (titre, puis la même boutique d'exemple sur ordinateur et téléphone, une seule animation au chargement), les 10 pays Wave, 3 étapes, galerie des 3 modèles sur fond sombre, écran de paiement réel, grille de fonctions, « La confiance au cœur de chaque vente » (Google, vendeurs vérifiés, fausses commandes, signalements), encaissement direct sur le compte du commerçant, fonctions, « Pensé pour ici », 3 offres, questions fréquentes, dernier appel. Aucun témoignage ni chiffre inventé. Les pages Aide et légales (`#/site/cgu`…) sont signalées « à rédiger » |
 | Site : tarifs | `#/site/tarifs` | Les 3 offres, tableau comparatif (une offre à la fois sur mobile), questions de facturation |
 | Site : centre d'aide | `#/site/aide`, `#/site/aide/connecter-wave` | Recherche, 6 rubriques, 10 articles pas à pas, contact de l'assistance |
 | Site : textes légaux | `#/site/cgu`, `#/site/confidentialite`, `#/site/mentions` | Projets de textes (loi n° 2013-450 sur les données personnelles, ARTCI, loi n° 2013-546 sur les transactions électroniques), marqués « Projet, pas encore valable » avec les informations à compléter surlignées |
 | Connexion | `#/connexion` | « Continuer avec Google » (bouton conforme à la charte Google), e-mail ou téléphone avec code, puis validation en deux étapes si elle est activée (application ou SMS, codes de secours). La fenêtre de Google est remplacée par un cadre « Prototype » : le prototype n'imite pas les écrans de Google |
 | Création de boutique | `#/bienvenue`, `#/inscription` | D'abord le compte, comme sur Shopify : Google, e-mail ou téléphone. Puis 8 étapes, une question par écran : vérification du numéro, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
-| Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
+| Accueil | `#/` | Salutation avec la date et le résumé du jour, raccourcis, guide de démarrage avec anneau de progression, indicateurs avec courbe des 7 jours, graphique des ventes, aperçu vivant de la boutique (modèle et couleur choisis), dernières commandes, tâches à traiter |
 | Commandes | `#/commandes`, `#/commandes/1048`, `#/commandes/nouvelle` | Liste avec vues, recherche, filtre et export, risque moyen ou élevé signalé ; analyse du risque sur la fiche (raisons, conseil, appeler pour confirmer, bloquer le numéro) ; fiche commande avec action suivante, paiement et historique ; création à la main d'une commande prise par téléphone ou WhatsApp |
 | Clients | `#/clients` | Liste (un client = un numéro), recherche, fiche avec historique d'achat, appel et WhatsApp |
 | Statistiques | `#/statistiques` | Ventes encaissées, commandes, panier moyen, visites ; ventes par jour (graphique avec valeur au survol ou au clavier, et vue tableau) ; produits les plus vendus ; moyens de paiement |
@@ -161,7 +161,7 @@ Les polices sont livrées avec la boutique (fontsource), sans appel à un servic
 
 | Écran | Adresse | Contenu |
 |---|---|---|
-| Tableau de bord | `#/admin` | Boutiques actives, volume d'affaires, commandes, conversion ; à traiter ; incidents des prestataires |
+| Tableau de bord | `#/admin` | Résumé, boutiques actives, volume d'affaires, commandes, conversion ; à traiter (vérifications, boutiques signalées, validations, écarts) ; incidents des prestataires ; volume par boutique ; boutiques par statut |
 | Boutiques | `#/admin/boutiques`, `#/admin/boutiques/b6` | Liste par statut, fiche : informations, dernières commandes, journal ; valider, suspendre, réactiver avec motif obligatoire |
 | Vérifications | `#/admin/verifications` | Identités à examiner avec les signaux de risque, points de contrôle, valider ou refuser avec motif (le refus suspend le paiement en ligne) ; déjà traitées |
 | Modération | `#/admin/moderation` | Boutiques signalées par les clients (classer ou examiner), produits signalés (retirer ou rejeter avec motif), liste des produits interdits |

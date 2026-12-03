@@ -137,7 +137,10 @@ export function AdminDashboard() {
   return (
     <div className="flex flex-col gap-5">
       <ExampleNotice />
-      <PageHeader title="Tableau de bord" />
+      <PageHeader
+        title="Tableau de bord"
+        subtitle={`${todo.reduce((n, t) => n + t.n, 0)} éléments à traiter. ${active.length} boutiques actives sur ${a.shops.length}.`}
+      />
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Boutiques actives" value={String(active.length)} hint={`${a.shops.filter((s) => s.status === "essai").length} en essai`} />
         <MetricCard label="Volume d’affaires, 30 jours" value={formatFCFA(volume)} hint="Payé sur les comptes des commerçants" />
@@ -180,6 +183,48 @@ export function AdminDashboard() {
               <span className="flex-1">SMS{NB}: délais d’envoi plus longs (exemple)</span>
               <span className="text-xs text-muted-foreground">depuis 14:20</span>
             </li>
+          </ul>
+        </Card>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Volume d’affaires par boutique, 30 jours</CardTitle>
+            <CardDescription>Payé directement sur les comptes des commerçants.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ol className="flex flex-col gap-3.5">
+              {[...a.shops].sort((x, y) => y.volume30 - x.volume30).slice(0, 5).map((s) => (
+                <li key={s.id} className="flex flex-col gap-1.5">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <a href={`#/admin/boutiques/${s.id}`} className="inline-flex min-h-6 items-center truncate font-medium underline-offset-2 hover:underline">{s.name}</a>
+                    <span className="shrink-0 tabular">{formatFCFA(s.volume30)}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${(s.volume30 / Math.max(...a.shops.map((x) => x.volume30), 1)) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
+        <Card className="gap-0 pb-0">
+          <CardHeader className="pb-3">
+            <CardTitle>Boutiques par statut</CardTitle>
+          </CardHeader>
+          <ul className="border-t border-border/70">
+            {(["active", "essai", "a_valider", "pause", "suspendue"] as const).map((st) => {
+              const n = a.shops.filter((s) => s.status === st).length
+              return (
+                <li key={st}>
+                  <a href={`#/admin/boutiques?statut=${st}`} className="flex items-center gap-3 border-b border-border/70 px-6 py-3 text-sm hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none">
+                    <ShopStatusBadge status={st} />
+                    <span className="ml-auto font-semibold tabular">{n}</span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4 text-muted-foreground" />
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </Card>
       </div>

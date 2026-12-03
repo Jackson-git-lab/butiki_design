@@ -103,7 +103,7 @@ export function AdminApp({ route }: { route: ReturnType<typeof adminRoute> }) {
       nav={nav}
       navLabel="Menu de l’administration"
       current={route.current}
-      shop={{ name: "Butiki", url: route.role === "admin" ? "Administration" : "Support" }}
+      shop={{ name: "Butiki", url: route.role === "admin" ? "Administration" : "Support", color: "#3a2fa8" }}
       user={route.role === "admin" ? { name: "Administrateur exemple", initials: "AE" } : { name: "Support exemple 1", initials: "SE" }}
       banner={route.role === "support" ? <NoticeBar>Lecture seule. Le support consulte les boutiques et les commandes, sans aucune action financière.</NoticeBar> : undefined}
     >

@@ -91,12 +91,15 @@ export function PageHeader({
   back,
   meta,
   actions,
+  subtitle,
   className,
 }: {
   title: React.ReactNode
   back?: { href: string; label: string }
   meta?: React.ReactNode
   actions?: React.ReactNode
+  /** Phrase sous le titre (accueil, résumé). */
+  subtitle?: React.ReactNode
   className?: string
 }) {
   return (
@@ -110,9 +113,12 @@ export function PageHeader({
           <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-5" />
         </a>
       )}
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h1 className="font-display text-[22px] leading-tight font-semibold tracking-[-0.02em] md:text-2xl">{title}</h1>
-        {meta}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 className="font-display text-[24px] leading-tight font-semibold tracking-[-0.025em] md:text-[28px]">{title}</h1>
+          {meta}
+        </div>
+        {subtitle && <p className="text-[15px] text-pretty text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex w-full items-center gap-2 print:hidden sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
@@ -126,6 +132,7 @@ export function MetricCard({
   value,
   delta,
   hint,
+  spark,
   className,
 }: {
   label: string
@@ -134,6 +141,8 @@ export function MetricCard({
   /** Variation en % par rapport à la période précédente. */
   delta?: number | null
   hint?: string
+  /** Petite courbe des derniers jours (une seule série, sans axe). */
+  spark?: number[]
   className?: string
 }) {
   const up = delta != null && delta >= 0
@@ -141,7 +150,7 @@ export function MetricCard({
     <Card className={cn("gap-1.5 px-5 py-4", className)}>
       <p className="text-[13px] text-muted-foreground">{label}</p>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <p className="font-display text-xl font-semibold tracking-[-0.02em] whitespace-nowrap tabular md:text-2xl">{value ?? "–"}</p>
+        <p className="font-display text-[22px] font-semibold tracking-[-0.025em] whitespace-nowrap tabular md:text-[26px]">{value ?? "–"}</p>
         {delta != null && (
           <span className={cn("inline-flex items-center gap-0.5 text-xs font-medium whitespace-nowrap tabular", up ? "text-success" : "text-danger")}>
             <HugeiconsIcon icon={up ? ArrowUpRight01Icon : ArrowDownRight01Icon} strokeWidth={2.2} className="size-3.5" />
@@ -151,6 +160,26 @@ export function MetricCard({
         )}
       </div>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {spark && spark.length > 1 && <Sparkline values={spark} />}
     </Card>
+  )
+}
+
+/** Courbe miniature : trait de 2 px, dernier point marqué ; purement décorative (la valeur est écrite au-dessus). */
+export function Sparkline({ values, className }: { values: number[]; className?: string }) {
+  const w = 120
+  const h = 32
+  const max = Math.max(...values, 1)
+  const min = Math.min(...values, 0)
+  const x = (i: number) => (i / (values.length - 1)) * (w - 4) + 2
+  const y = (v: number) => h - 3 - ((v - min) / (max - min || 1)) * (h - 6)
+  const d = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")
+  const last = values.length - 1
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden className={cn("mt-2 h-8 w-full overflow-visible", className)}>
+      <path d={`${d} L${x(last)},${h} L${x(0)},${h} Z`} className="fill-primary/[0.07]" />
+      <path d={d} fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="stroke-primary" />
+      <circle cx={x(last)} cy={y(values[last]!)} r={3} className="fill-primary stroke-card" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+    </svg>
   )
 }

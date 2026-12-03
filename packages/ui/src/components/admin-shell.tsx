@@ -1,6 +1,6 @@
 import * as React from "react"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
-import { Menu01Icon, Notification01Icon, Search01Icon } from "@hugeicons/core-free-icons"
+import { Menu01Icon, Notification01Icon, Search01Icon, ViewIcon } from "@hugeicons/core-free-icons"
 
 import { cn } from "../lib/utils"
 import { Logo, LogoMark } from "./logo"
@@ -46,7 +46,7 @@ export interface ShellNavGroup {
 export interface AdminShellProps {
   nav: ShellNavGroup[]
   current: string
-  shop: { name: string; url?: string }
+  shop: { name: string; url?: string; color?: string; href?: string; live?: boolean }
   user: { name: string; initials: string; email?: string | null; via?: string }
   /** Lien vers la sécurité du compte et action de déconnexion. */
   account?: { securityHref: string; onSignOut: () => void }
@@ -74,14 +74,25 @@ export function AdminShell({ nav, current, shop, user, account, onSearch, footer
           <a href="#/" className="flex items-center gap-2 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
             <Logo className="h-6" />
           </a>
-          <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-card px-2.5 py-2 shadow-card">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-ink/12 text-[13px] font-semibold text-primary-ink">
+          <div className="mt-3 flex items-center gap-2.5 rounded-2xl bg-card p-2 pr-2.5 shadow-card">
+            <span
+              className={cn("relative grid size-9 shrink-0 place-items-center rounded-[10px] text-[14px] font-semibold", shop.color ? "text-white" : "bg-primary-ink/12 text-primary-ink")}
+              style={shop.color ? { background: `linear-gradient(145deg, color-mix(in oklab, ${shop.color} 82%, white), ${shop.color})` } : undefined}
+            >
               {shop.name.slice(0, 1).toUpperCase()}
+              {shop.live !== undefined && (
+                <span className={cn("absolute -right-0.5 -bottom-0.5 size-3 rounded-full ring-2 ring-card", shop.live ? "bg-success" : "bg-muted-foreground/50")} aria-hidden />
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">{shop.name}</span>
               {shop.url && <span className="block truncate text-xs text-muted-foreground">{shop.url}</span>}
             </span>
+            {shop.href && (
+              <a href={shop.href} aria-label={`Voir ${shop.name}`} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+                <HugeiconsIcon icon={ViewIcon} strokeWidth={1.8} className="size-[18px]" />
+              </a>
+            )}
           </div>
         </SidebarHeader>
         <SidebarContent className="px-2">
@@ -126,7 +137,7 @@ function NavLink({ item, active }: { item: ShellNavItem; active: boolean }) {
   return (
     <SidebarMenuButton asChild isActive={active}>
       <a href={item.href} aria-current={active ? "page" : undefined} onClick={() => isMobile && setOpenMobile(false)}>
-        <HugeiconsIcon icon={item.icon} strokeWidth={1.8} />
+        <HugeiconsIcon icon={item.icon} strokeWidth={active ? 2 : 1.8} className={active ? "text-primary-ink" : "text-foreground/70"} />
         <span>{item.label}</span>
       </a>
     </SidebarMenuButton>

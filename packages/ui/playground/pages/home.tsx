@@ -3,22 +3,28 @@ import {
   Alert02Icon,
   ArrowRight01Icon,
   CheckmarkCircle02Icon,
-  Link02Icon,
+  DiscountTagIcon,
+  Megaphone01Icon,
+  PackageAddIcon,
+  ShoppingBasketAdd01Icon,
   PackageIcon,
   PackageOutOfStockIcon,
   PlusSignIcon,
-  Share01Icon,
   WhatsappIcon,
 } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
 
 import { Button } from "../../src/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../../src/components/ui/card"
-import { Progress } from "../../src/components/ui/progress"
 import { MetricCard, OrderStatusBadge, PageHeader, Price } from "../../src/components/commerce"
-import { lowStock, orders, products, stats } from "../data"
+import { lowStock, orders, products, stats, visitsWeek } from "../data"
+import { DAYS, dayOf, paid, SalesChart } from "./stats"
+import { Phone, StoreScreen } from "./landing-parts"
+import { TEMPLATE_NAMES } from "../storefront/frame"
 import { useState } from "react"
-import { formatFCFA } from "../../src/lib/utils"
+import { cn, formatFCFA } from "../../src/lib/utils"
+
+const NB = "\u00a0"
 import { ExampleNotice } from "./shared"
 import { useProto } from "../store"
 
@@ -47,41 +53,72 @@ export function HomePage() {
   ]
   const done = setup.filter((s) => s.done).length
   const [guide, setGuide] = useState(true)
+  // Le prénom seulement s'il est réel (pas le nom d'exemple).
+  const first = /exemple/i.test(proto.session?.name ?? "") ? "" : (proto.session?.name || "").split(" ")[0]
+  const hour = new Date().getHours()
+  const hello = hour < 5 || hour >= 18 ? "Bonsoir" : "Bonjour"
+  const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  // Séries des 7 derniers jours, calculées à partir des mêmes commandes que Statistiques.
+  const salesDays = DAYS.map((d) => orders.filter((o) => paid(o) && dayOf(o) === d).reduce((t, o) => t + o.total, 0))
+  const ordersDays = DAYS.map((d) => orders.filter((o) => dayOf(o) === d).length)
+  const week = salesDays.reduce((a, b) => a + b, 0)
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <ExampleNotice />
       <PageHeader
-        title="Bonjour"
-        actions={
+        title={`${hello}${first ? `, ${first}` : ""}`}
+        subtitle={
           <>
-{proto.published && (
-            <Button variant="outline" onClick={copyShopLink}>
-              <HugeiconsIcon icon={Share01Icon} strokeWidth={2} />
-              Partager
-            </Button>
-            )}
-            <Button asChild>
-              <a href="#/produits/nouveau">
-                <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
-                Ajouter un produit
-              </a>
-            </Button>
+            {today.charAt(0).toUpperCase() + today.slice(1)}. {plural(stats.toPrepare, "commande à préparer", "commandes à préparer")}, {formatFCFA(stats.todaySales)} encaissés aujourd’hui.
           </>
         }
+        actions={
+          <Button asChild>
+            <a href="#/produits/nouveau">
+              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
+              Ajouter un produit
+            </a>
+          </Button>
+        }
       />
+
+      {/* Raccourcis */}
+      <nav aria-label="Raccourcis" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        <ul className="flex gap-3 md:grid md:grid-cols-4">
+          {[
+            { icon: PackageAddIcon, t: "Ajouter un produit", href: "#/produits/nouveau" },
+            { icon: ShoppingBasketAdd01Icon, t: "Créer une commande", href: "#/commandes/nouvelle" },
+            { icon: DiscountTagIcon, t: "Créer un code promo", href: "#/marketing" },
+            { icon: Megaphone01Icon, t: "Gérer les publicités", href: "#/apparence" },
+          ].map((q) => (
+            <li key={q.t} className="w-40 shrink-0 md:w-auto">
+              <a href={q.href} className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-4 shadow-card transition-shadow hover:shadow-pop focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+                <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary-ink transition-transform duration-300 ease-[var(--ease-apple)] group-hover:scale-105">
+                  <HugeiconsIcon icon={q.icon} strokeWidth={1.8} className="size-5" />
+                </span>
+                <span className="text-sm font-medium">{q.t}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {/* Guide de démarrage */}
       {guide && (
       <Card>
         <CardHeader>
-          <CardTitle>Préparez votre boutique</CardTitle>
-          <CardDescription className="tabular">{done} étapes sur {setup.length} terminées</CardDescription>
+          <div className="flex items-center gap-3">
+            <ProgressRing value={done / setup.length} />
+            <div className="flex flex-col gap-1">
+              <CardTitle>Préparez votre boutique</CardTitle>
+              <CardDescription className="tabular">{done} étapes sur {setup.length} terminées</CardDescription>
+            </div>
+          </div>
           <CardAction>
             <Button variant="ghost" size="sm" onClick={() => setGuide(false)}>Masquer</Button>
           </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
-          <Progress value={(done / setup.length) * 100} className="mb-3 h-1.5" aria-label="Progression de la préparation" />
           <ul className="-mx-2 flex flex-col">
             {setup.map((s) => {
               const inner = (
@@ -120,11 +157,32 @@ export function HomePage() {
 
       {/* Indicateurs */}
       <section aria-label="Indicateurs du jour" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard label="Encaissé aujourd’hui" value={formatFCFA(stats.todaySales)} delta={12} />
-        <MetricCard label="Commandes aujourd’hui" value={String(stats.todayOrders)} delta={-8} />
-        <MetricCard label="Visites de la boutique" value="182" delta={21} />
+        <MetricCard label="Encaissé aujourd’hui" value={formatFCFA(stats.todaySales)} delta={12} spark={salesDays} />
+        <MetricCard label="Commandes aujourd’hui" value={String(stats.todayOrders)} delta={-8} spark={ordersDays} />
+        <MetricCard label="Visites de la boutique" value="182" delta={21} spark={visitsWeek} />
         <MetricCard label="Taux de conversion" value={`${((stats.todayOrders / 182) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00a0%`} hint="Visites qui commandent" />
       </section>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Ventes encaissées, 7 derniers jours</CardTitle>
+            <CardDescription className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground tabular">{formatFCFA(week)}</CardDescription>
+            <CardAction>
+              <Button variant="ghost" size="sm" asChild>
+                <a href="#/statistiques">
+                  Statistiques
+                  <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
+                </a>
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <SalesChart values={salesDays} className="h-64" />
+          </CardContent>
+        </Card>
+        <StorePreviewCard />
+      </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Dernières commandes */}
@@ -168,39 +226,63 @@ export function HomePage() {
               <TodoRow icon={PackageOutOfStockIcon} tone="text-warning" label={plural(lowStock, "produit bientôt épuisé", "produits bientôt épuisés")} href="#/produits" />
             </CardContent>
           </Card>
-          {proto.published ? (
-          <Card className="gap-3">
-            <CardHeader>
-              <CardTitle>Votre boutique est en ligne</CardTitle>
-              <CardDescription>Partagez son lien dans vos statuts WhatsApp.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
-                <HugeiconsIcon icon={Link02Icon} strokeWidth={2} className="size-4 text-muted-foreground" />
-                <span className="truncate">{SHOP_URL}</span>
-              </div>
-              <Button onClick={copyShopLink}>
-                <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
-                Partager sur WhatsApp
-              </Button>
-            </CardContent>
-          </Card>
-          ) : (
-          <Card className="gap-3">
-            <CardHeader>
-              <CardTitle>Votre boutique n’est pas encore en ligne</CardTitle>
-              <CardDescription>Choisissez une offre pour l’ouvrir au public. Tout ce que vous avez préparé est conservé.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className="w-full">
-                <a href="#/offres">Choisir une offre</a>
-              </Button>
-            </CardContent>
-          </Card>
-          )}
         </div>
       </div>
     </div>
+  )
+}
+
+/** Anneau de progression du guide de démarrage. */
+function ProgressRing({ value, className }: { value: number; className?: string }) {
+  const r = 18
+  const c = 2 * Math.PI * r
+  return (
+    <svg viewBox="0 0 44 44" className={cn("size-11 -rotate-90", className)} role="img" aria-label={`${Math.round(value * 100)}${NB}% terminé`}>
+      <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" className="stroke-muted" />
+      <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value)} className="stroke-primary transition-[stroke-dashoffset] duration-700 ease-[var(--ease-apple)]" />
+    </svg>
+  )
+}
+
+/** Aperçu vivant de la boutique : le modèle choisi, sa couleur, son état et le partage. */
+function StorePreviewCard() {
+  const proto = useProto()
+  return (
+    <Card className="gap-4 overflow-hidden pb-0">
+      <CardHeader>
+        <CardTitle>Votre boutique</CardTitle>
+        <CardDescription>
+          Modèle {TEMPLATE_NAMES[proto.template]}, {proto.published ? "en ligne" : "pas encore en ligne"}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex gap-2">
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <a href="#/boutique">Voir</a>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <a href="#/apparence">Personnaliser</a>
+          </Button>
+        </div>
+        {proto.published ? (
+          <Button onClick={copyShopLink}>
+            <HugeiconsIcon icon={WhatsappIcon} strokeWidth={2} />
+            Partager sur WhatsApp
+          </Button>
+        ) : (
+          <Button asChild>
+            <a href="#/offres">Choisir une offre et publier</a>
+          </Button>
+        )}
+      </CardContent>
+      <div className="relative flex h-60 justify-center overflow-hidden bg-gradient-to-b from-muted/70 to-muted px-6 pt-6" aria-hidden>
+        <Phone className="w-[200px]">
+          <div style={{ ["--primary" as string]: proto.shopColor }}>
+            <StoreScreen template={proto.template} compact />
+          </div>
+        </Phone>
+      </div>
+    </Card>
   )
 }
 

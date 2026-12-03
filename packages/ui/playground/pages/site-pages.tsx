@@ -1,3 +1,4 @@
+import "./site.css"
 import { useMemo, useState, type ReactNode } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -122,7 +123,7 @@ export function PricingPage() {
     <SitePage>
       <section aria-labelledby="pricing-title" className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-12 pb-16 md:px-8 md:pt-20">
         <div className="flex max-w-2xl flex-col gap-4">
-          <h1 id="pricing-title" className="text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance md:text-[3.5rem]">
+          <h1 id="pricing-title" className="hero-title text-[2.75rem] leading-[1] font-semibold tracking-[-0.045em] text-balance md:text-[4.5rem]">
             Un prix fixe, sans commission sur vos ventes
           </h1>
           <p className="text-lg text-pretty text-muted-foreground">
@@ -153,7 +154,7 @@ export function PricingPage() {
 
       <section aria-labelledby="compare" className="border-y border-border/60 bg-card">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 md:px-8">
-          <h2 id="compare" className="text-3xl font-semibold tracking-tight">Comparer les offres</h2>
+          <h2 id="compare" className="text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[2.75rem]">Comparer les offres</h2>
           <div role="group" aria-label="Offre affichée" className="flex rounded-full bg-muted p-1 md:hidden">
             {PLANS.map((p, i) => (
               <button
@@ -202,7 +203,7 @@ export function PricingPage() {
       </section>
 
       <section aria-labelledby="billing" className="mx-auto max-w-3xl px-4 py-16 md:px-8 md:py-24">
-        <h2 id="billing" className="mb-8 text-3xl font-semibold tracking-tight">Facturation</h2>
+        <h2 id="billing" className="mb-8 text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[2.75rem]">Facturation</h2>
         <Faq items={BILLING} />
       </section>
     </SitePage>
@@ -353,7 +354,7 @@ export function HelpCenterPage() {
     <SitePage>
       <section aria-labelledby="help-title" className="border-b border-border/60 bg-card">
         <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-12 md:py-16">
-          <h1 id="help-title" className="text-[2.5rem] leading-tight font-semibold tracking-tight">Centre d’aide</h1>
+          <h1 id="help-title" className="hero-title text-[2.75rem] leading-[1] font-semibold tracking-[-0.045em] md:text-[4rem]">Centre d’aide</h1>
           <div className="relative">
             <HugeiconsIcon icon={Search01Icon} strokeWidth={2} className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -454,7 +455,7 @@ export function HelpArticlePage({ slug }: { slug: string }) {
           <span>{cat?.label}</span>
         </nav>
         <header className="flex flex-col gap-2">
-          <h1 className="text-[2rem] leading-tight font-semibold tracking-tight text-balance md:text-[2.5rem]">{a.title}</h1>
+          <h1 className="text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance md:text-[3rem]">{a.title}</h1>
           <p className="text-lg text-muted-foreground">{a.summary}</p>
         </header>
         {a.body.map((b, i) => (
@@ -518,7 +519,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
     <SitePage>
       <article className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-10 md:py-14">
         <header className="flex flex-col gap-3">
-          <h1 className="text-[2rem] leading-tight font-semibold tracking-tight md:text-[2.5rem]">{LEGAL_TITLES[kind]}</h1>
+          <h1 className="text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.035em] md:text-[3rem]">{LEGAL_TITLES[kind]}</h1>
           <p role="note" className="flex gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
             <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} className="mt-0.5 size-5 shrink-0" />
             <span>

@@ -312,13 +312,14 @@ export function AuthLayout({ title, desc, children, foot }: { title: string; des
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => ref.current?.focus(), [title])
   return (
-    <div className="flex min-h-svh flex-col items-center bg-muted/40 px-4 py-10 md:justify-center">
-      <header className="mb-8">
+    <div className="relative flex min-h-svh flex-col items-center overflow-hidden bg-background px-4 py-10 md:justify-center">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(55%_60%_at_50%_0%,color-mix(in_oklab,var(--primary)_16%,transparent),transparent_70%)]" />
+      <header className="relative mb-8">
         <a href="#/site" className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring" aria-label="Butiki, retour au site">
           <Logo className="h-7" />
         </a>
       </header>
-      <main className="w-full max-w-[420px] rounded-3xl bg-card p-6 shadow-card md:p-9">
+      <main className="relative w-full max-w-[420px] rounded-[1.75rem] bg-card p-6 shadow-pop md:p-9">
         <div className="mb-6 flex flex-col gap-1.5">
           <h1 ref={ref} tabIndex={-1} className="font-display text-[26px] leading-tight font-semibold tracking-[-0.02em] outline-none">{title}</h1>
           {desc && <p className="text-[15px] text-muted-foreground">{desc}</p>}
@@ -326,7 +327,7 @@ export function AuthLayout({ title, desc, children, foot }: { title: string; des
         {children}
       </main>
       {foot && (
-        <footer className="mt-6 max-w-[420px] text-center text-sm text-muted-foreground">
+        <footer className="relative mt-6 max-w-[420px] text-center text-sm text-muted-foreground">
           <p>{foot}</p>
         </footer>
       )}
