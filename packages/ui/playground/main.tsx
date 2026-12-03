@@ -47,9 +47,10 @@ import { NotFoundPage } from "./pages/todo"
 import { PlansPage } from "./pages/plans"
 import { PaymentsPage } from "./pages/payments"
 import { OnboardingPage } from "./pages/onboarding"
+import { LoginPage, providerLabel } from "./pages/auth"
 import { NoticeBar } from "../src/components/notice-bar"
 import { Button } from "../src/components/ui/button"
-import { useProto } from "./store"
+import { setProto, useProto } from "./store"
 import { TRIAL_DAYS_LEFT } from "./data"
 import { orders, products, stats } from "./data"
 
@@ -164,7 +165,8 @@ function App() {
     store = storefrontRoute(path, query, proto.shopName)
     title = store.title
   }
-  else if (path === "/bienvenue") { title = "Créer ma boutique" }
+  else if (path === "/bienvenue" || path === "/inscription") { title = "Créer ma boutique" }
+  else if (path === "/connexion") { title = "Se connecter" }
   else if (path === "/offres") { current = "offres"; title = "Offre et facturation"; page = <PlansPage /> }
   else if (path === "/paiements") { current = "paiements"; title = "Paiements"; page = <PaymentsPage /> }
   else if (path === "/composants") { current = "composants"; title = "Composants"; page = <ComponentsPage /> }
@@ -202,7 +204,22 @@ function App() {
     )
   }
 
-  if (path === "/bienvenue") {
+  if (path === "/connexion") {
+    return (
+      <TooltipProvider delayDuration={300}>
+        <LoginPage />
+        <Toaster position="top-center" />
+      </TooltipProvider>
+    )
+  }
+
+  // Sans session, l'espace commerçant renvoie vers la connexion (comme Shopify).
+  if (!proto.session && path !== "/bienvenue" && path !== "/inscription") {
+    window.location.hash = "/connexion"
+    return null
+  }
+
+  if (path === "/bienvenue" || path === "/inscription") {
     return (
       <TooltipProvider delayDuration={300}>
         <OnboardingPage />
@@ -236,7 +253,13 @@ function App() {
         nav={nav}
         current={current}
         shop={{ name: proto.shopName, url: proto.published ? "exemple.butiki.ci" : "Pas encore en ligne" }}
-        user={{ name: "Commerçant exemple", initials: "CE" }}
+        user={{
+          name: proto.session?.name || "Commerçant exemple",
+          initials: (proto.session?.name || "Commerçant exemple").split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase(),
+          email: proto.session?.email ?? null,
+          via: proto.session ? providerLabel(proto.session) : undefined,
+        }}
+        account={{ securityHref: "#/parametres?onglet=securite", onSignOut: () => { setProto({ session: null }); window.location.hash = "/connexion" } }}
         onSearch={() => setSearch(true)}
       >
         {page}

@@ -13,7 +13,8 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHe
 import { toast } from "sonner"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../../src/components/ui/empty"
 import { OrderStatusBadge, PageHeader, PaymentStatusBadge, Price } from "../../src/components/commerce"
-import { isToHandle, itemCount, orders, type ExampleOrder } from "../data"
+import { isToHandle, itemCount, orderRisk, orders, type ExampleOrder } from "../data"
+import { RiskBadge } from "./risk"
 import { ExampleNotice } from "./shared"
 import { getCountry } from "../../src/lib/countries"
 
@@ -198,6 +199,7 @@ export function OrdersPage({ initialView = "toutes" }: { initialView?: string })
                       <span className="flex flex-wrap gap-1.5">
                         <PaymentStatusBadge status={o.payment} />
                         <OrderStatusBadge status={o.status} />
+                        {isToHandle(o) && orderRisk(o).level !== "faible" && <RiskBadge level={orderRisk(o).level} />}
                       </span>
                     </span>
                     <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="mt-1 size-4 text-muted-foreground/70" />
@@ -234,7 +236,12 @@ export function OrdersPage({ initialView = "toutes" }: { initialView?: string })
                       </a>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{o.date}</TableCell>
-                    <TableCell>{o.customer}</TableCell>
+                    <TableCell>
+                      <span className="flex flex-wrap items-center gap-2">
+                        {o.customer}
+                        {isToHandle(o) && orderRisk(o).level !== "faible" && <RiskBadge level={orderRisk(o).level} />}
+                      </span>
+                    </TableCell>
                     <TableCell className="text-right"><Price amount={o.total} /></TableCell>
                     <TableCell><PaymentStatusBadge status={o.payment} /></TableCell>
                     <TableCell><OrderStatusBadge status={o.status} /></TableCell>

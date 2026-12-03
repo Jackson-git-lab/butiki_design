@@ -2,6 +2,7 @@ import { useState } from "react"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import {
   CheckmarkCircle02Icon,
+  CircleIcon,
   CreditCardIcon,
   DeliveryTruck01Icon,
   InformationCircleIcon,
@@ -43,6 +44,13 @@ const NB = " "
 export function PaymentsPage() {
   const proto = useProto()
   const [connect, setConnect] = useState<"wave" | "card" | null>(null)
+  // Comme Shopify pour ses paiements : validation en deux étapes et identité envoyée avant d'encaisser en ligne.
+  const ready = !!proto.twoStep && (proto.kyc === "examen" || proto.kyc === "verifiee")
+  const tryConnect = (m: "wave" | "card") => {
+    if (ready) return setConnect(m)
+    toast("Encore une étape avant d’encaisser en ligne", { description: "Activez la validation en deux étapes et vérifiez votre identité, dans Paramètres." })
+    document.getElementById("pay-ready")?.focus()
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -50,6 +58,34 @@ export function PaymentsPage() {
       <p className="max-w-2xl text-sm text-muted-foreground">
         Vos clients paient directement sur votre propre compte. Butiki ne reçoit ni ne garde votre argent, et ne prend aucune commission sur vos ventes.
       </p>
+
+      {!ready && (
+        <Card id="pay-ready" tabIndex={-1} className="outline-none">
+          <CardHeader>
+            <CardTitle>Avant d’encaisser en ligne</CardTitle>
+            <CardDescription>Ces deux protections empêchent qu’un fraudeur prenne votre boutique et détourne l’argent de vos clients.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ol className="flex flex-col gap-3">
+              {[
+                { done: !!proto.twoStep, t: "Activer la validation en deux étapes", d: "Un code en plus à chaque nouvel appareil." },
+                { done: proto.kyc === "examen" || proto.kyc === "verifiee", t: "Vérifier votre identité", d: proto.kyc === "refusee" ? "Documents refusés : envoyez-en de nouveaux." : "Pièce d’identité et photo du visage, examinées sous 24 heures ouvrées." },
+              ].map((x) => (
+                <li key={x.t} className="flex items-start gap-3">
+                  <HugeiconsIcon icon={x.done ? CheckmarkCircle02Icon : CircleIcon} strokeWidth={2} className={cn("mt-0.5 size-5 shrink-0", x.done ? "text-success" : "text-muted-foreground")} />
+                  <span className="flex flex-col">
+                    <span className={cn("text-sm font-medium", x.done && "text-muted-foreground line-through")}>{x.t}<span className="sr-only">{x.done ? ", fait" : ", à faire"}</span></span>
+                    <span className="text-xs text-muted-foreground">{x.d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <Button asChild className="mt-4">
+              <a href="#/parametres?onglet=securite">Ouvrir la sécurité du compte</a>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="gap-0 pb-0">
         <CardHeader className="pb-3">
@@ -63,7 +99,7 @@ export function PaymentsPage() {
             state={proto.wave}
             hint="Nécessite un compte Wave Business à votre nom."
             fees="frais prélevés par Wave selon votre contrat"
-            onConnect={() => setConnect("wave")}
+            onConnect={() => tryConnect("wave")}
             onDisconnect={() => {
               setProto({ wave: { connected: false, label: null } })
               toast("Compte Wave déconnecté", { description: "Vos clients ne peuvent plus payer par Wave." })
@@ -75,7 +111,7 @@ export function PaymentsPage() {
             state={proto.card}
             hint="Nécessite un compte marchand chez un prestataire de paiement par carte."
             fees="frais prélevés par votre prestataire selon votre contrat"
-            onConnect={() => setConnect("card")}
+            onConnect={() => tryConnect("card")}
             onDisconnect={() => {
               setProto({ card: { connected: false, label: null } })
               toast("Compte carte déconnecté", { description: "Vos clients ne peuvent plus payer par carte." })

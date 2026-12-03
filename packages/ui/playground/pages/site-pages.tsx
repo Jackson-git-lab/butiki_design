@@ -598,7 +598,9 @@ function Privacy() {
       </LegalSection>
       <LegalSection title="2. Données collectées">
         <ul>
-          <li>Commerçants{NB}: nom, numéro de téléphone, nom et adresse de la boutique, e-mail pour les factures (facultatif), informations de connexion.</li>
+          <li>Commerçants{NB}: nom, numéro de téléphone, nom et adresse de la boutique, adresse e-mail, informations de connexion. Avec «{NB}Continuer avec Google{NB}», Google nous transmet seulement votre nom, votre adresse e-mail et votre photo de profil{NB}; nous ne recevons jamais votre mot de passe Google.</li>
+          <li>Vérification d’identité des commerçants qui encaissent en ligne{NB}: photos de la pièce d’identité et du visage, conservées chiffrées et vues seulement par l’équipe de vérification, pour lutter contre la fraude.</li>
+          <li>Sécurité{NB}: appareils et adresses IP de connexion, tentatives refusées, pour détecter les accès suspects.</li>
           <li>Clients des boutiques{NB}: nom, numéro de téléphone, adresse de livraison (commune, quartier, repère), contenu des commandes.</li>
           <li>Paiements{NB}: statut et référence de la transaction transmis par Wave ou le prestataire carte. Butiki ne voit ni ne conserve les numéros de carte ni les codes Wave.</li>
           <li>Mesure d’audience{NB}: nombre de visites des boutiques, sans outil publicitaire.</li>

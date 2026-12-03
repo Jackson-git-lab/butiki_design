@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDown01Icon,
+  CheckmarkBadge01Icon,
   ArrowLeft01Icon,
   Cancel01Icon,
   FavouriteIcon,
@@ -120,6 +121,7 @@ function ProtoPanel() {
     { id: "pp-cod", label: "Paiement à la livraison", checked: proto.cod, set: (v) => setProto({ cod: v }) },
     { id: "pp-down", label: "Wave indisponible", hint: "Comme si Wave ne répondait plus", checked: proto.waveDown, set: (v) => setProto({ waveDown: v }) },
     { id: "pp-pub", label: "Boutique publiée", checked: proto.published, set: (v) => setProto({ published: v }) },
+    { id: "pp-kyc", label: "Identité du vendeur vérifiée", hint: "Affiche « Vendeur vérifié par Butiki »", checked: proto.kyc === "verifiee", set: (v) => setProto({ kyc: v ? "verifiee" : "aucune" }) },
   ]
   return (
     <Popover>
@@ -740,6 +742,13 @@ export function StoreFrame({ children, minimal = false, overlay = false }: { chi
             <div className="flex flex-col gap-4">
               <p className="sf-display text-2xl">{proto.shopName}</p>
               <p className={cn("max-w-xs text-sm", t === "mode" ? "text-white/70" : "text-muted-foreground")}>{proto.tagline}</p>
+              {/* N'apparaît que si Butiki a réellement vérifié l'identité du vendeur. */}
+              {proto.kyc === "verifiee" && (
+                <p className={cn("inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-xs font-semibold", t === "mode" ? "bg-white/10" : "bg-success-soft text-success")}>
+                  <HugeiconsIcon icon={CheckmarkBadge01Icon} strokeWidth={2} className="size-4" />
+                  Vendeur vérifié par Butiki
+                </p>
+              )}
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {shopExample.socials.map((s) => (
                   <li key={s.label}>
@@ -756,7 +765,7 @@ export function StoreFrame({ children, minimal = false, overlay = false }: { chi
             </nav>
             <nav aria-label="Aide" className="flex flex-col gap-0.5 text-sm">
               <p className="mb-2 font-semibold">Aide</p>
-              {[["#/boutique/livraison-retours", "Livraison et retours"], ["#/boutique/suivi/exemple", "Suivre une commande"], ["#/boutique/compte", "Mon compte"], ["#/boutique/contact", "Contact"], ["#/boutique/a-propos", "À propos"]].map(([h, l]) => (
+              {[["#/boutique/livraison-retours", "Livraison et retours"], ["#/boutique/suivi/exemple", "Suivre une commande"], ["#/boutique/compte", "Mon compte"], ["#/boutique/contact", "Contact"], ["#/boutique/a-propos", "À propos"], ["#/boutique/signaler", "Signaler cette boutique"]].map(([h, l]) => (
                 <a key={h} href={h} className={cn("inline-flex min-h-8 items-center", t === "mode" ? "text-white/70 hover:text-white" : "text-muted-foreground hover:text-foreground")}>{l}</a>
               ))}
             </nav>

@@ -22,7 +22,8 @@ import { Switch } from "../../src/components/ui/switch"
 import { Logo } from "../../src/components/logo"
 import { cn, formatFCFA, parseAmount } from "../../src/lib/utils"
 import { TRIAL_DAYS } from "../data"
-import { setProto, useProto } from "../store"
+import { setProto, useProto, type Session } from "../store"
+import { AuthChoice, AuthLayout, Consent, phoneTaken } from "./auth"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../src/components/ui/select"
 import { COUNTRIES, examplePhone, formatPhone, getCountry, intlPhone, phoneDigits, phoneError } from "../../src/lib/countries"
 
@@ -86,6 +87,8 @@ export function TemplatePreview({ id, color }: { id: string; color: string }) {
 
 export function OnboardingPage() {
   const proto = useProto()
+  // Comme sur Shopify : d'abord le compte (Google, e-mail ou téléphone), puis les questions sur la boutique.
+  const [account, setAccount] = useState<Session | null>(null)
   const [step, setStep] = useState(1)
   const [tried, setTried] = useState(false)
   const [phone, setPhone] = useState("")
@@ -109,8 +112,8 @@ export function OnboardingPage() {
 
   const errors: Record<number, string | null> = useMemo(
     () => ({
-      1: phoneError(phone),
-      2: code.replace(/\D/g, "").length !== 6 ? "Saisissez les 6 chiffres reçus par SMS." : null,
+      1: phoneError(phone) ?? (phoneTaken(phone) ? "Ce numéro est déjà lié à une boutique Butiki. Un numéro ne peut ouvrir qu’un seul essai gratuit." : null),
+      2: code.replace(/\D/g, "").length !== 6 ? "Saisissez les 6 chiffres reçus par SMS." : code === "000000" ? "Code incorrect. Vérifiez le SMS ou demandez un nouveau code." : null,
       3: name.trim().length < 2 ? "Donnez un nom à votre boutique." : finalSlug.length < 3 ? "L’adresse doit compter au moins 3 lettres ou chiffres." : slugTaken ? "Cette adresse est déjà prise : modifiez-la." : null,
       4: !category ? "Choisissez la catégorie qui vous correspond le mieux." : null,
       5: null,
@@ -141,6 +144,7 @@ export function OnboardingPage() {
       return
     }
     setTried(false)
+    if (step === 2 && account) setProto({ session: { ...account, phone, phoneVerified: true } })
     if (step === 8) {
       setProto({ shopName: name.trim(), shopColor: color, cod, template: template as "mode" | "alimentation" | "general" })
     }
@@ -148,12 +152,13 @@ export function OnboardingPage() {
   }
   const back = () => {
     setTried(false)
+    if (step === 3 && account?.provider === "telephone") return setAccount(null)
     setStep(Math.max(1, step - 1))
   }
   const skippable = step === 6
 
   const titles: Record<number, [string, string]> = {
-    1: ["Créez votre boutique", "Commençons par votre numéro de téléphone. Il servira à vous connecter, sans mot de passe."],
+    1: ["Vérifiez votre numéro", `${account ? `Compte créé avec ${account.provider === "google" ? `Google (${account.email})` : account.email}. ` : ""}Votre numéro protège votre compte et reçoit les alertes de commande. Un numéro ne peut ouvrir qu’un seul essai gratuit.`],
     2: ["Code de vérification", `Saisissez le code envoyé par SMS au ${intlPhone(phone)}.`],
     3: ["Le nom de votre boutique", "C’est le nom que verront vos clients. Vous pourrez le changer plus tard."],
     4: [`Que vendez-vous\u202f?`, "Nous adaptons les suggestions et les exemples à votre activité."],
@@ -161,6 +166,30 @@ export function OnboardingPage() {
     6: ["Logo et couleur", "Facultatif. Votre boutique utilisera cette couleur pour ses boutons."],
     7: ["Votre premier produit", "Une photo, un nom et un prix suffisent. Vous ajouterez les autres ensuite."],
     8: ["Comment vos clients paieront", "L’argent de vos ventes arrive directement sur vos propres comptes. Butiki ne le garde jamais."],
+  }
+
+  if (!account) {
+    return (
+      <AuthLayout
+        title="Créez votre boutique"
+        desc={`Essai gratuit de ${TRIAL_DAYS}\u00a0jours, sans carte bancaire.`}
+        foot={<>Déjà une boutique{"\u202f"}? <a href="#/connexion" className="font-medium text-primary-ink underline-offset-2 hover:underline">Se connecter</a></>}
+      >
+        <AuthChoice
+          mode="inscription"
+          onSession={(s) => {
+            setAccount(s)
+            setProto({ session: s })
+            // Avec le téléphone, le numéro est déjà vérifié : on passe directement au nom de la boutique.
+            if (s.provider === "telephone" && s.phone) {
+              setPhone(s.phone)
+              setStep(3)
+            } else setStep(1)
+          }}
+        />
+        <Consent />
+      </AuthLayout>
+    )
   }
 
   if (step > TOTAL) return <Finish name={name.trim()} slug={finalSlug} />
@@ -221,7 +250,7 @@ export function OnboardingPage() {
                   <span className="inline-flex h-12 items-center rounded-lg bg-secondary px-3 text-base tabular">+{getCountry().dial}</span>
                   <Input id="ob-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={formatPhone(examplePhone())} className="h-12 text-base tabular" value={formatPhone(phone)} onChange={(e) => setPhone(phoneDigits(e.target.value))} aria-invalid={!!error || undefined} />
                 </div>
-                {error ? <FieldError>{error}</FieldError> : <FieldDescription>Vous recevrez un code par SMS.</FieldDescription>}
+                {error ? <FieldError>{error}</FieldError> : <FieldDescription>Vous recevrez un code par SMS. Prototype{NB}: un numéro finissant par 0000 simule un numéro déjà utilisé.</FieldDescription>}
               </Field>
             </>
           )}

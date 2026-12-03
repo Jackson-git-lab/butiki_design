@@ -1,6 +1,7 @@
 import type React from "react"
 import {
   Analytics01Icon,
+  IdentityCardIcon,
   Invoice01Icon,
   LeftToRightListBulletIcon,
   Search01Icon,
@@ -14,6 +15,7 @@ import { AdminShell, type ShellNavGroup } from "../../src/components/admin-shell
 import { NoticeBar } from "../../src/components/notice-bar"
 import { NotFoundPage } from "../pages/todo"
 import { adminShops, useAdmin } from "./data"
+import { useShopKyc, VerificationsPage } from "./trust"
 import {
   AdminDashboard,
   AdminPaymentsPage,
@@ -41,6 +43,7 @@ export function adminRoute(path: string, query: string): { title: string; role: 
     if (section === "") return { title: "Tableau de bord", role, current: "tableau", page: <AdminDashboard /> }
     if (section === "boutiques" && id) return { title: adminShops.find((s) => s.id === id)?.name ?? "Page introuvable", role, current: "boutiques", page: <ShopDetailPage id={id} role={role} /> }
     if (section === "boutiques") return { title: "Boutiques", role, current: "boutiques", page: <ShopsPage key={query} role={role} initial={q.get("statut")} /> }
+    if (section === "verifications") return { title: "Vérifications d’identité", role, current: "verifications", page: <VerificationsPage /> }
     if (section === "moderation") return { title: "Modération", role, current: "moderation", page: <ModerationPage /> }
     if (section === "paiements") return { title: "Paiements", role, current: "paiements", page: <AdminPaymentsPage role={role} /> }
     if (section === "offres") return { title: "Offres et tarifs", role, current: "offres", page: <PlansAdminPage /> }
@@ -52,7 +55,9 @@ export function adminRoute(path: string, query: string): { title: string; role: 
 
 export function AdminApp({ route }: { route: ReturnType<typeof adminRoute> }) {
   const a = useAdmin()
-  const openReports = a.reports.filter((r) => r.status === "ouvert").length
+  const kycOf = useShopKyc()
+  const openReports = a.reports.filter((r) => r.status === "ouvert").length + a.shopReports.filter((r) => r.status === "ouvert").length
+  const kycPending = a.shops.filter((s) => kycOf(s) === "examen").length
   const nav: ShellNavGroup[] =
     route.role === "admin"
       ? [
@@ -61,6 +66,7 @@ export function AdminApp({ route }: { route: ReturnType<typeof adminRoute> }) {
               { id: "tableau", label: "Tableau de bord", href: "#/admin", icon: Analytics01Icon, tab: true },
               { id: "boutiques", label: "Boutiques", href: "#/admin/boutiques", icon: Store01Icon, tab: true },
               { id: "moderation", label: "Modération", href: "#/admin/moderation", icon: ShieldUserIcon, badge: openReports, tab: true },
+              { id: "verifications", label: "Vérifications", href: "#/admin/verifications", icon: IdentityCardIcon, badge: kycPending },
               { id: "paiements", label: "Paiements", href: "#/admin/paiements", icon: Wallet01Icon },
             ],
           },

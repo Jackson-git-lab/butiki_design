@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Delete02Icon, LockIcon, UserAdd01Icon } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
@@ -16,6 +16,7 @@ import { PageHeader } from "../../src/components/commerce"
 import { shopExample } from "../data"
 import { setProto, useProto } from "../store"
 import { ExampleNotice } from "./shared"
+import { SecuritySection } from "./security"
 import { formatPhone, getCountry, intlPhone, phoneError } from "../../src/lib/countries"
 
 const spaced = (v: string) => formatPhone(v)
@@ -25,6 +26,12 @@ export function SettingsPage() {
   const proto = useProto()
   const [name, setName] = useState(proto.shopName)
   const [invite, setInvite] = useState(false)
+  // « Sécurité du compte » depuis le menu du compte : on fait défiler jusqu'à la section.
+  useEffect(() => {
+    if (!window.location.hash.includes("onglet=securite")) return
+    const t = window.setTimeout(() => document.getElementById("securite")?.scrollIntoView({ block: "start" }), 60)
+    return () => window.clearTimeout(t)
+  }, [])
   const teamAllowed = proto.plan === "pro" || proto.plan === "business" || proto.plan === null
   const seats = proto.plan === "business" ? 10 : 3
   const employees = proto.team.filter((m) => m.role === "Employé").length
@@ -164,18 +171,22 @@ export function SettingsPage() {
         )}
       </Card>
 
+      <SecuritySection />
+
       <Card>
-        <CardHeader>
-          <CardTitle>Votre compte</CardTitle>
-          <CardDescription>Vous vous connectez avec votre numéro et un code reçu par SMS. Pas de mot de passe à retenir.</CardDescription>
-        </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col text-sm">
-            <span className="font-medium">Commerçant exemple, propriétaire</span>
-            <span className="text-muted-foreground tabular">{intlPhone(shopExample.phone)}</span>
+            <span className="font-medium">{proto.session?.name || "Commerçant exemple"}, propriétaire</span>
+            <span className="text-muted-foreground">{proto.session?.email ?? intlPhone(shopExample.phone)}</span>
           </div>
-          <Button asChild variant="outline">
-            <a href="#/site">Se déconnecter</a>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setProto({ session: null })
+              window.location.hash = "/connexion"
+            }}
+          >
+            Se déconnecter
           </Button>
         </CardContent>
       </Card>

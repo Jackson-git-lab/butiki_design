@@ -292,10 +292,12 @@ export function CheckoutPaymentPage() {
   const proto = useProto()
   const online = useOnline()
   const d = proto.delivery
+  // Numéro bloqué par le commerçant (fausses commandes) : plus de paiement à la livraison, le reste reste possible.
+  const codBlocked = !!d && proto.blocked.some((b) => phoneDigits(b) === phoneDigits(d.phone))
   const available: PayMethod[] = [
     ...(proto.wave.connected && !proto.waveDown ? (["wave"] as const) : []),
     ...(proto.card.connected ? (["carte"] as const) : []),
-    ...(proto.cod ? (["livraison"] as const) : []),
+    ...(proto.cod && !codBlocked ? (["livraison"] as const) : []),
   ]
   const [method, setMethod] = useState<PayMethod | null>(available[0] ?? null)
   const chosen = method && available.includes(method) ? method : (available[0] ?? null)
@@ -388,6 +390,9 @@ export function CheckoutPaymentPage() {
                 {chosen === "livraison" && (
                   <p className="text-sm text-muted-foreground tabular">Vous paierez {formatFCFA(total)} au livreur.</p>
                 )}
+                {proto.cod && codBlocked && (
+                  <p className="text-sm text-muted-foreground">Le paiement à la livraison n’est pas proposé pour ce numéro. Contactez la boutique si vous pensez que c’est une erreur.</p>
+                )}
               </section>
               {!online && (
                 <p role="status" className="rounded-xl bg-warning-soft px-4 py-3 text-sm font-medium text-warning">Pas de connexion. Reconnectez-vous pour payer{NB}: votre panier est conservé.</p>
@@ -400,6 +405,10 @@ export function CheckoutPaymentPage() {
               </Summary>
               <p className="px-1 text-xs text-muted-foreground">
                 Le paiement va directement à {proto.shopName}. Vos articles sont réservés 15{NB}minutes pendant le paiement.
+              </p>
+              <p className="flex items-start gap-2 px-1 text-xs text-muted-foreground">
+                <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="mt-px size-3.5 shrink-0" />
+                Personne, ni la boutique ni Butiki, ne vous demandera votre code secret Wave ni le code reçu par SMS.
               </p>
             </div>
           </div>

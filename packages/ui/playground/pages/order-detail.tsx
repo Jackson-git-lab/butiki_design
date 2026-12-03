@@ -42,7 +42,8 @@ import { formatFCFA } from "../../src/lib/utils"
 import { itemCount, linesOf, orders, type ExampleOrder } from "../data"
 import { ExampleNotice, Thumb } from "./shared"
 import { NotFoundPage } from "./todo"
-import { intlPhone } from "../../src/lib/countries"
+import { getCountry, intlPhone } from "../../src/lib/countries"
+import { RiskCard } from "./risk"
 
 const NB = " "
 
@@ -260,6 +261,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
 
         {/* Colonne client */}
         <div className="flex flex-col gap-5">
+          <RiskCard order={o} />
           <Card>
             <CardHeader>
               <CardTitle>Client</CardTitle>
@@ -290,7 +292,7 @@ function OrderDetail({ o }: { o: ExampleOrder }) {
             <CardContent className="flex gap-2 text-sm">
               <HugeiconsIcon icon={Location01Icon} strokeWidth={1.9} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <div>
-                <p>{o.city}, Côte d’Ivoire</p>
+                <p>{o.city}, {getCountry().name}</p>
                 <p className="text-muted-foreground">Repère{NB}: exemple de repère indiqué par le client</p>
               </div>
             </CardContent>

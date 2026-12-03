@@ -92,7 +92,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-1.5">
           <span className="hidden sm:block"><ThemeToggle /></span>
           <Button asChild variant="ghost" className="hidden h-10 rounded-full px-4 sm:inline-flex">
-            <a href="#/">Se connecter</a>
+            <a href="#/connexion">Se connecter</a>
           </Button>
           <Button asChild className="h-10 rounded-full px-3.5 sm:px-4">
             <a href="#/bienvenue">Créer ma boutique</a>
@@ -131,7 +131,7 @@ export function Header() {
             )}
             <a href="#/boutique" className={cn("flex min-h-12 items-center rounded-xl px-3 text-lg hover:bg-accent", focusRing)}>Boutique d’exemple</a>
             <div className="my-2 h-px bg-border/70" />
-            <a href="#/" className={cn("flex min-h-12 items-center rounded-xl px-3 text-base text-muted-foreground hover:bg-accent", focusRing)}>Se connecter</a>
+            <a href="#/connexion" className={cn("flex min-h-12 items-center rounded-xl px-3 text-base text-muted-foreground hover:bg-accent", focusRing)}>Se connecter</a>
             <div className="flex items-center justify-between px-3 py-2 text-base text-muted-foreground">
               Apparence
               <ThemeToggle />
@@ -562,7 +562,7 @@ export function SiteFooter() {
         <p className="mb-1 font-medium">Aide</p>
         <SectionLink to="questions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Questions fréquentes</SectionLink>
         <a href="#/site/aide" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Centre d’aide</a>
-        <a href="#/" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Se connecter</a>
+        <a href="#/connexion" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Se connecter</a>
       </nav>
       <nav aria-label="Informations légales" className="flex flex-col gap-0.5">
         <p className="mb-1 font-medium">Légal</p>

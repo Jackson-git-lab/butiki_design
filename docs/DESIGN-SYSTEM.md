@@ -93,15 +93,16 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Site : tarifs | `#/site/tarifs` | Les 3 offres, tableau comparatif (une offre à la fois sur mobile), questions de facturation |
 | Site : centre d'aide | `#/site/aide`, `#/site/aide/connecter-wave` | Recherche, 6 rubriques, 10 articles pas à pas, contact de l'assistance |
 | Site : textes légaux | `#/site/cgu`, `#/site/confidentialite`, `#/site/mentions` | Projets de textes (loi n° 2013-450 sur les données personnelles, ARTCI, loi n° 2013-546 sur les transactions électroniques), marqués « Projet, pas encore valable » avec les informations à compléter surlignées |
-| Création de boutique | `#/bienvenue` | 8 étapes, une question par écran : téléphone, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
+| Connexion | `#/connexion` | « Continuer avec Google » (bouton conforme à la charte Google), e-mail ou téléphone avec code, puis validation en deux étapes si elle est activée (application ou SMS, codes de secours). La fenêtre de Google est remplacée par un cadre « Prototype » : le prototype n'imite pas les écrans de Google |
+| Création de boutique | `#/bienvenue`, `#/inscription` | D'abord le compte, comme sur Shopify : Google, e-mail ou téléphone. Puis 8 étapes, une question par écran : vérification du numéro, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
-| Commandes | `#/commandes`, `#/commandes/1048`, `#/commandes/nouvelle` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique ; création à la main d'une commande prise par téléphone ou WhatsApp |
+| Commandes | `#/commandes`, `#/commandes/1048`, `#/commandes/nouvelle` | Liste avec vues, recherche, filtre et export, risque moyen ou élevé signalé ; analyse du risque sur la fiche (raisons, conseil, appeler pour confirmer, bloquer le numéro) ; fiche commande avec action suivante, paiement et historique ; création à la main d'une commande prise par téléphone ou WhatsApp |
 | Clients | `#/clients` | Liste (un client = un numéro), recherche, fiche avec historique d'achat, appel et WhatsApp |
 | Statistiques | `#/statistiques` | Ventes encaissées, commandes, panier moyen, visites ; ventes par jour (graphique avec valeur au survol ou au clavier, et vue tableau) ; produits les plus vendus ; moyens de paiement |
 | Marketing | `#/marketing` | Codes promo (pourcentage, montant, livraison offerte, minimum, limite), partage de la boutique et des produits, référencement (titre, description, aperçu Google, plan du site) |
 | Apparence | `#/apparence` | Publication et dépublication, choix du modèle (Élégance, Marché, Galerie), logo, couleur, phrase d'accueil, **publicités de la boutique** (bannières défilantes avec date de fin, emplacements promo, bandeau défilant, vente flash avec date de fin : ajouter, modifier, masquer, ordonner, supprimer), pages « À propos » et « Contact », adresse Butiki et domaine personnalisé (Pro) |
 | Livraison | `#/livraison` | Zones et frais par commune, livraison offerte dès un montant, retrait à la boutique, paiement à la livraison |
-| Paramètres | `#/parametres` | Boutique, notifications, équipe (employés, offres Pro et Business), compte |
+| Paramètres | `#/parametres` | Boutique, notifications, équipe (employés, offres Pro et Business), **sécurité du compte** : moyens de connexion (Google, e-mail, téléphone vérifié), validation en deux étapes, vérification d'identité (pièce et photo du visage), appareils connectés, activité de connexion avec tentatives refusées, mise en garde contre l'hameçonnage |
 | Produits | `#/produits`, `#/produits/nouveau`, `#/produits/p4` | Liste avec vues (en vente, brouillons, stock bas, épuisés), recherche, catégories, import CSV (Pro). Fiche produit : nom, description (1 000 caractères), photos, prix et prix barré, options (3 au plus, par exemple Taille × Coloris) avec prix et stock par variante, caractéristiques, stock et seuil d'alerte, aperçu de la carte dans la boutique, bouton « Voir comme un client » |
 | Boutique : cadre | toutes les pages `#/boutique/…` | Bandeau défilant (messages du commerçant et livraison offerte, en pause au survol), en-tête propre à chaque modèle (Élégance : nom centré, transparent sur la bannière ; Marché : grande recherche, ville de livraison, panier avec montant, rangée de rayons ; Galerie : méga-menu « Boutique » avec rayons et emplacements promo), favoris avec pastille, panier qui rebondit à l'ajout, menu latéral avec vignettes, recherche sans accents avec suggestions et rayons, mini-panier avec progression vers la livraison offerte et « Complétez votre panier », pied de page avec inscription aux nouveautés par SMS (accord explicite, STOP pour arrêter) |
 | Boutique : accueil | `#/boutique` | Trois mises en page distinctes, toutes avec des espaces publicitaires. **Élégance** : bannière plein écran en fondu avec zoom lent, nouvelle collection en rangée, bloc éditorial, rayons en grandes images, emplacement promo pleine largeur, vente flash, incontournables. **Marché** : carrousel arrondi et 2 emplacements promo, rayons en pastilles, vente flash, arrivages avec ajout en un geste et sélecteur de quantité, 2 emplacements promo, petits prix. **Galerie** : panneau de bannières avec compteur, mosaïque des rayons, onglets Nouveautés / Promotions, 2 emplacements promo, vente flash, histoire. Partout : vus récemment, engagements, question sur WhatsApp, aperçu rapide. Les brouillons n'y apparaissent pas |
@@ -110,6 +111,7 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Boutique : panier | `#/boutique/panier` | Quantités limitées au stock, retrait d'un article, sous-total, panier vide |
 | Boutique : achat en 3 écrans | `#/boutique/commande`, `#/boutique/commande/paiement`, `#/boutique/paiement?etat=…` | 1. Livraison (nom, téléphone avec l’indicatif du pays, livraison ou retrait, commune, quartier, repère). 2. Paiement (seulement les moyens connectés ; Wave masqué s'il est indisponible). 3. Résultat : ouverture de Wave, attente avec compte à rebours de 15 min et QR code sur ordinateur, carte, réussi, échoué (panier conservé), délai dépassé |
 | Boutique : suivi | `#/boutique/suivi/exemple` | Étapes de la commande, articles, adresse, appeler ou écrire sur WhatsApp |
+| Boutique : signaler | `#/boutique/signaler` | Formulaire envoyé à Butiki (pas à la boutique) : rien reçu, produit différent ou contrefait, usurpation, produit interdit. Rappelle que l'argent va au vendeur et oriente vers Wave ou la banque |
 | Boutique : favoris | `#/boutique/favoris` | Produits gardés sur l'appareil, sans compte obligatoire, état vide avec lien vers la boutique |
 | Boutique : compte client | `#/boutique/compte` | Facultatif : connexion par téléphone et code SMS, commandes, adresse enregistrée. On peut toujours commander en invité |
 | Boutique : autres pages | `#/boutique/bientot`, `#/boutique/a-propos`, `#/boutique/contact`, `#/boutique/livraison-retours` | « Ouvre bientôt » (ce que voient les clients pendant l'essai), À propos, Contact, Livraison et retours |
@@ -117,10 +119,25 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 Pas d'avis clients : ils ne sont pas dans le cahier des charges, et des avis d'exemple seraient de faux témoignages.
 
 Dans la boutique, une barre « Aperçu » rappelle au commerçant qu'il regarde sa boutique avec des données d'exemple. Son bouton « Simuler » permet de voir chaque situation : Wave ou carte connectés, paiement à la livraison, Wave indisponible, boutique publiée. Sur l'écran d'attente, un cadre en pointillés marqué « Prototype » remplace la réponse de Wave ou de la banque. La couleur choisie à la création de la boutique remplace l'indigo de Butiki dans la boutique.
-| Paiements | `#/paiements` | Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison, historique des transactions |
+| Paiements | `#/paiements` | Avant d'encaisser en ligne : validation en deux étapes et identité envoyée (comme Shopify pour ses paiements). Connexion du compte Wave Business et du compte marchand carte du commerçant (l'argent arrive directement chez lui), paiement à la livraison, historique des transactions |
 | Offre et facturation | `#/offres` | 3 offres du cahier des charges, paiement de l'abonnement par Wave ou carte, avec les états en attente, réussi et échoué |
 
 Pendant l'essai, un bandeau rappelle les jours restants sur tous les écrans de l'espace commerçant. Il disparaît une fois l'offre payée.
+
+## Comptes et lutte contre la fraude
+
+Sur le modèle de Shopify, adapté à l'Afrique de l'Ouest où l'arnaque la plus courante est la fausse commande payée à la livraison, et la boutique qui encaisse puis disparaît.
+
+| Risque | Protection | Où |
+|---|---|---|
+| Vol de compte | Connexion avec Google, codes à usage unique, 5 essais puis attente, validation en deux étapes, alertes de nouvel appareil, déconnexion à distance | Connexion, Paramètres |
+| Hameçonnage | Rappel que Butiki ne demande jamais de code, de code secret Wave ni de clé API | Paramètres, connexion, paiement côté client, signalement |
+| Boutiques jetables | Un numéro vérifié par compte, un seul essai par numéro, e-mails temporaires refusés | Inscription |
+| Vendeur escroc | Identité vérifiée (pièce et visage) avant d'encaisser en ligne, signaux de risque (même appareil qu'une boutique suspendue, prix anormalement bas, photos copiées), suspension avec motif | Paramètres, Paiements, Administration |
+| Client trompé | « Vendeur vérifié par Butiki » seulement après une vraie vérification, « Signaler cette boutique » dans chaque pied de page | Boutique |
+| Fausses commandes | Analyse du risque (premier achat à la livraison, montant élevé, livraisons refusées ailleurs, paiement refusé), appel de confirmation, blocage du numéro pour le paiement à la livraison | Commandes, paiement côté client |
+
+Dans le prototype, le menu « Simuler » de la boutique permet d'afficher « Vendeur vérifié ». Les codes faux se simulent avec 000000, un numéro déjà utilisé avec un numéro finissant par 0000.
 
 ## Boutique côté client : trois modèles premium
 
@@ -146,7 +163,8 @@ Les polices sont livrées avec la boutique (fontsource), sans appel à un servic
 |---|---|---|
 | Tableau de bord | `#/admin` | Boutiques actives, volume d'affaires, commandes, conversion ; à traiter ; incidents des prestataires |
 | Boutiques | `#/admin/boutiques`, `#/admin/boutiques/b6` | Liste par statut, fiche : informations, dernières commandes, journal ; valider, suspendre, réactiver avec motif obligatoire |
-| Modération | `#/admin/moderation` | Produits signalés (retirer ou rejeter avec motif), liste des produits interdits |
+| Vérifications | `#/admin/verifications` | Identités à examiner avec les signaux de risque, points de contrôle, valider ou refuser avec motif (le refus suspend le paiement en ligne) ; déjà traitées |
+| Modération | `#/admin/moderation` | Boutiques signalées par les clients (classer ou examiner), produits signalés (retirer ou rejeter avec motif), liste des produits interdits |
 | Paiements | `#/admin/paiements` | Rapprochement des statuts avec Wave et le prestataire carte. Aucun fonds détenu, aucun reversement |
 | Offres et tarifs | `#/admin/offres` | Prix des offres et durée de l'essai, modifiables avec motif |
 | Utilisateurs internes, Journal | `#/admin/equipe`, `#/admin/journal` | Rôles ADMIN et SUPPORT ; qui a fait quoi, quand, avec le motif |
@@ -154,7 +172,7 @@ Les polices sont livrées avec la boutique (fontsource), sans appel à un servic
 
 ## Vérifications faites
 
-**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 74 adresses (site, création de boutique, espace commerçant, boutique côté client dans ses 3 modèles, favoris, administration, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
+**Audit du 3 décembre 2026, après la refonte premium de la boutique,** sur 78 adresses (site, connexion et création de compte, espace commerçant, boutique côté client dans ses 3 modèles, favoris, signalement, administration avec vérifications d’identité, support), à 320, 390, 768, 1 024 et 1 440 px, en clair et en sombre : 0 violation axe, aucun débordement, aucune erreur console, aucune faute de typographie française détectée (espaces insécables, guillemets, apostrophes), cibles tactiles de 24 px au moins. Plus les dialogues et panneaux ouverts (codes promo, zones, invitation, fiche client, mini-panier, suspension avec motif, modération).
 
 Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : accueil, commandes, vues filtrées, 4 fiches commande, produits, ajout de produit, écran à concevoir, galerie, page introuvable et commande inexistante.
 
@@ -169,6 +187,9 @@ Test final automatisé (Chrome et Playwright) sur 16 adresses du prototype : acc
 
 **Parcours vérifiés :**
 - les 3 modèles de boutique, sur ordinateur et sur mobile ;
+- création de compte avec Google, puis numéro déjà utilisé refusé ; e-mail temporaire refusé ; 5 codes faux puis blocage ;
+- validation en deux étapes activée, puis demandée à la connexion avec Google ; Paiements bloqué tant que l'identité n'est pas envoyée ;
+- identité validée dans l'administration, puis « Vendeur vérifié par Butiki » dans la boutique ; commande à risque élevé et numéro bloqué ;
 - favoris, vus récemment, aperçu rapide, guide des tailles, recherche sans accents (« epicerie » trouve l'épicerie) ;
 - une bannière modifiée dans Apparence apparaît aussitôt sur l'accueil ;
 - changement de pays (Sénégal : +221 partout) ;

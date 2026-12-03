@@ -25,18 +25,23 @@ export interface AdminShop {
   wave: boolean
   card: boolean
   suspendReason?: string
+  /** Vérification d'identité du commerçant (b1 suit l'état du prototype). */
+  kyc: "aucune" | "examen" | "verifiee" | "refusee"
+  /** Signaux de risque détectés automatiquement (exemples). */
+  risks: string[]
 }
 
 const paidVolume = orders.filter((o) => o.payment === "reussi").reduce((s, o) => s + o.total, 0)
 
 export const adminShops: AdminShop[] = [
-  { id: "b1", name: "Boutique exemple", owner: "Commerçant exemple", phone: "07 00 00 00 00", city: "Cocody", category: "Mode", plan: null, status: "essai", created: "20 nov. 2026", products: 11, orders30: orders.length, volume30: paidVolume, wave: false, card: false },
-  { id: "b2", name: "Boutique exemple 2", owner: "Commerçant exemple 2", phone: "05 00 00 00 02", city: "Plateau", category: "Beauté", plan: "Pro", status: "active", created: "3 sept. 2026", products: 64, orders30: 112, volume30: 1_486_000, wave: true, card: true },
-  { id: "b3", name: "Boutique exemple 3", owner: "Commerçant exemple 3", phone: "01 00 00 00 03", city: "Yopougon", category: "Alimentation", plan: "Essentiel", status: "active", created: "17 oct. 2026", products: 38, orders30: 57, volume30: 412_500, wave: true, card: false },
-  { id: "b4", name: "Boutique exemple 4", owner: "Commerçant exemple 4", phone: "07 00 00 00 04", city: "Bouaké", category: "Artisanat", plan: "Business", status: "active", created: "12 juil. 2026", products: 210, orders30: 248, volume30: 3_920_000, wave: true, card: true },
-  { id: "b5", name: "Boutique exemple 5", owner: "Commerçant exemple 5", phone: "05 00 00 00 05", city: "Marcory", category: "Mode", plan: null, status: "pause", created: "2 oct. 2026", products: 7, orders30: 0, volume30: 0, wave: false, card: false },
-  { id: "b6", name: "Boutique exemple 6", owner: "Commerçant exemple 6", phone: "01 00 00 00 06", city: "Abobo", category: "Beauté", plan: "Essentiel", status: "suspendue", created: "25 août 2026", products: 19, orders30: 4, volume30: 36_000, wave: true, card: false, suspendReason: "Vente répétée de produits interdits malgré deux avertissements." },
-  { id: "b7", name: "Boutique exemple 7", owner: "Commerçant exemple 7", phone: "07 00 00 00 07", city: "San-Pédro", category: "Alimentation", plan: null, status: "a_valider", created: "1 déc. 2026", products: 3, orders30: 0, volume30: 0, wave: false, card: false },
+  { id: "b1", name: "Boutique exemple", owner: "Commerçant exemple", phone: "07 00 00 00 00", city: "Cocody", category: "Mode", plan: null, status: "essai", created: "20 nov. 2026", products: 11, orders30: orders.length, volume30: paidVolume, wave: false, card: false, kyc: "aucune", risks: [] },
+  { id: "b2", name: "Boutique exemple 2", owner: "Commerçant exemple 2", phone: "05 00 00 00 02", city: "Plateau", category: "Beauté", plan: "Pro", status: "active", created: "3 sept. 2026", products: 64, orders30: 112, volume30: 1_486_000, wave: true, card: true, kyc: "verifiee", risks: [] },
+  { id: "b3", name: "Boutique exemple 3", owner: "Commerçant exemple 3", phone: "01 00 00 00 03", city: "Yopougon", category: "Alimentation", plan: "Essentiel", status: "active", created: "17 oct. 2026", products: 38, orders30: 57, volume30: 412_500, wave: true, card: false, kyc: "verifiee", risks: [] },
+  { id: "b4", name: "Boutique exemple 4", owner: "Commerçant exemple 4", phone: "07 00 00 00 04", city: "Bouaké", category: "Artisanat", plan: "Business", status: "active", created: "12 juil. 2026", products: 210, orders30: 248, volume30: 3_920_000, wave: true, card: true, kyc: "verifiee", risks: [] },
+  { id: "b5", name: "Boutique exemple 5", owner: "Commerçant exemple 5", phone: "05 00 00 00 05", city: "Marcory", category: "Mode", plan: null, status: "pause", created: "2 oct. 2026", products: 7, orders30: 0, volume30: 0, wave: false, card: false, kyc: "aucune", risks: [] },
+  { id: "b6", name: "Boutique exemple 6", owner: "Commerçant exemple 6", phone: "01 00 00 00 06", city: "Abobo", category: "Beauté", plan: "Essentiel", status: "suspendue", created: "25 août 2026", products: 19, orders30: 4, volume30: 36_000, wave: true, card: false, suspendReason: "Vente répétée de produits interdits malgré deux avertissements.", kyc: "verifiee", risks: ["3 produits retirés pour vente interdite"] },
+  { id: "b7", name: "Boutique exemple 7", owner: "Commerçant exemple 7", phone: "07 00 00 00 07", city: "San-Pédro", category: "Alimentation", plan: null, status: "a_valider", created: "1 déc. 2026", products: 3, orders30: 0, volume30: 0, wave: false, card: false, kyc: "examen",
+    risks: ["Même appareil que Boutique exemple 6, suspendue", "Prix 70\u00a0% sous la moyenne de la catégorie", "Photos identiques à celles d’une autre boutique", "Adresse e-mail créée il y a moins de 24 heures"] },
 ]
 
 export const STATUS_LABEL: Record<ShopStatus, string> = {
@@ -61,6 +66,21 @@ export const reports: Report[] = [
   { id: "r1", shopId: "b6", product: "Crème éclaircissante (exemple)", reason: "Cosmétique non autorisé à la vente", by: "Signalement d’un client", date: "Aujourd’hui, 10:12", status: "ouvert" },
   { id: "r2", shopId: "b3", product: "Comprimés minceur (exemple)", reason: "Médicament vendu sans autorisation", by: "Détection automatique (mots interdits)", date: "Hier, 17:40", status: "ouvert" },
   { id: "r3", shopId: "b2", product: "Sac imitation de marque (exemple)", reason: "Contrefaçon présumée", by: "Signalement d’un client", date: "29 nov., 09:05", status: "rejete" },
+]
+
+/** Signalements de boutiques entières, envoyés par les clients depuis « Signaler cette boutique ». */
+export interface ShopReport {
+  id: string
+  shopId: string
+  reason: string
+  detail: string
+  date: string
+  count: number
+  status: "ouvert" | "classe" | "suspendue"
+}
+export const shopReports: ShopReport[] = [
+  { id: "sr1", shopId: "b7", reason: "J’ai payé mais je n’ai rien reçu", detail: "Paiement Wave fait il y a 6 jours, le vendeur ne répond plus (exemple).", date: "Aujourd’hui, 09:31", count: 3, status: "ouvert" },
+  { id: "sr2", shopId: "b2", reason: "Le produit reçu est très différent", detail: "Couleur différente de la photo (exemple).", date: "27 nov., 14:02", count: 1, status: "classe" },
 ]
 
 /** Catégories interdites sur la plateforme (à valider avec un juriste). */
@@ -132,8 +152,10 @@ interface AdminState {
   prices: Record<string, number>
   trialDays: number
   users: InternalUser[]
+  shopReports: ShopReport[]
 }
 let state: AdminState = {
+  shopReports,
   shops: adminShops,
   reports,
   log: auditLog,

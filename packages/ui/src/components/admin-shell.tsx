@@ -6,6 +6,7 @@ import { cn } from "../lib/utils"
 import { Logo, LogoMark } from "./logo"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 import { Button } from "./ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu"
 import { Kbd } from "./ui/kbd"
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
 import { ThemeToggle } from "./theme-toggle"
@@ -46,7 +47,9 @@ export interface AdminShellProps {
   nav: ShellNavGroup[]
   current: string
   shop: { name: string; url?: string }
-  user: { name: string; initials: string }
+  user: { name: string; initials: string; email?: string | null; via?: string }
+  /** Lien vers la sécurité du compte et action de déconnexion. */
+  account?: { securityHref: string; onSignOut: () => void }
   onSearch?: () => void
   footer?: React.ReactNode
   /** Bandeau sous la barre du haut (ex. essai gratuit). */
@@ -62,7 +65,7 @@ export interface AdminShellProps {
  *   barre du haut translucide avec la recherche au centre (⌘K).
  * - Mobile : barre d'onglets en bas (pouces), « Plus » ouvre le menu complet en feuille.
  */
-export function AdminShell({ nav, current, shop, user, onSearch, footer, banner, navLabel = "Menu de la boutique", children }: AdminShellProps) {
+export function AdminShell({ nav, current, shop, user, account, onSearch, footer, banner, navLabel = "Menu de la boutique", children }: AdminShellProps) {
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r-0 print:hidden">
@@ -108,7 +111,7 @@ export function AdminShell({ nav, current, shop, user, onSearch, footer, banner,
       </Sidebar>
 
       <SidebarInset className="min-w-0 bg-background">
-        <TopBar user={user} onSearch={onSearch} />
+        <TopBar user={user} account={account} onSearch={onSearch} />
         {banner}
         <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-12">{children}</main>
         <BottomTabs nav={nav} current={current} />
@@ -130,7 +133,7 @@ function NavLink({ item, active }: { item: ShellNavItem; active: boolean }) {
   )
 }
 
-function TopBar({ user, onSearch }: Pick<AdminShellProps, "user" | "onSearch">) {
+function TopBar({ user, account, onSearch }: Pick<AdminShellProps, "user" | "account" | "onSearch">) {
   return (
     <header className="sticky top-0 z-20 border-b print:hidden border-border/60 bg-background/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-background">
       <div className="mx-auto flex h-14 w-full max-w-[1100px] items-center gap-3 px-4 md:px-8">
@@ -157,10 +160,36 @@ function TopBar({ user, onSearch }: Pick<AdminShellProps, "user" | "onSearch">) 
               <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aucune nouvelle notification.</p>
             </PopoverContent>
           </Popover>
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-primary text-[12px] font-semibold text-primary-foreground">{user.initials}</AvatarFallback>
-          </Avatar>
-          <span className="sr-only">Connecté en tant que {user.name}</span>
+          {account ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="size-10 rounded-full" aria-label={`Mon compte${"\u00a0"}: ${user.name}`}>
+                  <Avatar className="size-8">
+                    <AvatarFallback className="bg-primary text-[12px] font-semibold text-primary-foreground">{user.initials}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
+                  <span className="font-medium">{user.name}</span>
+                  {user.email && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}
+                  {user.via && <span className="text-xs text-muted-foreground">Connecté avec {user.via}</span>}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <a href={account.securityHref}>Sécurité du compte</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={account.onSignOut}>Se déconnecter</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Avatar className="size-8">
+                <AvatarFallback className="bg-primary text-[12px] font-semibold text-primary-foreground">{user.initials}</AvatarFallback>
+              </Avatar>
+              <span className="sr-only">Connecté en tant que {user.name}</span>
+            </>
+          )}
         </div>
       </div>
     </header>

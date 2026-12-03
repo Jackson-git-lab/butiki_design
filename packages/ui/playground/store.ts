@@ -43,7 +43,27 @@ export interface PlacedOrder {
   reservedAt: number
 }
 
+/** Compte du commerçant : Google gère l'authentification, ou un code reçu par e-mail ou SMS. */
+export interface Session {
+  provider: "google" | "email" | "telephone"
+  name: string
+  email: string | null
+  phone?: string
+  /** Numéro vérifié par SMS : obligatoire pour ouvrir une boutique (un numéro = un seul essai). */
+  phoneVerified: boolean
+}
+
+/** Vérification d'identité du commerçant, demandée avant d'encaisser en ligne. */
+export type KycState = "aucune" | "examen" | "verifiee" | "refusee"
+
 export interface ProtoState {
+  /** Commerçant connecté. */
+  session: Session | null
+  /** Validation en deux étapes : par application d'authentification, par SMS, ou désactivée. */
+  twoStep: "app" | "sms" | null
+  kyc: KycState
+  /** Numéros de clients bloqués par le commerçant (plus de paiement à la livraison). */
+  blocked: string[]
   /** Pays de la boutique (code ISO) : indicatif, numéros, devise, villes. */
   country: string
   shopName: string
@@ -87,6 +107,10 @@ export interface ProtoState {
 }
 
 let state: ProtoState = {
+  session: { provider: "google", name: "Commerçant exemple", email: "commercant.exemple@gmail.com", phone: shopExample.phone, phoneVerified: true },
+  twoStep: null,
+  kyc: "aucune",
+  blocked: [],
   country: "CI",
   shopName: "Boutique exemple",
   shopColor: "#3a2fa8",

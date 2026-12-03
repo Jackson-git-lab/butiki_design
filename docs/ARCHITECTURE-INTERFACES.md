@@ -40,7 +40,8 @@ Objectif fixé par le cahier des charges : une boutique publiée avec 5 produits
 
 ```mermaid
 flowchart LR
-  A[Numéro de téléphone] --> B[Code reçu par SMS]
+  G[Continuer avec Google, un e-mail ou un téléphone] --> A[Numéro de téléphone]
+  A --> B[Code reçu par SMS]
   B --> C[Nom de la boutique]
   C --> D[Catégorie]
   D --> E[Modèle]
@@ -51,6 +52,9 @@ flowchart LR
   I --> J[Boutique publiée + lien à partager]
 ```
 
+- **Compte d'abord, comme sur Shopify (décision du 3 décembre 2026).** « Continuer avec Google » est proposé en premier : Google vérifie l'identité et transmet le nom et l'adresse e-mail, Butiki ne voit jamais le mot de passe. Viennent ensuite « Continuer avec un e-mail » (code reçu par e-mail, sans mot de passe) et « Continuer avec un numéro de téléphone » (code SMS). Le bouton Google suit la charte « Sign in with Google ».
+- **Numéro vérifié obligatoire.** Après Google ou l'e-mail, le numéro est vérifié par SMS : il sert aux alertes de commande, et un numéro ne peut ouvrir qu'un seul essai gratuit.
+- **Contre les abus à l'inscription :** adresses e-mail temporaires refusées, numéro déjà lié à une boutique refusé, 5 essais de code au plus puis 15 minutes d'attente, renvoi après 30 s, protection invisible contre les robots côté serveur.
 - **Un écran, une question.** Une barre de progression indique « Étape 3 sur 8 ». Chaque étape peut être passée, sauf le nom, le premier produit et l'offre.
 - **Le brouillon est enregistré à chaque étape.** Si la connexion coupe, on reprend là où on s'était arrêté.
 - **Code SMS :** saisi automatiquement s'il est détecté (`autocomplete="one-time-code"`), renvoi possible après 30 s. Repli par WhatsApp ou par e-mail (B.11).

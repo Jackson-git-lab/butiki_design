@@ -448,6 +448,8 @@ export interface ExampleOrder {
   method: "Wave" | "Carte Visa" | "À la livraison"
   status: OrderStatus
   city: string
+  /** Signal partagé entre boutiques Butiki : livraisons refusées par ce numéro ailleurs (exemple). */
+  refusedElsewhere?: number
 }
 
 type Draft = Omit<ExampleOrder, "lines" | "subtotal" | "shipping" | "total" | "city" | "phone"> & {
@@ -477,7 +479,7 @@ function build(d: Draft, c: Country): ExampleOrder {
 const DRAFTS: Draft[] = [
   { id: "1048", date: "Aujourd’hui, 14:32", today: true, time: "14:32", customer: "Client exemple 1", client: 1, payment: "reussi", method: "Wave", status: "payee", at: [0, 0],
     items: [["p4", 1, "Taille M, Bordeaux"], ["p2", 1]] },
-  { id: "1047", date: "Aujourd’hui, 11:05", today: true, time: "11:05", customer: "Client exemple 2", client: 2, payment: "a_la_livraison", method: "À la livraison", status: "nouvelle", at: [1, 0],
+  { id: "1047", date: "Aujourd’hui, 11:05", today: true, time: "11:05", customer: "Client exemple 2", client: 2, payment: "a_la_livraison", method: "À la livraison", status: "nouvelle", at: [1, 0], refusedElsewhere: 2,
     items: [["p6", 1]] },
   { id: "1046", date: "Aujourd’hui, 09:47", today: true, time: "09:47", customer: "Client exemple 3", client: 3, payment: "en_attente", method: "Wave", status: "nouvelle", at: [0, 2],
     items: [["p4", 1, "Taille L, Bleu canard"], ["p1", 1, "Vert et jaune"]] },
@@ -496,6 +498,41 @@ const DRAFTS: Draft[] = [
 export let orders: ExampleOrder[] = DRAFTS.map((d) => build(d, getCountry()))
 
 export const linesOf = (o: ExampleOrder) => o.lines
+
+/* ------------------------------- Analyse du risque ------------------------------- */
+
+export type RiskLevel = "faible" | "moyen" | "eleve"
+export interface OrderRisk {
+  level: RiskLevel
+  /** Raisons, dans l'ordre d'importance ; « bad » = augmente le risque. */
+  reasons: Array<{ text: string; bad: boolean }>
+  advice: string
+}
+
+/**
+ * Risque d'une commande, comme l'analyse des fraudes de Shopify, adapté à l'Afrique de l'Ouest :
+ * le risque principal est la fausse commande payée à la livraison (le commerçant paie le livreur pour rien).
+ * Calculé uniquement à partir des données de la commande et des signaux partagés entre boutiques.
+ */
+export function orderRisk(o: ExampleOrder, all: ExampleOrder[] = orders): OrderRisk {
+  const reasons: OrderRisk["reasons"] = []
+  let score = 0
+  const history = all.filter((x) => x.phone === o.phone && x.id !== o.id)
+  const cod = o.method === "À la livraison"
+  if (o.payment === "reussi" || o.payment === "rembourse") reasons.push({ text: `Paiement confirmé par ${o.method === "Wave" ? "Wave" : "la banque"}`, bad: false })
+  if (cod && !history.length) { score += 1; reasons.push({ text: "Premier achat de ce client, payé à la livraison", bad: true }) }
+  if (cod && o.total >= 30000) { score += 1; reasons.push({ text: "Montant élevé payé à la livraison", bad: true }) }
+  if (o.refusedElsewhere) { score += 2; reasons.push({ text: `Ce numéro a refusé ${o.refusedElsewhere} livraisons dans d’autres boutiques Butiki`, bad: true }) }
+  if (history.some((x) => x.payment === "echoue")) { score += 1; reasons.push({ text: "Paiement refusé récemment avec ce numéro", bad: true }) }
+  if (history.some((x) => x.status === "livree" || x.payment === "reussi")) { score -= 1; reasons.push({ text: `${history.length} commande${history.length > 1 ? "s" : ""} déjà réussie${history.length > 1 ? "s" : ""} avec ce numéro`, bad: false }) }
+  if (o.payment === "en_attente") reasons.push({ text: "Paiement Wave en attente\u00a0: n’expédiez pas avant la confirmation", bad: true })
+  const level: RiskLevel = score >= 2 ? "eleve" : score === 1 ? "moyen" : "faible"
+  const advice =
+    level === "eleve" ? "Appelez le client pour confirmer avant de préparer. Vous pouvez demander un paiement par Wave avant l’envoi."
+    : level === "moyen" ? "Un appel de confirmation avant l’expédition évite un aller-retour du livreur."
+    : "Rien d’inhabituel. Vous pouvez préparer la commande."
+  return { level, reasons, advice }
+}
 export const itemCount = (o: ExampleOrder) => o.lines.reduce((n, l) => n + l.qty, 0)
 
 /** Commandes à traiter : nouvelles, payées à préparer, en préparation. */

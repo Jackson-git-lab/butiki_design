@@ -20,6 +20,8 @@ import { orders } from "../data"
 import { ExampleNotice } from "../pages/shared"
 import { bannedCategories, logAction, setAdmin, STATUS_LABEL, useAdmin, type AdminShop, type ShopStatus } from "./data"
 import { intlPhone } from "../../src/lib/countries"
+import { KycBadge } from "../pages/security"
+import { RiskSignals, ShopReportsCard, useShopKyc } from "./trust"
 
 const NB = " "
 export type Role = "admin" | "support"
@@ -122,7 +124,12 @@ export function AdminDashboard() {
   const gaps = a.recon.filter((r) => !r.ok).length
   const openReports = a.reports.filter((r) => r.status === "ouvert").length
   const toValidate = a.shops.filter((s) => s.status === "a_valider").length
+  const kycOf = useShopKyc()
+  const kycPending = a.shops.filter((s) => kycOf(s) === "examen").length
+  const shopReports = a.shopReports.filter((r) => r.status === "ouvert").length
   const todo = [
+    { n: kycPending, label: `vérification${kycPending > 1 ? "s" : ""} d’identité`, href: "#/admin/verifications" },
+    { n: shopReports, label: `boutique${shopReports > 1 ? "s" : ""} signalée${shopReports > 1 ? "s" : ""} par des clients`, href: "#/admin/moderation" },
     { n: toValidate, label: `boutique${toValidate > 1 ? "s" : ""} à valider`, href: "#/admin/boutiques?statut=a_valider" },
     { n: openReports, label: `signalement${openReports > 1 ? "s" : ""} à examiner`, href: "#/admin/moderation" },
     { n: gaps, label: `écart${gaps > 1 ? "s" : ""} de paiement à vérifier`, href: "#/admin/paiements" },
@@ -221,7 +228,10 @@ export function ShopsPage({ role, initial }: { role: Role; initial: string | nul
               <TableRow key={s.id} className="relative">
                 <TableCell>
                   <a href={`${base(role)}/boutiques/${s.id}`} className="flex flex-col after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
-                    <span className="font-medium">{s.name}</span>
+                    <span className="flex flex-wrap items-center gap-2 font-medium">
+                      {s.name}
+                      {role === "admin" && s.risks.length > 0 && s.status !== "suspendue" && <Badge variant="danger">{s.risks.length} signal{s.risks.length > 1 ? "aux" : ""} de risque</Badge>}
+                    </span>
                     <span className="text-xs text-muted-foreground">{s.owner}, {s.city}</span>
                   </a>
                 </TableCell>
@@ -257,6 +267,7 @@ function SearchInput({ value, onChange, label }: { value: string; onChange: (v: 
 
 export function ShopDetailPage({ id, role }: { id: string; role: Role }) {
   const a = useAdmin()
+  const kycOf = useShopKyc()
   const shop = a.shops.find((s) => s.id === id)
   const [dialog, setDialog] = useState<"suspendre" | "reactiver" | "valider" | null>(null)
   if (!shop) return <p className="py-16 text-center text-muted-foreground">Cette boutique n’existe pas.</p>
@@ -299,6 +310,7 @@ export function ShopDetailPage({ id, role }: { id: string; role: Role }) {
             <MetricCard label="Volume, 30 j" value={formatFCFA(shop.volume30)} />
             <MetricCard label="Produits" value={String(shop.products)} className="min-[380px]:col-span-2 md:col-span-1" />
           </div>
+          {role === "admin" && <RiskSignals shop={shop} />}
           <Card className="gap-0 pb-0">
             <CardHeader className="pb-3">
               <CardTitle>Dernières commandes</CardTitle>
@@ -341,17 +353,18 @@ export function ShopDetailPage({ id, role }: { id: string; role: Role }) {
           <CardHeader><CardTitle>Informations</CardTitle></CardHeader>
           <CardContent>
             <dl className="flex flex-col gap-3 text-sm">
-              {[
+              {([
                 ["Commerçant", shop.owner],
                 ["Téléphone", intlPhone(shop.phone)],
                 ["Ville", shop.city],
                 ["Catégorie", shop.category],
                 ["Offre", shop.plan ?? "Aucune (essai ou pause)"],
                 ["Créée le", shop.created],
+                ["Identité", <KycBadge key="k" state={kycOf(shop)} />],
                 ["Wave", shop.wave ? "Compte connecté" : "Non connecté"],
                 ["Carte", shop.card ? "Compte connecté" : "Non connecté"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3">
+              ] as Array<[string, ReactNode]>).map(([k, v]) => (
+                <div key={String(k)} className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{k}</dt>
                   <dd className="text-right tabular">{v}</dd>
                 </div>
@@ -413,6 +426,7 @@ export function ModerationPage() {
     <div className="flex flex-col gap-5">
       <ExampleNotice />
       <PageHeader title="Modération" />
+      <ShopReportsCard />
       <Card className="gap-0 pb-0">
         <CardHeader className="pb-3">
           <CardTitle>Produits signalés</CardTitle>
