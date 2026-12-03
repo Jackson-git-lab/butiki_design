@@ -39,7 +39,8 @@ import { AppearancePage } from "./pages/appearance"
 import { DeliveryPage } from "./pages/delivery"
 import { SettingsPage } from "./pages/settings"
 import { OrderNewPage } from "./pages/order-new"
-import { LandingPage, SitePendingPage } from "./pages/landing"
+import { LandingPage } from "./pages/landing"
+import { HelpArticlePage, HelpCenterPage, helpTitle, LegalPage, PricingPage } from "./pages/site-pages"
 import { ComponentsPage } from "./pages/components"
 import { ProductsPage } from "./pages/products"
 import { NotFoundPage } from "./pages/todo"
@@ -84,6 +85,17 @@ const nav: ShellNavGroup[] = [
     ],
   },
 ]
+
+/** Pages annexes du site public. */
+function sitePage(path: string): { title: string; page: React.ReactElement } {
+  if (path === "/site/tarifs") return { title: "Tarifs", page: <PricingPage /> }
+  if (path === "/site/aide") return { title: "Centre d’aide", page: <HelpCenterPage /> }
+  if (path.startsWith("/site/aide/")) return { title: helpTitle(path.split("/")[3] ?? "") ?? "Page introuvable", page: <HelpArticlePage key={path} slug={path.split("/")[3] ?? ""} /> }
+  if (path === "/site/cgu") return { title: "Conditions d’utilisation", page: <LegalPage kind="cgu" /> }
+  if (path === "/site/confidentialite") return { title: "Politique de confidentialité", page: <LegalPage kind="confidentialite" /> }
+  if (path === "/site/mentions") return { title: "Mentions légales", page: <LegalPage kind="mentions" /> }
+  return { title: "Page introuvable", page: <HelpArticlePage slug="" /> }
+}
 
 function useHashRoute() {
   const [route, setRoute] = useState(() => window.location.hash.slice(1) || "/")
@@ -147,7 +159,7 @@ function App() {
   }
   else if (path === "/admin" || path.startsWith("/admin/") || path === "/support" || path.startsWith("/support/")) { admin = adminRoute(path, query); title = admin.title }
   else if (path === "/site") { title = "Butiki, votre boutique en ligne" }
-  else if (path.startsWith("/site/")) { title = ({ "/site/aide": "Centre d’aide", "/site/cgu": "Conditions d’utilisation", "/site/confidentialite": "Confidentialité", "/site/mentions": "Mentions légales" } as Record<string, string>)[path] ?? "Page introuvable" }
+  else if (path.startsWith("/site/")) { title = sitePage(path).title }
   else if (path === "/boutique" || path.startsWith("/boutique/")) {
     store = storefrontRoute(path, query, proto.shopName)
     title = store.title
@@ -174,10 +186,9 @@ function App() {
   }
 
   if (path === "/site" || path.startsWith("/site/")) {
-    const pending: Record<string, string> = { "/site/aide": "Centre d’aide", "/site/cgu": "Conditions d’utilisation", "/site/confidentialite": "Confidentialité", "/site/mentions": "Mentions légales" }
     return (
       <TooltipProvider delayDuration={300}>
-        {path === "/site" ? <LandingPage section={new URLSearchParams(query).get("section")} /> : <SitePendingPage title={pending[path] ?? "Page introuvable"} />}
+        {path === "/site" ? <LandingPage section={new URLSearchParams(query).get("section")} /> : sitePage(path).page}
       </TooltipProvider>
     )
   }

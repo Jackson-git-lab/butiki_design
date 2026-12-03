@@ -38,6 +38,8 @@ function SectionLink({ to, children, className, onNavigate }: { to: string; chil
       href={`#/site?section=${to}`}
       className={className}
       onClick={(e) => {
+        // Hors de la page d'accueil, la section n'existe pas : on laisse le lien ouvrir l'accueil à la bonne section.
+        if (!document.getElementById(to)) return
         e.preventDefault()
         onNavigate?.()
         // Attendre la fermeture du menu mobile avant de défiler.
@@ -51,14 +53,15 @@ function SectionLink({ to, children, className, onNavigate }: { to: string; chil
 
 /* --------------------------------- En-tête --------------------------------- */
 
-const NAV = [
+/** Sections de l'accueil (to) ou pages du site (href). */
+const NAV: Array<{ to: string; label: string; href?: string }> = [
   { to: "fonctionnement", label: "Comment ça marche" },
   { to: "paiements", label: "Paiements" },
-  { to: "tarifs", label: "Tarifs" },
-  { to: "questions", label: "Questions" },
+  { to: "tarifs", label: "Tarifs", href: "#/site/tarifs" },
+  { to: "aide", label: "Aide", href: "#/site/aide" },
 ]
 
-function Header() {
+export function Header() {
   const [menu, setMenu] = useState(false)
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -74,7 +77,11 @@ function Header() {
           <ul className="flex gap-6 text-sm">
             {NAV.map((n) => (
               <li key={n.to}>
-                <SectionLink to={n.to} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">{n.label}</SectionLink>
+                {n.href ? (
+                  <a href={n.href} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">{n.label}</a>
+                ) : (
+                  <SectionLink to={n.to} className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">{n.label}</SectionLink>
+                )}
               </li>
             ))}
             <li>
@@ -111,11 +118,17 @@ function Header() {
           </div>
           <SheetDescription className="sr-only">Sections de la page</SheetDescription>
           <nav aria-label="Menu" className="flex flex-col gap-0.5 px-2">
-            {NAV.map((n) => (
-              <SectionLink key={n.to} to={n.to} onNavigate={() => setMenu(false)} className={cn("flex min-h-12 items-center rounded-xl px-3 text-lg hover:bg-accent", focusRing)}>
-                {n.label}
-              </SectionLink>
-            ))}
+            {NAV.map((n) =>
+              n.href ? (
+                <a key={n.to} href={n.href} onClick={() => setMenu(false)} className={cn("flex min-h-12 items-center rounded-xl px-3 text-lg hover:bg-accent", focusRing)}>
+                  {n.label}
+                </a>
+              ) : (
+                <SectionLink key={n.to} to={n.to} onNavigate={() => setMenu(false)} className={cn("flex min-h-12 items-center rounded-xl px-3 text-lg hover:bg-accent", focusRing)}>
+                  {n.label}
+                </SectionLink>
+              ),
+            )}
             <a href="#/boutique" className={cn("flex min-h-12 items-center rounded-xl px-3 text-lg hover:bg-accent", focusRing)}>Boutique d’exemple</a>
             <div className="my-2 h-px bg-border/70" />
             <a href="#/" className={cn("flex min-h-12 items-center rounded-xl px-3 text-base text-muted-foreground hover:bg-accent", focusRing)}>Se connecter</a>
@@ -525,42 +538,49 @@ export function LandingPage({ section }: { section: string | null }) {
         </section>
       </main>
 
-      <footer className="border-t border-border/60 bg-card">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-2 md:grid-cols-4 md:px-8">
-          <div className="flex flex-col gap-3">
-            <Logo className="h-6" />
-            <p className="text-muted-foreground">La boutique en ligne des commerçants d’Afrique de l’Ouest.</p>
-          </div>
-          <nav aria-label="Produit" className="flex flex-col gap-0.5">
-            <p className="mb-1 font-medium">Produit</p>
-            <SectionLink to="fonctionnement" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Comment ça marche</SectionLink>
-            <SectionLink to="tarifs" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Tarifs</SectionLink>
-            <a href="#/boutique" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
-          </nav>
-          <nav aria-label="Aide" className="flex flex-col gap-0.5">
-            <p className="mb-1 font-medium">Aide</p>
-            <SectionLink to="questions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Questions fréquentes</SectionLink>
-            <a href="#/site/aide" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Centre d’aide</a>
-            <a href="#/" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Se connecter</a>
-          </nav>
-          <nav aria-label="Informations légales" className="flex flex-col gap-0.5">
-            <p className="mb-1 font-medium">Légal</p>
-            <a href="#/site/cgu" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Conditions d’utilisation</a>
-            <a href="#/site/confidentialite" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Confidentialité</a>
-            <a href="#/site/mentions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Mentions légales</a>
-          </nav>
-        </div>
-        <div className="border-t border-border/60">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground md:flex-row md:justify-between md:px-8">
-            <p>© 2026 Butiki</p>
-            <p className="max-w-xl md:text-right">
-              Wave et Visa sont des marques de leurs propriétaires. Butiki n’est ni partenaire ni affilié à ces sociétés{NNB};
-              il se connecte aux comptes que les commerçants ouvrent eux-mêmes.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
+  )
+}
+
+/** Pied de page du site, commun à toutes ses pages. */
+export function SiteFooter() {
+  return (
+  <footer className="border-t border-border/60 bg-card">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-2 md:grid-cols-4 md:px-8">
+      <div className="flex flex-col gap-3">
+        <Logo className="h-6 self-start" />
+        <p className="text-muted-foreground">La boutique en ligne des commerçants d’Afrique de l’Ouest.</p>
+      </div>
+      <nav aria-label="Produit" className="flex flex-col gap-0.5">
+        <p className="mb-1 font-medium">Produit</p>
+        <SectionLink to="fonctionnement" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Comment ça marche</SectionLink>
+        <a href="#/site/tarifs" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Tarifs</a>
+        <a href="#/boutique" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Boutique d’exemple</a>
+      </nav>
+      <nav aria-label="Aide" className="flex flex-col gap-0.5">
+        <p className="mb-1 font-medium">Aide</p>
+        <SectionLink to="questions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Questions fréquentes</SectionLink>
+        <a href="#/site/aide" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Centre d’aide</a>
+        <a href="#/" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Se connecter</a>
+      </nav>
+      <nav aria-label="Informations légales" className="flex flex-col gap-0.5">
+        <p className="mb-1 font-medium">Légal</p>
+        <a href="#/site/cgu" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Conditions d’utilisation</a>
+        <a href="#/site/confidentialite" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Confidentialité</a>
+        <a href="#/site/mentions" className="inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground">Mentions légales</a>
+      </nav>
+    </div>
+    <div className="border-t border-border/60">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground md:flex-row md:justify-between md:px-8">
+        <p>© 2026 Butiki</p>
+        <p className="max-w-xl md:text-right">
+          Wave et Visa sont des marques de leurs propriétaires. Butiki n’est ni partenaire ni affilié à ces sociétés{NNB};
+          il se connecte aux comptes que les commerçants ouvrent eux-mêmes.
+        </p>
+      </div>
+    </div>
+  </footer>
   )
 }
 

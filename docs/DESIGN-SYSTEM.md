@@ -90,6 +90,9 @@ Le registre shadcn n'est pas joignable depuis l'environnement de Claude, mais il
 | Écran | Adresse | Contenu |
 |---|---|---|
 | Site public | `#/site` | Page d'accueil de Butiki pour les commerçants : promesse et téléphone avec une boutique d'exemple, 3 étapes, encaissement direct sur le compte du commerçant, fonctions, « Pensé pour ici », 3 offres, questions fréquentes, dernier appel. Aucun témoignage ni chiffre inventé. Les pages Aide et légales (`#/site/cgu`…) sont signalées « à rédiger » |
+| Site : tarifs | `#/site/tarifs` | Les 3 offres, tableau comparatif (une offre à la fois sur mobile), questions de facturation |
+| Site : centre d'aide | `#/site/aide`, `#/site/aide/connecter-wave` | Recherche, 6 rubriques, 10 articles pas à pas, contact de l'assistance |
+| Site : textes légaux | `#/site/cgu`, `#/site/confidentialite`, `#/site/mentions` | Projets de textes (loi n° 2013-450 sur les données personnelles, ARTCI, loi n° 2013-546 sur les transactions électroniques), marqués « Projet, pas encore valable » avec les informations à compléter surlignées |
 | Création de boutique | `#/bienvenue` | 8 étapes, une question par écran : téléphone, code SMS, nom et adresse (disponibilité vérifiée), catégorie, modèle, logo et couleur, premier produit, moyens de paiement. Puis « Votre boutique est prête » |
 | Accueil | `#/` | Guide de démarrage, indicateurs, dernières commandes, tâches à traiter, état de la boutique (en essai ou en ligne) |
 | Commandes | `#/commandes`, `#/commandes/1048`, `#/commandes/nouvelle` | Liste avec vues, recherche, filtre et export ; fiche commande avec action suivante, paiement et historique ; création à la main d'une commande prise par téléphone ou WhatsApp |
@@ -171,7 +174,7 @@ Pages produit (fiche commerçant et page client, existantes, nouvelles et introu
 ## Pas encore fait
 
 - **Tests sur appareil réel.** Un vrai Android d'entrée de gamme, en 3G simulée.
-- **Écrans encore à dessiner :** les pages annexes du site (Tarifs détaillés, Centre d'aide) et les textes légaux, à rédiger avec un juriste.
+- **Textes légaux :** les projets doivent être relus et complétés par un juriste (informations de la société, déclaration à l'ARTCI, durées de conservation, responsabilité, juridiction).
 - **Limites du prototype :** une commande créée à la main ou un import CSV ne s'ajoutent pas aux listes d'exemple ; c'est indiqué à l'écran.
 - **Vitrine :** la vitrine aura son propre budget de poids, moins de 150 Ko de JavaScript, à mesurer.
 - **Tests automatisés des composants.** Vitest et Testing Library.
