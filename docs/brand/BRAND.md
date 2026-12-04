@@ -1,6 +1,6 @@
 # Butiki : identité de marque
 
-Version 1.0 du 2 décembre 2026. Les tokens de couleur vivent dans `packages/ui/src/tokens/`.
+Version 1.0 du 2 décembre 2026. Les tokens de couleur vivent dans `packages/ui/src/styles/globals.css`.
 
 ## Le nom
 
